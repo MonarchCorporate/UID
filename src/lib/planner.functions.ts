@@ -38,29 +38,8 @@ export const planShipBuild = createServerFn({ method: "POST" })
 export const listPlannerBuilds = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
-    const { getPool } = await import("@/lib/db/pool.server");
-    const [rows] = await getPool().query(
-      `SELECT b.id, b.name, b.ship_slug, b.slots, b.updated_at, s.name AS ship_name
-         FROM ship_loadout_builds b LEFT JOIN ship_catalog s ON s.slug = b.ship_slug
-        WHERE b.user_id = ? ORDER BY b.updated_at DESC LIMIT 200`,
-      [context.userId],
-    );
-    return (rows as Array<Record<string, unknown>>).map((r) => {
-      let slots: Array<{ item_ref?: string | null }> = [];
-      try {
-        slots = typeof r.slots === "string" ? JSON.parse(r.slots) : ((r.slots as typeof slots) ?? []);
-      } catch {
-        slots = [];
-      }
-      return {
-        id: String(r.id),
-        name: String(r.name),
-        ship_slug: String(r.ship_slug),
-        ship_name: (r.ship_name as string | null) ?? String(r.ship_slug),
-        refs: slots.map((s) => s?.item_ref).filter((x): x is string => !!x),
-        updated_at: String(r.updated_at),
-      };
-    });
+    const { listBuilds } = await import("./planner.server");
+    return listBuilds(context.userId);
   });
 
 export const getCraftingPlan = createServerFn({ method: "GET" })

@@ -306,6 +306,18 @@ export async function handleCompanion(request: Request, sub: string): Promise<Re
       }
       case "GET route-options": return json(await routeOptions());
       case "GET mining": return json(await mining());
+      case "GET crafting": {
+        const { companionCrafting } = await import("@/lib/planner.server");
+        return json(await companionCrafting(uid));
+      }
+      case "POST crafting": {
+        const { companionCraftingOp } = await import("@/lib/planner.server");
+        return json(await companionCraftingOp(uid, (await request.json().catch(() => ({}))) as Record<string, unknown>));
+      }
+      case "GET ships-plan": {
+        const { companionShips } = await import("@/lib/planner.server");
+        return json(await companionShips(uid, clip(url.searchParams.get("build"), 64) || null));
+      }
       default: return bad("Unbekannter Endpunkt", 404);
     }
   } catch (err) {

@@ -704,3 +704,87 @@ export async function miningReference(): Promise<{ materials: MiningMaterial[]; 
   const materials = [...byName.values()].sort((a, b) => a.name.localeCompare(b.name));
   return { materials, prices: !!uex, synced: rows.length };
 }
+
+/* ------------------------------------------------------------------ */
+/* Builds + companion overlay                                          */
+/* ------------------------------------------------------------------ */
+
+export async function listBuilds(userId: string) {
+  const rows = await q<Row>(
+    `SELECT b.id, b.name, b.ship_slug, b.slots, b.updated_at, s.name AS ship_name
+       FROM ship_loadout_builds b LEFT JOIN ship_catalog s ON s.slug = b.ship_slug
+      WHERE b.user_id = ? ORDER BY b.updated_at DESC LIMIT 200`,
+    [userId],
+  );
+  return rows.map((r) => ({
+    id: String(r.id),
+    name: String(r.name),
+    ship_slug: String(r.ship_slug),
+    ship_name: (r.ship_name as string | null) ?? String(r.ship_slug),
+    refs: json<Array<{ item_ref?: string | null }>>(r.slots, [])
+      .map((x) => x?.item_ref)
+      .filter((x): x is string => !!x),
+    updated_at: String(r.updated_at),
+  }));
+}
+
+/** Crafting plan with bill for the overlay; `here` = readable current location for highlighting. */
+export async function companionCrafting(userId: string) {
+  const plan = await getPlan(userId);
+  const bill = await computeBill(userId, plan.items);
+  const names = new Map(bill.crafts.map((c) => [c.blueprint_id, c]));
+  return {
+    items: plan.items
+      .filter((i) => names.has(i.blueprint_id))
+      .map((i) => ({ ...i, name: names.get(i.blueprint_id)!.name, owned: names.get(i.blueprint_id)!.owned, ready: names.get(i.blueprint_id)!.ready })),
+    bill,
+  };
+}
+
+export async function companionCraftingOp(userId: string, body: Record<string, unknown>) {
+  const plan = await getPlan(userId);
+  const id = String(body.blueprint_id ?? "").slice(0, 64);
+  const qty = Math.max(0, Math.min(999, Math.floor(Number(body.qty) || 0)));
+  let items = plan.items;
+  switch (body.op) {
+    case "qty":
+      items = qty ? items.map((i) => (i.blueprint_id === id ? { ...i, qty } : i)) : items.filter((i) => i.blueprint_id !== id);
+      break;
+    case "remove":
+      items = items.filter((i) => i.blueprint_id !== id);
+      break;
+    case "clear":
+      items = [];
+      break;
+    case "add_build": {
+      const b = (await listBuilds(userId)).find((x) => x.id === String(body.build_id ?? ""));
+      if (!b) throw Object.assign(new Error("Konfiguration nicht gefunden"), { status: 404 });
+      const sp = await planShip(userId, { ship_slug: b.ship_slug, refs: b.refs });
+      for (const p of sp.parts) {
+        if (p.need <= 0 || p.mode !== "craft" || !p.blueprint) continue;
+        const hit = items.find((i) => i.blueprint_id === p.blueprint!.id);
+        if (hit) hit.qty = Math.min(999, hit.qty + p.need);
+        else items.push({ blueprint_id: p.blueprint.id, qty: p.need });
+      }
+      break;
+    }
+    default:
+      throw Object.assign(new Error("Unbekannte Aktion"), { status: 400 });
+  }
+  await savePlan(userId, { items: items.slice(0, 200) });
+  return companionCrafting(userId);
+}
+
+/** Ship builds with their parts summary for the overlay. */
+export async function companionShips(userId: string, buildId: string | null) {
+  const builds = await listBuilds(userId);
+  const sel = builds.find((b) => b.id === buildId) ?? builds[0] ?? null;
+  const plan = sel ? await planShip(userId, { ship_slug: sel.ship_slug, refs: sel.refs }) : null;
+  return {
+    builds: builds.map(({ refs: _r, ...b }) => b),
+    selected: sel?.id ?? null,
+    parts: plan?.parts ?? [],
+    totals: plan?.totals ?? null,
+    bill_totals: plan?.bill.totals ?? null,
+  };
+}

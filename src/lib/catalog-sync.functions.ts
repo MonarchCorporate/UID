@@ -118,7 +118,12 @@ export const getSyncOverview = createServerFn({ method: "GET" })
       last_synced_at: mr?.last ? new Date(mr.last).toISOString() : null,
     };
 
+    const { getSetting } = await import("@/lib/game-data.server");
+    const autofill =
+      (await getSetting<Record<string, { at: string; ok: boolean; note?: string }>>("catalog_autofill")) ?? {};
+
     return {
+      autofill,
       materialSources,
       blueprintsWiki,
       blueprintsScc,

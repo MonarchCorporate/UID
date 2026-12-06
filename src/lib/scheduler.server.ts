@@ -37,6 +37,14 @@ const JOBS: Job[] = [
     hour: "*",
     fn: async () => (await import("@/lib/game-data.server")).checkForNewPatch(),
   },
+  // Leere oder veraltete Kataloge nachfüllen (die Nacht-Jobs verpassen ihr Fenster,
+  // wenn die App gerade nicht läuft – z. B. nach einem Deploy oder Leerlauf)
+  {
+    name: "catalog-autofill-hourly",
+    minute: 50,
+    hour: "*",
+    fn: async () => (await import("@/lib/game-data.server")).ensureCatalogs(),
+  },
   // Daten-Gesundheit: veraltete Quellen per Discord melden
   {
     name: "data-health-hourly",
@@ -109,5 +117,12 @@ export function startScheduler() {
   if (started || process.env.DISABLE_SCHEDULER === "1") return;
   started = true;
   setTimeout(() => void tick(), 20_000);
+  // right after start: fill an empty/stale database without waiting for the next slot
+  setTimeout(() => {
+    import("@/lib/game-data.server")
+      .then((m) => m.ensureCatalogs())
+      .then((r) => r.ran.length && console.log("[autofill] synchronisiert:", r.ran.join(", ")))
+      .catch((e) => console.error("[autofill]", e));
+  }, 90_000);
   setInterval(() => void tick(), 60_000).unref?.();
 }

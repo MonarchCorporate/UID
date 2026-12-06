@@ -165,6 +165,64 @@ async function newNames(sql: string, since: string): Promise<string[]> {
   return rows.map((r) => String(r.name)).filter(Boolean);
 }
 
+/** All catalog syncs in dependency order (keys match SOURCES). */
+function syncSteps(): { key: string; label: string; run: () => Promise<unknown> }[] {
+  return [
+    { key: "ships", label: "Schiffskatalog", run: async () => (await import("@/lib/ship-catalog.functions")).runShipCatalogSyncAll() },
+    { key: "components", label: "Schiffskomponenten", run: async () => (await import("@/lib/ship-components-sync.server")).syncAllShipComponents() },
+    { key: "items", label: "Items", run: async () => (await import("@/lib/items-wiki-sync.server")).syncWikiItemsAll() },
+    { key: "blueprints", label: "Blueprints & Missionen", run: async () => (await import("@/lib/blueprints-sync.server")).runWikiBlueprintSync() },
+    { key: "sccrafter", label: "SCCrafter-Rezepte", run: async () => (await import("@/lib/sccrafter-sync.server")).runSCCrafterSync() },
+    { key: "prices", label: "Schiffspreise", run: async () => (await import("@/lib/ship-prices-sync.server")).runShipPriceSync() },
+    { key: "loadouts", label: "Standard-Loadouts", run: async () => (await import("@/lib/stock-loadouts-wiki.server")).runStockLoadoutWikiSync({ onlyMissing: false }) },
+    {
+      key: "materials",
+      label: "Material-Fundorte",
+      run: async () => {
+        const m = await import("@/lib/materials.functions");
+        await m.runMineableSync();
+        return m.runMaterialSourcesSync();
+      },
+    },
+  ];
+}
+
+/**
+ * Fills empty or stale catalogs. The nightly jobs only fire inside a short
+ * window, so a fresh database (or an app that was asleep at night) would stay
+ * empty; this runs every hour and shortly after start instead. A source that
+ * failed is retried at most every 3 hours so an unreachable API is not hammered.
+ */
+let autofillRunning = false;
+export async function ensureCatalogs(): Promise<{ ran: string[]; skipped?: string }> {
+  if (patchRunning || autofillRunning) return { ran: [], skipped: "läuft bereits" };
+  autofillRunning = true;
+  try {
+    const health = await sourceHealth();
+    const due = new Set(health.filter((h) => h.count === 0 || h.stale).map((h) => h.key));
+    if (!due.size) return { ran: [] };
+    const state = (await getSetting<Record<string, { at: string; ok: boolean; note?: string }>>("catalog_autofill")) ?? {};
+    const ran: string[] = [];
+    for (const step of syncSteps()) {
+      if (!due.has(step.key)) continue;
+      const last = state[step.key];
+      if (last && !last.ok && Date.now() - new Date(last.at).getTime() < 3 * 3_600_000) continue;
+      try {
+        await step.run();
+        state[step.key] = { at: new Date().toISOString(), ok: true };
+      } catch (e) {
+        state[step.key] = { at: new Date().toISOString(), ok: false, note: e instanceof Error ? e.message.slice(0, 200) : String(e) };
+        console.error(`[autofill] ${step.key}:`, state[step.key].note);
+      }
+      ran.push(step.key);
+      await setSetting("catalog_autofill", state);
+    }
+    return { ran };
+  } finally {
+    autofillRunning = false;
+  }
+}
+
 export async function runPatchSync(version: GameVersion): Promise<PatchEvent> {
   patchRunning = true;
   const detectedAt = new Date().toISOString();
@@ -183,24 +241,7 @@ export async function runPatchSync(version: GameVersion): Promise<PatchEvent> {
   const save = () => setSetting("game_patch_history", [event, ...history].slice(0, 12));
   await save();
 
-  const steps: { key: string; label: string; run: () => Promise<unknown> }[] = [
-    { key: "ships", label: "Schiffskatalog", run: async () => (await import("@/lib/ship-catalog.functions")).runShipCatalogSyncAll() },
-    { key: "components", label: "Schiffskomponenten", run: async () => (await import("@/lib/ship-components-sync.server")).syncAllShipComponents() },
-    { key: "items", label: "Items", run: async () => (await import("@/lib/items-wiki-sync.server")).syncWikiItemsAll() },
-    { key: "blueprints", label: "Blueprints & Missionen", run: async () => (await import("@/lib/blueprints-sync.server")).runWikiBlueprintSync() },
-    { key: "sccrafter", label: "SCCrafter-Rezepte", run: async () => (await import("@/lib/sccrafter-sync.server")).runSCCrafterSync() },
-    { key: "prices", label: "Schiffspreise", run: async () => (await import("@/lib/ship-prices-sync.server")).runShipPriceSync() },
-    { key: "loadouts", label: "Standard-Loadouts", run: async () => (await import("@/lib/stock-loadouts-wiki.server")).runStockLoadoutWikiSync({ onlyMissing: false }) },
-    {
-      key: "materials",
-      label: "Material-Fundorte",
-      run: async () => {
-        const m = await import("@/lib/materials.functions");
-        await m.runMineableSync();
-        return m.runMaterialSourcesSync();
-      },
-    },
-  ];
+  const steps = syncSteps();
 
   try {
     for (const s of steps) {

@@ -319,6 +319,30 @@ function SyncPage() {
 
           <PatchWatchPanel />
 
+          {data?.autofill && Object.keys(data.autofill).length > 0 && (
+            <div className="mt-6 border border-brand/20 p-4">
+              <div className="font-mono text-[10px] uppercase tracking-[0.3em] text-brand/70">
+                // Automatische Befüllung (stündlich, für leere oder veraltete Quellen)
+              </div>
+              <ul className="mt-2 space-y-1 text-sm">
+                {Object.entries(data.autofill).map(([k, v]) => (
+                  <li key={k} className="flex flex-wrap items-center gap-2">
+                    {v.ok ? (
+                      <CheckCircle2 className="h-4 w-4 text-brand" />
+                    ) : (
+                      <XCircle className="h-4 w-4 text-destructive" />
+                    )}
+                    <span className="font-mono text-xs">{k}</span>
+                    <span className="text-muted-foreground">
+                      {relTime(v.at)}
+                      {v.note ? ` — ${v.note}` : ""}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
           {runAllLog.length > 0 && (
             <div className="mt-6 border border-brand/20 bg-brand/5 p-4">
               <div className="font-mono text-[10px] uppercase tracking-[0.3em] text-brand/70">
