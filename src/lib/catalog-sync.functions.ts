@@ -118,12 +118,14 @@ export const getSyncOverview = createServerFn({ method: "GET" })
       last_synced_at: mr?.last ? new Date(mr.last).toISOString() : null,
     };
 
-    const { getSetting } = await import("@/lib/game-data.server");
+    const { getSetting, dataQuality } = await import("@/lib/game-data.server");
     const autofill =
       (await getSetting<Record<string, { at: string; ok: boolean; note?: string }>>("catalog_autofill")) ?? {};
+    const quality = await dataQuality().catch(() => null);
 
     return {
       autofill,
+      quality,
       materialSources,
       blueprintsWiki,
       blueprintsScc,
@@ -142,5 +144,29 @@ export const getSyncOverview = createServerFn({ method: "GET" })
             error_message: (lastFleetRun.data.error_message as string | null) ?? null,
           }
         : null,
+    };
+  });
+/** Admin: Slots, Werksausstattung und feste Bauteile aus den Spieldaten importieren. */
+export const syncGameFiles = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    await assertAdmin(context.userId);
+    const { runGameFilesSync } = await import("@/lib/game-files.server");
+    const job = runGameFilesSync({ force: true });
+    // Großer Download: höchstens 50 s warten, danach läuft der Import im
+    // Hintergrund weiter (Ergebnis erscheint in der Datenqualität).
+    const r = await Promise.race([job, new Promise<null>((res) => setTimeout(() => res(null), 50_000))]);
+    if (!r) {
+      job.catch((e) => console.error("[game-files]", e));
+      return { version: null, matched: 0, updated: 0, unmatched: [], unresolved_items: [], bespoke_items: 0, background: true };
+    }
+    return {
+      background: false,
+      version: r.version,
+      matched: r.matched ?? 0,
+      updated: r.updated ?? 0,
+      unmatched: r.unmatched ?? [],
+      unresolved_items: r.unresolved_items ?? [],
+      bespoke_items: r.bespoke_items ?? 0,
     };
   });

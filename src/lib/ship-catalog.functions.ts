@@ -43,6 +43,14 @@ export type HardpointEntry = {
   expectedSubType?: string | null;
   /** Wenn true, muss die Item-Größe exakt zum Slot passen. */
   sizeExact?: boolean;
+  /** Game-file slots only (see loadout/game-file-slots.ts). */
+  port?: string;
+  minSize?: number | null;
+  editable?: boolean;
+  stockRef?: string | null;
+  stockClass?: string | null;
+  stockName?: string | null;
+  source?: string;
 };
 
 export type GalleryImage = {
@@ -281,6 +289,8 @@ export const getShipCatalogEntry = createServerFn({ method: "GET" })
       .maybeSingle();
     if (row) {
       const entry = rowToEntry(row as Record<string, unknown>);
+      // Slots aus den Spieldateien sind vollständig (inkl. Werksausstattung).
+      if (entry.hardpoints.some((h) => h.source === "game_files")) return entry;
       // Wenn noch alte Slots (z.B. Thruster/Fuel/…) drin sind oder Mounts
       // noch nicht ausgeklappt wurden, aus FY neu ableiten und filtern.
       const hasDisallowed = entry.hardpoints.some(
@@ -301,7 +311,7 @@ export const getShipCatalogEntry = createServerFn({ method: "GET" })
       if (hasDisallowed || !hasExpandedMounts || !hasKind || !hasExpectedType) {
         try {
           const fyHps = await fyFetchHardpoints(entry.slug);
-          const { loadout, hardpoints } = mapFyLoadout(fyHps);
+          const { loadout, hardpoints } = mapFyLoadout(fyHps ?? []);
           if (hardpoints.length > 0) {
             entry.hardpoints = hardpoints;
             entry.defaultLoadout = loadout;
@@ -534,16 +544,18 @@ function sumTanks(
   return total > 0 ? total : null;
 }
 
-async function fyFetchHardpoints(slug: string): Promise<FyHardpoint[]> {
+/** null = Abruf fehlgeschlagen (dann vorhandene Slots nicht überschreiben). */
+async function fyFetchHardpoints(slug: string): Promise<FyHardpoint[] | null> {
   try {
     const res = await fetch(`${FY}/models/${encodeURIComponent(slug)}/hardpoints`, {
       headers: { accept: "application/json" },
+      signal: AbortSignal.timeout(20_000),
     });
-    if (!res.ok) return [];
+    if (!res.ok) return null;
     const json = (await res.json()) as FyHardpoint[] | { items?: FyHardpoint[] };
     return Array.isArray(json) ? json : (json.items ?? []);
   } catch {
-    return [];
+    return null;
   }
 }
 
@@ -849,6 +861,18 @@ function mapFyLoadout(hps: FyHardpoint[]): {
   return { loadout, hardpoints };
 }
 
+function hasGameSlots(v: unknown): boolean {
+  let arr = v;
+  if (typeof v === "string") {
+    try {
+      arr = JSON.parse(v);
+    } catch {
+      return false;
+    }
+  }
+  return Array.isArray(arr) && arr.some((h) => (h as { source?: string })?.source === "game_files");
+}
+
 function pickHero(m: FyModel): string | null {
   const media = m.media ?? {};
   // Bevorzugt das cineastische Store-/Marketing-Bild (in-flight Beauty Shot)
@@ -909,12 +933,15 @@ function pickView(m: FyModel, key: string): string | null {
   return img?.largeUrl ?? img?.xlargeUrl ?? img?.url ?? null;
 }
 
-async function buildFyUpsert(m: FyModel) {
+async function buildFyUpsert(m: FyModel, keepSlots = false) {
   const [hps, paints] = await Promise.all([
-    fyFetchHardpoints(m.slug),
+    keepSlots ? Promise.resolve(null) : fyFetchHardpoints(m.slug),
     m.hasPaints !== false ? fyFetchPaints(m.slug) : Promise.resolve([] as ShipPaint[]),
   ]);
-  const { loadout, hardpoints } = mapFyLoadout(hps);
+  const { loadout, hardpoints } = mapFyLoadout(hps ?? []);
+  // Slots nur schreiben, wenn Fleetyards wirklich welche geliefert hat und das
+  // Schiff nicht aus den Spieldateien bestückt wird.
+  const slotFields = hardpoints.length > 0 ? { hardpoints, default_loadout: loadout } : {};
   const hero = pickHero(m);
   return {
     slug: m.slug,
@@ -928,7 +955,6 @@ async function buildFyUpsert(m: FyModel) {
     size_label: m.sizeLabel ?? m.size ?? null,
     production_status: m.productionStatusLabel ?? m.productionStatus ?? null,
     description: m.description ?? null,
-    description_de: null,
     length_m: m.metrics?.length ?? null,
     beam_m: m.metrics?.beam ?? null,
     height_m: m.metrics?.height ?? null,
@@ -957,8 +983,7 @@ async function buildFyUpsert(m: FyModel) {
     top_view: pickView(m, "topView"),
     angled_view: pickView(m, "angledView") ?? pickView(m, "angledViewColored"),
     images: pickGallery(m),
-    hardpoints,
-    default_loadout: loadout,
+    ...slotFields,
     holo_url: m.holo ?? null,
     paints,
     raw: m as unknown as Record<string, unknown>,
@@ -1023,8 +1048,11 @@ export const syncShipCatalogFleetyards = createServerFn({ method: "POST" })
     const slugs = items.map((m) => m.slug);
     const { data: existing } = await supabaseAdmin
       .from("ship_catalog")
-      .select("slug,price_source,price_uec")
+      .select("slug,price_source,price_uec,hardpoints")
       .in("slug", slugs);
+    const gameSlots = new Set(
+      (existing ?? []).filter((r) => hasGameSlots((r as { hardpoints?: unknown }).hardpoints)).map((r) => r.slug as string),
+    );
     const existingSet = new Set((existing ?? []).map((r) => r.slug as string));
     const wikiPriced = new Set(
       (existing ?? [])
@@ -1041,7 +1069,7 @@ export const syncShipCatalogFleetyards = createServerFn({ method: "POST" })
 
     const upserts = await pMap(items, 6, async (m) => {
       try {
-        return { slug: m.slug, row: await buildFyUpsert(m) };
+        return { slug: m.slug, row: await buildFyUpsert(m, gameSlots.has(m.slug)) };
       } catch (e) {
         return {
           slug: m.slug,
@@ -1109,8 +1137,11 @@ export async function runShipCatalogSyncAll(perPage = 50): Promise<{
     const slugs = items.map((m) => m.slug);
     const { data: existing } = await supabaseAdmin
       .from("ship_catalog")
-      .select("slug,price_source,price_uec")
+      .select("slug,price_source,price_uec,hardpoints")
       .in("slug", slugs);
+    const gameSlots = new Set(
+      (existing ?? []).filter((r) => hasGameSlots((r as { hardpoints?: unknown }).hardpoints)).map((r) => r.slug as string),
+    );
     const existingSet = new Set((existing ?? []).map((r) => r.slug as string));
     const wikiPriced = new Set(
       (existing ?? [])
@@ -1123,7 +1154,7 @@ export async function runShipCatalogSyncAll(perPage = 50): Promise<{
 
     const upserts = await pMap(items, 6, async (m) => {
       try {
-        return { slug: m.slug, row: await buildFyUpsert(m) };
+        return { slug: m.slug, row: await buildFyUpsert(m, gameSlots.has(m.slug)) };
       } catch (e) {
         return {
           slug: m.slug,

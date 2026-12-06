@@ -287,8 +287,13 @@ export async function runSCCrafterSync(): Promise<{
   // Alle DB-Blueprints holen
   const { data: dbBps, error } = await supabaseAdmin
     .from("blueprints")
-    .select("id,item_name,output_modifiers");
+    .select("id,item_name,output_modifiers,craft_time_seconds")
+    // Nur Wiki-Blueprints ergänzen; manuelle/eigene Einträge bleiben unberührt.
+    .eq("source", "wiki");
   if (error) throw new Error(error.message);
+  if (bps.length < 50) throw new Error(`SCCrafter lieferte nur ${bps.length} Blueprints`);
+  const { data: compRows } = await supabaseAdmin.from("blueprint_components").select("blueprint_id");
+  const hasComponents = new Set((compRows ?? []).map((r) => r.blueprint_id as string));
 
   let matched = 0;
   let updated = 0;
@@ -303,14 +308,8 @@ export async function runSCCrafterSync(): Promise<{
       const unq = normalizeName(unquoteVariant(row.item_name as string));
       if (unq !== key) sc = scByName.get(unq);
     }
-    if (!sc) {
-      // Fallback 2: Variantenlabel komplett entfernen → matched Basis-Blueprint
-      //   z.B. `Foo "SkinX" Bar` → `Foo Bar`
-      const base = normalizeName(stripVariantLabel(row.item_name as string));
-      if (base && base !== key) {
-        sc = scByName.get(base);
-      }
-    }
+    // Kein Fallback auf den Basis-Blueprint: Varianten haben eigene Rezepte,
+    // die Basisdaten wären hier falsch.
     if (!sc) {
       unmatched.push(row.item_name as string);
       continue;
@@ -324,15 +323,19 @@ export async function runSCCrafterSync(): Promise<{
     const existing = (row as { output_modifiers?: { slots?: unknown[] } | null })
       .output_modifiers;
     const wikiHasSlots =
-      !!existing && Array.isArray(existing.slots) && existing.slots.length > 0;
+      (!!existing && Array.isArray(existing.slots) && existing.slots.length > 0) ||
+      hasComponents.has(row.id as string);
+    // Craft-Zeit aus dem Wiki (Spieldaten) hat Vorrang; nur Lücken füllen.
+    const keepTime = (row as { craft_time_seconds?: number | null }).craft_time_seconds;
+    const craftTime = keepTime ? {} : { craft_time_seconds: craftSeconds(sc.craftTime) };
     const update = wikiHasSlots
       ? {
           base_stats: shape.base_stats as unknown as never,
-          craft_time_seconds: craftSeconds(sc.craftTime),
+          ...craftTime,
         }
       : {
           base_stats: shape.base_stats as unknown as never,
-          craft_time_seconds: craftSeconds(sc.craftTime),
+          ...craftTime,
           output_modifiers: shape as unknown as never,
           modifiers_fetched_at: new Date().toISOString(),
         };
@@ -347,11 +350,6 @@ export async function runSCCrafterSync(): Promise<{
       updated++;
       continue;
     }
-    await supabaseAdmin
-      .from("blueprint_components")
-      .delete()
-      .eq("blueprint_id", row.id as string);
-
     const inserts = shape.slots.map((s, i) => ({
       blueprint_id: row.id as string,
       slot_label: s.slot_name,
@@ -373,5 +371,7 @@ export async function runSCCrafterSync(): Promise<{
     updated++;
   }
 
+  const { setSetting } = await import("@/lib/game-data.server");
+  await setSetting("sccrafter_state", { at: new Date().toISOString(), total: bps.length, matched, updated });
   return { total: bps.length, matched, updated, unmatched: unmatched.slice(0, 50) };
 }

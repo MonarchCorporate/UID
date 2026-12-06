@@ -1563,6 +1563,18 @@ CREATE TABLE IF NOT EXISTS `ship_loadout_templates` (
   CONSTRAINT `ship_loadout_templates_user_id_fkey` FOREIGN KEY (`user_id`) REFERENCES `auth_users` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
 
+CREATE TABLE IF NOT EXISTS `ship_game_files` (
+  `slug` VARCHAR(255) NOT NULL,
+  `class_name` VARCHAR(255) NOT NULL,
+  `matched_via` VARCHAR(32) NOT NULL,
+  `version` VARCHAR(64) NULL,
+  `slots` INT NOT NULL DEFAULT 0,
+  `stock` INT NOT NULL DEFAULT 0,
+  `unresolved` INT NOT NULL DEFAULT 0,
+  `synced_at` DATETIME(6) NOT NULL,
+  PRIMARY KEY (`slug`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
+
 CREATE TABLE IF NOT EXISTS `ship_stock_loadouts` (
   `ship_slug` VARCHAR(255) NOT NULL,
   `class_name` LONGTEXT NOT NULL,

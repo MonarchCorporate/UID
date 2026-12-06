@@ -436,16 +436,8 @@ export async function runWikiBlueprintSync() {
     }
   }
 
-  // 4) Rebuild components (delete-then-insert per blueprint set)
+  // 4) Components are rebuilt in 4d, after all new rows are known.
   const bpIds = Array.from(idMap.values());
-  for (let i = 0; i < bpIds.length; i += 200) {
-    const chunk = bpIds.slice(i, i + 200);
-    const { error } = await supabaseAdmin
-      .from("blueprint_components")
-      .delete()
-      .in("blueprint_id", chunk);
-    if (error) throw new Error(`del bpc: ${error.message}`);
-  }
 
   // 4b) Fetch detail (requirement_groups + modifiers) per blueprint
   const details = new Map<string, WikiBlueprintDetail>();
@@ -533,6 +525,17 @@ export async function runWikiBlueprintSync() {
         position: idx,
       });
     });
+  }
+  // Only replace ingredients of blueprints that came back with ingredients, so
+  // an incomplete answer never leaves a blueprint without its recipe.
+  const withRows = Array.from(new Set(compRows.map((r) => r.blueprint_id as string)));
+  for (let i = 0; i < withRows.length; i += 200) {
+    const chunk = withRows.slice(i, i + 200);
+    const { error } = await supabaseAdmin
+      .from("blueprint_components")
+      .delete()
+      .in("blueprint_id", chunk);
+    if (error) throw new Error(`del bpc: ${error.message}`);
   }
   for (let i = 0; i < compRows.length; i += 500) {
     const chunk = compRows.slice(i, i + 500);

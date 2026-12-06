@@ -95,6 +95,10 @@ type SlotDescriptor = {
   expectedType: string | null;
   expectedSubType: string | null;
   sizeExact: boolean;
+  /** Game-file slots: not changeable in game. */
+  locked?: boolean;
+  stockRef?: string | null;
+  stockClass?: string | null;
 };
 
 /**
@@ -131,11 +135,20 @@ function toSlotDescriptor(
     expectedType?: string | null;
     expectedSubType?: string | null;
     sizeExact?: boolean;
+    port?: string;
+    editable?: boolean;
+    stockRef?: string | null;
+    stockClass?: string | null;
   },
   i: number,
 ): SlotDescriptor {
   return {
-    key: `${i}:${h.category}:${h.name}`,
+    // Spieldaten-Slots haben einen stabilen Port-Pfad; alte Fleetyards-Slots
+    // nur ihre Position.
+    key: h.port ? `gf:${h.port}` : `${i}:${h.category}:${h.name}`,
+    locked: h.editable === false,
+    stockRef: h.stockRef ?? null,
+    stockClass: h.stockClass ?? null,
     name: h.name,
     category: h.category,
     size: h.size,
@@ -144,6 +157,28 @@ function toSlotDescriptor(
     expectedSubType: h.expectedSubType ?? null,
     sizeExact: h.sizeExact ?? true,
   };
+}
+
+/**
+ * Gespeicherte Picks auf die aktuellen Slots legen. Schlüssel, die es nicht
+ * mehr gibt (z.B. alte Fleetyards-Slots nach dem Umstieg auf Spieldaten),
+ * landen im ersten freien Slot gleicher Kategorie und Größe.
+ */
+function remapSavedPicks(saved: SlotPick[], slots: SlotDescriptor[]): Record<string, SlotPick> {
+  const map: Record<string, SlotPick> = {};
+  const keys = new Set(slots.map((s) => s.key));
+  const orphans: SlotPick[] = [];
+  for (const p of saved) {
+    if (keys.has(p.slot_key) || p.slot_key.includes(":ammo:")) map[p.slot_key] = p;
+    else orphans.push(p);
+  }
+  for (const p of orphans) {
+    const target =
+      slots.find((s) => !map[s.key] && !s.locked && s.category === p.category && s.size === p.size) ??
+      slots.find((s) => !map[s.key] && !s.locked && s.category === p.category && (s.size ?? 0) >= (p.size ?? 0));
+    if (target) map[target.key] = { ...p, slot_key: target.key, hardpoint_name: target.name, size: target.size };
+  }
+  return map;
 }
 
 function mapCategoryToComponentCategory(hardpointCategory: string): CompCat | null {
@@ -158,7 +193,8 @@ function mapCategoryToComponentCategory(hardpointCategory: string): CompCat | nu
   ) {
     return "systems";
   }
-  if (c === "Quantum Drives") return "propulsion";
+  // Quantum Drives liegen im Komponentenkatalog unter "systems" (classifyCategory).
+  if (c === "Quantum Drives") return "systems";
   // Turret-Parent-Slots sind reine Info-Zeilen (keine Auswahl).
   if (c === "Turret Mounts") return null;
   return null;
@@ -377,9 +413,26 @@ function EditorPage() {
       setName(existingBuild.name);
       setDescription(existingBuild.description ?? "");
       setIsPublic(existingBuild.is_public);
-      const map: Record<string, SlotPick> = {};
-      for (const s of existingBuild.slots ?? []) map[s.slot_key] = s;
-      setPicks(map);
+      const saved = (existingBuild.slots ?? []) as SlotPick[];
+      setPicks(remapSavedPicks(saved, slots));
+      // Namen und Werte der gespeicherten Teile nachladen (für Anzeige und Stats).
+      const refs = Array.from(new Set(saved.map((p) => p.item_ref).filter((r): r is string => !!r)));
+      if (refs.length) {
+        void componentsByRefsFn({ data: { refs } })
+          .then((rows) => {
+            type Row = { item_ref: unknown; name: unknown; raw: unknown };
+            const byRef = new Map((rows as Row[]).map((r) => [r.item_ref as string, r] as const));
+            setPicks((prev) => {
+              const next: Record<string, SlotPick> = {};
+              for (const [k, p] of Object.entries(prev)) {
+                const r = p.item_ref ? byRef.get(p.item_ref) : undefined;
+                next[k] = r ? ({ ...p, ...({ raw: r.raw, _name: r.name } as object) } as SlotPick) : p;
+              }
+              return next;
+            });
+          })
+          .catch(() => undefined);
+      }
     } else if (!id) {
       setName(`${ship.name} — Standard`);
       setPicks({});
@@ -583,6 +636,21 @@ function EditorPage() {
     }
     const next: Record<string, SlotPick> = {};
     const orderedSlots = localSlots.filter((s) => mapCategoryToComponentCategory(s.category));
+    if (localSlots.some((s) => s.key.startsWith("gf:"))) {
+      // Spieldaten: jeder Slot kennt sein Werksteil direkt.
+      for (const slot of orderedSlots) {
+        if (!slot.stockRef && !slot.stockClass) continue;
+        pushEntry(slot, {
+          category: slot.category,
+          port_name: slot.key,
+          class_name: slot.stockClass ?? "",
+          size: slot.size,
+          item_ref: slot.stockRef ?? null,
+          item_name: null,
+          manufacturer: null,
+        });
+      }
+    } else {
     // Strukturierte Zuordnung: der Wiki-Portbaum (Turret → Mounts,
     // Rack → Munition, Gimbal → Waffe) wird auf die konkreten Slots gelegt,
     // damit jede Komponente an ihrem tatsächlichen Platz landet.
@@ -599,6 +667,7 @@ function EditorPage() {
       const entry = assignment.get(slot.key);
       if (!entry) continue;
       pushEntry(slot, entry as unknown as StockLoadoutEntry);
+    }
     }
 
     function pushEntry(
@@ -2379,7 +2448,7 @@ function SlotCard({
   bespoke?: boolean;
 }) {
   const pickedName = (pick as unknown as { _name?: string } | undefined)?._name ?? pick?.item_ref ?? null;
-  const shipFixed = !!(pick as unknown as { _shipFixed?: boolean } | undefined)?._shipFixed;
+  const shipFixed = !!(pick as unknown as { _shipFixed?: boolean } | undefined)?._shipFixed || !!slot.locked;
   const raw = (pick as unknown as { raw?: unknown } | undefined)?.raw as Record<string, unknown> | undefined;
   const isInfoOnly = slot.category === "Turret Mounts";
   const compCat = slot.category === "Missile & Bomb Racks" ? "missiles" : "weapons";
@@ -2414,7 +2483,9 @@ function SlotCard({
             {(bespoke || shipFixed) && (
               <span
                 title={
-                  shipFixed
+                  slot.locked
+                    ? "Laut Spieldaten im Spiel nicht austauschbar"
+                    : shipFixed
                     ? "Fest verbautes Schiffs-Bauteil (kein austauschbares Katalog-Item vorhanden)"
                     : "Schiffs-spezifisch (bespoke) — im Spiel nicht austauschbar"
                 }

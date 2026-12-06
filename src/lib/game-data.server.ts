@@ -71,7 +71,9 @@ const SOURCES: { key: string; label: string; sql: string }[] = [
   { key: "components", label: "Komponenten", sql: "SELECT COUNT(*) n, MAX(last_synced_at) last FROM ship_components_catalog" },
   { key: "items", label: "Items", sql: "SELECT COUNT(*) n, MAX(last_synced_at) last FROM inventory_item_catalog WHERE source = 'wiki'" },
   { key: "blueprints", label: "Blueprints", sql: "SELECT COUNT(*) n, MAX(updated_at) last FROM blueprints WHERE source = 'wiki'" },
+  { key: "game_files", label: "Spieldaten (Slots & Werksausstattung)", sql: "SELECT COUNT(*) n, MAX(synced_at) last FROM ship_game_files" },
   { key: "loadouts", label: "Standard-Loadouts", sql: "SELECT COUNT(*) n, MAX(updated_at) last FROM ship_stock_loadouts" },
+  { key: "sccrafter", label: "SCCrafter-Rezepte", sql: "SELECT COALESCE(MAX(CAST(JSON_EXTRACT(value, '$.matched') AS UNSIGNED)), 0) n, MAX(updated_at) last FROM app_settings WHERE `key` = 'sccrafter_state'" },
   { key: "materials", label: "Material-Fundorte", sql: "SELECT COUNT(*) n, MAX(sources_fetched_at) last FROM inventory_item_catalog WHERE sources_fetched_at IS NOT NULL" },
 ];
 
@@ -173,6 +175,7 @@ function syncSteps(): { key: string; label: string; run: () => Promise<unknown> 
     { key: "items", label: "Items", run: async () => (await import("@/lib/items-wiki-sync.server")).syncWikiItemsAll() },
     { key: "blueprints", label: "Blueprints & Missionen", run: async () => (await import("@/lib/blueprints-sync.server")).runWikiBlueprintSync() },
     { key: "sccrafter", label: "SCCrafter-Rezepte", run: async () => (await import("@/lib/sccrafter-sync.server")).runSCCrafterSync() },
+    { key: "game_files", label: "Spieldaten (Slots & Werksausstattung)", run: async () => (await import("@/lib/game-files.server")).runGameFilesSync() },
     { key: "prices", label: "Schiffspreise", run: async () => (await import("@/lib/ship-prices-sync.server")).runShipPriceSync() },
     { key: "loadouts", label: "Standard-Loadouts", run: async () => (await import("@/lib/stock-loadouts-wiki.server")).runStockLoadoutWikiSync({ onlyMissing: false }) },
     {
@@ -301,4 +304,70 @@ export async function checkDataHealth() {
     0xef4444,
   );
   return { ok: false, stale };
+}
+
+// ------------------------------------------------------- data quality ---
+
+export type DataQuality = {
+  game_files: { version: string | null; ok: boolean; at: string | null; note?: string; live: string | null };
+  ships: { total: number; game_files: number; fleetyards_only: number; no_slots: number };
+  stock_unresolved: { slots: number; examples: string[] };
+  blueprints: { total: number; without_ingredients: number; ingredients_unlinked: number };
+  materials: { used: number; without_source: number };
+  issues: string[];
+};
+
+/**
+ * Counts gaps instead of "last updated" timestamps, so a sync that ran but
+ * delivered half the data shows up as a problem.
+ */
+export async function dataQuality(): Promise<DataQuality> {
+  const one = async (sql: string) => {
+    try {
+      const [rows] = await getPool().query<RowDataPacket[]>(sql);
+      return rows[0] ?? {};
+    } catch {
+      return {} as RowDataPacket;
+    }
+  };
+  const gf = (await getSetting<{ version: string | null; ok: boolean; at: string; note?: string; unresolved_items?: string[] }>("game_files_state")) ?? null;
+  const gv = await getSetting<GameVersion>("game_version");
+  const ships = await one(`SELECT COUNT(*) total,
+      SUM(hardpoints LIKE '%"source":"game_files"%') gf,
+      SUM(hardpoints NOT LIKE '%"source":"game_files"%' AND hardpoints NOT IN ('[]', '')) fy,
+      SUM(hardpoints IN ('[]', '')) none
+    FROM ship_catalog`);
+  const unresolved = await one("SELECT COALESCE(SUM(unresolved), 0) n FROM ship_game_files");
+  const bps = await one(`SELECT COUNT(*) total,
+      SUM(NOT EXISTS (SELECT 1 FROM blueprint_components c WHERE c.blueprint_id = b.id)) empty
+    FROM blueprints b WHERE b.source = 'wiki'`);
+  const unlinked = await one(`SELECT COUNT(*) n FROM blueprint_components c
+      JOIN blueprints b ON b.id = c.blueprint_id AND b.source = 'wiki'
+     WHERE c.item_ref IS NULL OR c.item_ref = ''`);
+  const mats = await one(`SELECT COUNT(DISTINCT c.item_ref) used,
+      COUNT(DISTINCT CASE WHEN (i.acquisition IS NULL OR i.acquisition IN ('null', '{}'))
+                           AND (i.shops IS NULL OR i.shops IN ('[]', 'null')) THEN c.item_ref END) nosrc
+    FROM blueprint_components c
+    LEFT JOIN inventory_item_catalog i ON i.item_ref = c.item_ref
+   WHERE c.unit = 'scu' AND c.item_ref IS NOT NULL`);
+
+  const n = (v: unknown) => Number(v ?? 0) || 0;
+  const q: DataQuality = {
+    game_files: { version: gf?.version ?? null, ok: !!gf?.ok, at: gf?.at ?? null, note: gf?.note, live: gv?.live ?? null },
+    ships: { total: n(ships.total), game_files: n(ships.gf), fleetyards_only: n(ships.fy), no_slots: n(ships.none) },
+    stock_unresolved: { slots: n(unresolved.n), examples: (gf?.unresolved_items ?? []).slice(0, 25) },
+    blueprints: { total: n(bps.total), without_ingredients: n(bps.empty), ingredients_unlinked: n(unlinked.n) },
+    materials: { used: n(mats.used), without_source: n(mats.nosrc) },
+    issues: [],
+  };
+  const issues = q.issues;
+  if (!gf) issues.push("Spieldaten wurden noch nie importiert.");
+  else if (!gf.ok) issues.push(`Letzter Spieldaten-Import fehlgeschlagen: ${gf.note ?? "unbekannt"}`);
+  if (gf?.version && q.game_files.live && !gf.version.startsWith(q.game_files.live))
+    issues.push(`Spieldaten stehen auf ${gf.version}, live ist ${q.game_files.live}. Das Datenpaket wird meist wenige Tage nach einem Patch aktualisiert.`);
+  if (q.ships.no_slots) issues.push(`${q.ships.no_slots} Schiffe ohne Slots (meist Konzeptschiffe oder Bodenfahrzeuge).`);
+  if (q.stock_unresolved.slots) issues.push(`${q.stock_unresolved.slots} Werks-Bauteile fehlen im Komponentenkatalog (Komponenten-Sync ausführen).`);
+  if (q.blueprints.without_ingredients) issues.push(`${q.blueprints.without_ingredients} Blueprints ohne Zutaten.`);
+  if (q.materials.without_source) issues.push(`${q.materials.without_source} von ${q.materials.used} Materialien ohne Fundort/Shop.`);
+  return q;
 }

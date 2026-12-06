@@ -99,7 +99,12 @@ export async function runShipPriceSync(): Promise<{
   const unmatched: string[] = [];
   const now = new Date().toISOString();
 
+  // Ohne einen einzigen Preisblock ist die Antwort unbrauchbar: nichts anfassen.
+  if (vehicles.length && !vehicles.some((v) => v.uex_prices)) {
+    throw new Error("Wiki-API lieferte keine UEX-Preise");
+  }
   for (const v of vehicles) {
+    if (!v.uex_prices) continue; // keine Preisinfo → bestehende Werte behalten
     const hit =
       bySlug.get(norm(v.slug)) ??
       byName.get(norm(v.name)) ??

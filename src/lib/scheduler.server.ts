@@ -37,6 +37,14 @@ const JOBS: Job[] = [
     hour: "*",
     fn: async () => (await import("@/lib/game-data.server")).checkForNewPatch(),
   },
+  // Spieldaten (Slots, Werksausstattung): neues Datenpaket je LIVE-Patch
+  // übernehmen. Ohne neues Paket nur ein GitHub-Aufruf.
+  {
+    name: "game-files-hourly",
+    minute: 25,
+    hour: "*",
+    fn: async () => (await import("@/lib/game-files.server")).runGameFilesSync(),
+  },
   // Leere oder veraltete Kataloge nachfüllen (die Nacht-Jobs verpassen ihr Fenster,
   // wenn die App gerade nicht läuft – z. B. nach einem Deploy oder Leerlauf)
   {

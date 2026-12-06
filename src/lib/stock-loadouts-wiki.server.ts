@@ -218,8 +218,12 @@ export async function runStockLoadoutWikiSync(opts?: {
 
   const { data: existing } = await supabaseAdmin
     .from("ship_stock_loadouts")
-    .select("ship_slug, loadout")
+    .select("ship_slug, loadout, source")
     .limit(3000);
+  // Aus den Spieldateien importierte Loadouts sind genauer, nie überschreiben.
+  const gameFiles = new Set(
+    (existing ?? []).filter((r) => r.source === "game_files").map((r) => r.ship_slug as string),
+  );
   const filled = new Set(
     (existing ?? [])
       .filter((r) => Array.isArray(r.loadout) && (r.loadout as unknown[]).length > 0)
@@ -253,7 +257,7 @@ export async function runStockLoadoutWikiSync(opts?: {
       continue;
     }
     matched++;
-    if (onlyMissing && filled.has(shipSlug)) {
+    if ((onlyMissing && filled.has(shipSlug)) || gameFiles.has(shipSlug)) {
       skipped++;
       continue;
     }

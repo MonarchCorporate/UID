@@ -15,10 +15,13 @@ import {
   Loader2,
   Shirt,
   Pickaxe,
+  Database,
+  AlertTriangle,
 } from "lucide-react";
 import {
   syncSccrafterBlueprints,
   getSyncOverview,
+  syncGameFiles,
 } from "@/lib/catalog-sync.functions";
 import { syncWikiBlueprints } from "@/lib/blueprints-catalog.functions";
 import { syncShipComponents } from "@/lib/ship-components.functions";
@@ -53,7 +56,8 @@ type CardKey =
   | "stockLoadouts"
   | "stockLoadoutsWiki"
   | "bespoke"
-  | "materials";
+  | "materials"
+  | "gameFiles";
 
 function relTime(iso: string | null): string {
   if (!iso) return "nie";
@@ -97,6 +101,7 @@ function SyncPage() {
   const bespokeFn = useServerFn(syncBespokeFlags);
   const matSourcesFn = useServerFn(refreshAllMaterialSources);
   const mineableFn = useServerFn(syncMineableCommodities);
+  const gameFilesFn = useServerFn(syncGameFiles);
   const bespokeOverviewFn = useServerFn(getBespokeOverview);
   const bespokeOverview = useQuery({
     queryKey: ["bespoke-overview"],
@@ -227,6 +232,14 @@ function SyncPage() {
           note: `${r.bespokeMarked ?? 0} markiert, ${r.cleared ?? 0} zurückgesetzt${parts ? ` (${parts})` : ""}`,
         };
       }
+      if (key === "gameFiles") {
+        const r = await gameFilesFn();
+        if (r.background) return { ok: true, note: "läuft im Hintergrund weiter" };
+        return {
+          ok: true,
+          note: `${r.version ?? "?"}: ${r.updated} Schiffe, ${r.unresolved_items.length} Bauteile ohne Katalogeintrag`,
+        };
+      }
       if (key === "materials") {
         const a = (await mineableFn()) as { created?: number; refreshed?: number };
         const b = (await matSourcesFn()) as { refreshed?: number; total?: number; skipped?: number };
@@ -263,6 +276,7 @@ function SyncPage() {
         "wikiItems",
         "components",
         "ships",
+        "gameFiles",
         "shipPrices",
         "stockLoadoutsWiki",
         "bespoke",
@@ -376,7 +390,19 @@ function SyncPage() {
             </div>
           )}
 
+          {data?.quality && <QualityPanel q={data.quality} />}
+
           <div className="mt-8 grid gap-4 md:grid-cols-2">
+            <Card
+              icon={Database}
+              title="Spieldaten: Slots & Werksausstattung"
+              desc="Hardpoints mit echten Größen, Werks-Bauteilen und im Spiel fest verbauten Teilen direkt aus den Spieldateien (StarCitizenWiki/scunpacked-data, je LIVE-Patch). Ersetzt die Fleetyards-Slots für alle Schiffe, die im Spiel existieren. Läuft automatisch, sobald ein neues Datenpaket erscheint."
+              count={data?.quality?.ships.game_files}
+              extra={data?.quality?.game_files.version ? `Stand ${data.quality.game_files.version}` : undefined}
+              last={data?.quality?.game_files.at ?? null}
+              busy={busy === "gameFiles" || (runAll.isPending && runAllStep === "gameFiles")}
+              onRun={() => one.mutate("gameFiles")}
+            />
             <Card
               icon={Pickaxe}
               title="Material-Fundorte & Shops"
@@ -518,6 +544,7 @@ const labels: Record<CardKey, string> = {
   stockLoadoutsWiki: "Standard-Loadouts (Wiki)",
   bespoke: "Bespoke-Flags",
   materials: "Material-Fundorte",
+  gameFiles: "Spieldaten (Slots & Werksausstattung)",
 };
 
 function Card(props: {
@@ -566,6 +593,59 @@ function Card(props: {
         )}
         {props.busy ? "läuft…" : props.runLabel ?? "Jetzt aktualisieren"}
       </button>
+    </div>
+  );
+}
+function QualityPanel({ q }: { q: NonNullable<Overview["quality"]> }) {
+  const rows: Array<[string, string, boolean]> = [
+    [
+      "Schiffe mit Spieldaten-Slots",
+      `${q.ships.game_files} / ${q.ships.total}${q.ships.fleetyards_only ? ` · ${q.ships.fleetyards_only} nur Fleetyards` : ""}`,
+      q.ships.game_files > 0,
+    ],
+    ["Werks-Bauteile ohne Katalogeintrag", String(q.stock_unresolved.slots), q.stock_unresolved.slots === 0],
+    [
+      "Blueprints ohne Zutaten",
+      `${q.blueprints.without_ingredients} / ${q.blueprints.total}`,
+      q.blueprints.without_ingredients === 0,
+    ],
+    ["Zutaten ohne Item-Verknüpfung", String(q.blueprints.ingredients_unlinked), q.blueprints.ingredients_unlinked === 0],
+    [
+      "Materialien ohne Fundort/Shop",
+      `${q.materials.without_source} / ${q.materials.used}`,
+      q.materials.without_source === 0,
+    ],
+  ];
+  return (
+    <div className="mt-6 border border-brand/20 p-4">
+      <div className="font-mono text-[10px] uppercase tracking-[0.3em] text-brand/70">
+        // Datenqualität · Spieldaten {q.game_files.version ?? "—"}
+        {q.game_files.live ? ` · live ${q.game_files.live}` : ""}
+      </div>
+      <div className="mt-3 grid gap-x-6 gap-y-1.5 text-sm sm:grid-cols-2">
+        {rows.map(([label, value, ok]) => (
+          <div key={label} className="flex items-center justify-between gap-3 border-b border-white/5 pb-1">
+            <span className="text-muted-foreground">{label}</span>
+            <span className={ok ? "font-mono text-brand" : "font-mono text-amber-400"}>{value}</span>
+          </div>
+        ))}
+      </div>
+      {q.issues.length > 0 && (
+        <ul className="mt-3 space-y-1 text-sm">
+          {q.issues.map((i) => (
+            <li key={i} className="flex gap-2 text-amber-300/90">
+              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
+              {i}
+            </li>
+          ))}
+        </ul>
+      )}
+      {q.stock_unresolved.examples.length > 0 && (
+        <details className="mt-2 text-xs text-muted-foreground">
+          <summary className="cursor-pointer">Fehlende Bauteile anzeigen</summary>
+          <div className="mt-1 font-mono">{q.stock_unresolved.examples.join(", ")}</div>
+        </details>
+      )}
     </div>
   );
 }

@@ -35,8 +35,13 @@ async function getCommodityIndex() {
         const last = res?.meta?.last_page;
         if (!data.length || (last && page >= last)) break;
       }
+      if (!out.length) throw new Error("Wiki-Rohstoffliste leer");
       return out;
     })();
+    // Fehlschlag nicht für die ganze Laufzeit cachen.
+    commodityIndexPromise.catch(() => {
+      commodityIndexPromise = null;
+    });
   }
   return commodityIndexPromise;
 }
@@ -140,17 +145,18 @@ function wikiUuidFromRef(ref: string | null | undefined): string | null {
   return ref.startsWith("wiki:") ? ref.slice(5) : null;
 }
 
+/**
+ * null = gibt es nicht (404). Netzwerk-/Serverfehler werfen, damit vorhandene
+ * Daten nicht mit leeren Ergebnissen überschrieben werden.
+ */
 async function fetchJson<T = unknown>(url: string): Promise<T | null> {
-  try {
-    const res = await fetch(url, {
-      headers: { Accept: "application/json" },
-      signal: AbortSignal.timeout(15000),
-    });
-    if (!res.ok) return null;
-    return (await res.json()) as T;
-  } catch {
-    return null;
-  }
+  const res = await fetch(url, {
+    headers: { Accept: "application/json" },
+    signal: AbortSignal.timeout(15000),
+  });
+  if (res.status === 404) return null;
+  if (!res.ok) throw new Error(`Wiki HTTP ${res.status}`);
+  return (await res.json()) as T;
 }
 
 type UexPurchase = {

@@ -263,6 +263,15 @@ async function findScunFileFuzzy(
   return best && best.score >= 2 ? best.name : null;
 }
 
+async function isGameFileShip(slug: string): Promise<boolean> {
+  const { data } = await supabaseAdmin
+    .from("ship_stock_loadouts")
+    .select("source")
+    .eq("ship_slug", slug)
+    .maybeSingle();
+  return data?.source === "game_files";
+}
+
 /** Public: Standard-Loadout für ein Schiff lesen. */
 export const getStockLoadout = createServerFn({ method: "GET" })
   .inputValidator((input) =>
@@ -303,6 +312,7 @@ async function syncOne(
   className: string | null,
   catalogByClass: Map<string, { item_ref: string; name: string; manufacturer: string | null; size: number | null }>,
 ): Promise<{ ok: boolean; note: string; unresolved: Array<{ slug: string; class_name: string }> }> {
+  if (await isGameFileShip(shipSlug)) return { ok: true, note: "aus Spieldaten", unresolved: [] };
   const fileNames = candidateFileNames(shipSlug, className);
   let ship: ScunShip | null = null;
   let usedName = "";
@@ -532,6 +542,7 @@ export const getBespokeItemRefs = createServerFn({ method: "GET" })
       };
     }
 
+    if (await isGameFileShip(data.shipSlug)) return { itemRefs: [], classNames: [] };
     // Self-Heal: keine Zeilen für dieses Schiff -> jetzt aus scunpacked ableiten
     // und persistieren, damit kein manueller Admin-Sync nötig ist.
     const fileNames = candidateFileNames(data.shipSlug, data.shipClassName ?? null);
@@ -610,7 +621,14 @@ export const syncBespokeFlags = createServerFn({ method: "POST" })
     let fetched = 0;
     let missing = 0;
 
+    const { data: gfRows } = await supabaseAdmin
+      .from("ship_stock_loadouts")
+      .select("ship_slug")
+      .eq("source", "game_files");
+    const gfSlugs = new Set((gfRows ?? []).map((r) => r.ship_slug as string));
     for (const s of shipList) {
+      // Schiffe aus den Spieldaten pflegt runGameFilesSync.
+      if (gfSlugs.has(s.slug)) continue;
       const fileNames = candidateFileNames(s.slug, s.className);
       let ship: ScunShip | null = null;
       for (const fn of fileNames) {
