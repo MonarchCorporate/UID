@@ -29,6 +29,14 @@ export type ScShip = {
   IsVehicle?: boolean;
   PortTags?: string | string[];
   Loadout?: ScPort[];
+  /* Schiffsweite Ressourcen-Daten (ships.json), siehe domain/stats/resources */
+  /* eslint-disable @typescript-eslint/no-explicit-any */
+  Power?: any;
+  PowerPools?: any;
+  Emission?: any;
+  Cooling?: any;
+  Systems?: any;
+  /* eslint-enable @typescript-eslint/no-explicit-any */
 };
 
 /**

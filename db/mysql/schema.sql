@@ -1571,6 +1571,7 @@ CREATE TABLE IF NOT EXISTS `ship_game_files` (
   `slots` INT NOT NULL DEFAULT 0,
   `stock` INT NOT NULL DEFAULT 0,
   `unresolved` INT NOT NULL DEFAULT 0,
+  `ship_power` JSON NULL,
   `synced_at` DATETIME(6) NOT NULL,
   PRIMARY KEY (`slug`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
@@ -1582,6 +1583,7 @@ CREATE TABLE IF NOT EXISTS `component_game_info` (
   `class_name` VARCHAR(255) NOT NULL,
   `required_tags` JSON NULL,
   `npc_only` TINYINT(1) NOT NULL DEFAULT 0,
+  `res` JSON NULL,
   `synced_at` DATETIME(6) NOT NULL,
   PRIMARY KEY (`item_ref`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;

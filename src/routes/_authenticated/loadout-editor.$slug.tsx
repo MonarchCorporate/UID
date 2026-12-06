@@ -20,6 +20,7 @@ import {
   listCompatibleComponents,
   getComponentsByRefs,
   resolveComponentsByClassNames,
+  getLoadoutResources,
   type SlotPick,
   type CompatComponent,
 } from "@/lib/loadout-builds.functions";
@@ -41,6 +42,8 @@ import { FlightModePanel } from "@/components/loadouts/FlightModePanel";
 import { DEFAULT_MODE, pipMultiplier, sustainedSummary, type FlightMode } from "@/lib/loadout/domain";
 import { aggregateShields } from "@/lib/loadout/domain/stats/shields";
 import { quantumStats } from "@/lib/loadout/domain/stats/quantum";
+import { resGroupOf, type ResPart } from "@/lib/loadout/domain/stats/resources";
+import { PowerBudgetPanel } from "@/components/loadouts/PowerBudgetPanel";
 import { encodeLoadout } from "@/lib/loadout-share";
 import { goalsFor, rank, fmtGoal, type Goal } from "@/lib/loadout/best-in-slot";
 import { toast } from "sonner";
@@ -854,6 +857,37 @@ function EditorPage() {
       })),
     [picks],
   );
+  // Energie/Kühlung/Signaturen aus den Spieldaten (aktuell und Werk).
+  const resFn = useServerFn(getLoadoutResources);
+  const resRefs = useMemo(() => {
+    const set = new Set<string>();
+    for (const s of effectiveSlots) {
+      if (!resGroupOf(s.category)) continue;
+      const r = picks[s.key]?.item_ref;
+      if (r) set.add(r as string);
+      if (s.stockRef) set.add(s.stockRef);
+    }
+    return [...set].sort();
+  }, [effectiveSlots, picks]);
+  const { data: resData, isLoading: resLoading } = useQuery({
+    queryKey: ["loadout-res", slug, resRefs.join(",")],
+    queryFn: () => resFn({ data: { shipSlug: slug, refs: resRefs } }),
+    staleTime: 5 * 60 * 1000,
+    placeholderData: (prev) => prev,
+  });
+  const resParts = useMemo(() => {
+    const cur: ResPart[] = [];
+    const stock: ResPart[] = [];
+    for (const s of effectiveSlots) {
+      const g = resGroupOf(s.category);
+      if (!g) continue;
+      const r = picks[s.key]?.item_ref as string | undefined;
+      if (r) cur.push({ group: g, res: resData?.items[r] ?? null });
+      if (s.stockRef) stock.push({ group: g, res: resData?.items[s.stockRef] ?? null });
+    }
+    return { cur, stock };
+  }, [effectiveSlots, picks, resData]);
+
   const totals = useMemo(() => computeTotals(componentPicks), [componentPicks]);
   const weaponsAgg = useMemo(() => aggregateWeapons(componentPicks), [componentPicks]);
   const shieldsAgg = useMemo(() => aggregateShields(componentPicks), [componentPicks]);
@@ -1116,6 +1150,8 @@ function EditorPage() {
               </Panel>
             </div>
           </div>
+
+          <PowerBudgetPanel parts={resParts.cur} stockParts={resParts.stock} ship={resData?.ship} loading={resLoading} />
 
           {/* Auswertung */}
           <div className="grid items-start gap-3 lg:grid-cols-2 2xl:grid-cols-3">

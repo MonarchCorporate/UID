@@ -10,6 +10,7 @@
 import type { RowDataPacket } from "mysql2/promise";
 import { getPool } from "@/lib/db/pool.server";
 import { getSetting, setSetting } from "@/lib/game-data.server";
+import { resFromStdItem, shipPowerFrom } from "@/lib/loadout/domain/stats/resources";
 import {
   buildGameSlots,
   makeShipMatcher,
@@ -48,9 +49,10 @@ export type GameFilesState = {
   rules?: number;
   fit_rules?: number;
   npc_only?: number;
+  res_items?: number;
 };
 
-const RULES_VERSION = 2;
+const RULES_VERSION = 3;
 /** Item-Typen, die der Editor anbietet (ship-items.json → type). */
 const EDITOR_TYPES = new Set([
   "WeaponGun",
@@ -65,7 +67,17 @@ const EDITOR_TYPES = new Set([
   "Radar",
 ]);
 
-type ScItem = { className: string; reference?: string; name?: string; type?: string; tags?: string; required_tags?: string };
+type ScItem = {
+  className: string;
+  reference?: string;
+  name?: string;
+  type?: string;
+  tags?: string;
+  required_tags?: string;
+  /** schlanker Auszug aus stdItem (Ressourcen-Netz, Emission, Panzerung) */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  std?: any;
+};
 
 /**
  * Interne Varianten aus den Spieldaten, die Spieler nicht bekommen:
@@ -92,6 +104,7 @@ async function ensureTable() {
     slots INT NOT NULL DEFAULT 0,
     stock INT NOT NULL DEFAULT 0,
     unresolved INT NOT NULL DEFAULT 0,
+    ship_power JSON NULL,
     synced_at DATETIME(6) NOT NULL
   ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin`);
   await getPool().query(`CREATE TABLE IF NOT EXISTS component_game_info (
@@ -99,8 +112,20 @@ async function ensureTable() {
     class_name VARCHAR(255) NOT NULL,
     required_tags JSON NULL,
     npc_only TINYINT(1) NOT NULL DEFAULT 0,
+    res JSON NULL,
     synced_at DATETIME(6) NOT NULL
   ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin`);
+  // Spalten nachrüsten (Tabellen aus älteren Versionen)
+  for (const sql of [
+    "ALTER TABLE component_game_info ADD COLUMN res JSON NULL",
+    "ALTER TABLE ship_game_files ADD COLUMN ship_power JSON NULL",
+  ]) {
+    try {
+      await getPool().query(sql);
+    } catch (e) {
+      if (!/duplicate column/i.test(String((e as Error).message))) throw e;
+    }
+  }
   tableReady = true;
 }
 
@@ -137,6 +162,14 @@ async function loadShips(): Promise<{ ships: ScShip[]; hash: string }> {
     IsSpaceship: s.IsSpaceship,
     IsVehicle: s.IsVehicle,
     PortTags: s.PortTags,
+    Power: s.Power,
+    PowerPools: s.PowerPools,
+    Emission: s.Emission,
+    Cooling: s.Cooling,
+    Systems: {
+      PowerPlants: { Ports: s.Systems?.PowerPlants?.Ports ?? [] },
+      Armors: { Ports: s.Systems?.Armors?.Ports ?? [] },
+    },
     Loadout: s.Loadout,
   }));
   return { ships, hash };
@@ -146,7 +179,8 @@ async function loadShips(): Promise<{ ships: ScShip[]; hash: string }> {
 async function loadItems(): Promise<ScItem[]> {
   const res = await fetch(`${RAW}/ship-items.json`, { signal: AbortSignal.timeout(180_000) });
   if (!res.ok) throw new Error(`ship-items.json: HTTP ${res.status}`);
-  const all = (await res.json()) as ScItem[];
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const all = ((await res.json()) as Array<ScItem & { stdItem?: any }>).map((i) => ({ ...i, std: i.stdItem }));
   if (!Array.isArray(all) || all.length < 500) throw new Error("ship-items.json: unerwartet");
   return all.map((i) => ({
     className: i.className,
@@ -155,6 +189,16 @@ async function loadItems(): Promise<ScItem[]> {
     type: i.type,
     tags: i.tags,
     required_tags: i.required_tags,
+    std:
+      EDITOR_TYPES.has(i.type ?? "") || i.type === "Armor"
+        ? {
+            ResourceNetwork: i.std?.ResourceNetwork
+              ? { Usage: i.std.ResourceNetwork.Usage, Generation: i.std.ResourceNetwork.Generation }
+              : undefined,
+            Emission: i.std?.Emission,
+            Armor: i.std?.Armor ? { SignalMultipliers: i.std.Armor.SignalMultipliers } : undefined,
+          }
+        : undefined,
   }));
 }
 
@@ -188,6 +232,7 @@ export async function runGameFilesSync(opts: { force?: boolean } = {}): Promise<
     const items = await loadItems();
     const itemByClass = new Map(items.filter((i) => i.className).map((i) => [i.className.toLowerCase(), i]));
     const tagsOf = (cls: string) => normTags(itemByClass.get(cls.toLowerCase())?.tags);
+    const stdOf = (cls: string) => itemByClass.get(cls.toLowerCase())?.std;
 
     // Fixed parts: classes that are installed somewhere but never in a slot
     // the player can change. Computed over all game vehicles.
@@ -272,12 +317,21 @@ export async function runGameFilesSync(opts: { force?: boolean } = {}): Promise<
             bespokeRows++;
           }
           await conn.query(
-            `INSERT INTO ship_game_files (slug, class_name, matched_via, version, slots, stock, unresolved, synced_at)
-             VALUES (?, ?, ?, ?, ?, ?, ?, UTC_TIMESTAMP(6))
+            `INSERT INTO ship_game_files (slug, class_name, matched_via, version, slots, stock, unresolved, ship_power, synced_at)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, UTC_TIMESTAMP(6))
              ON DUPLICATE KEY UPDATE class_name = VALUES(class_name), matched_via = VALUES(matched_via),
                version = VALUES(version), slots = VALUES(slots), stock = VALUES(stock),
-               unresolved = VALUES(unresolved), synced_at = VALUES(synced_at)`,
-            [c.slug, hit.ship.ClassName, hit.via, version, b.slots.length, b.stock.length, missing.length],
+               unresolved = VALUES(unresolved), ship_power = VALUES(ship_power), synced_at = VALUES(synced_at)`,
+            [
+              c.slug,
+              hit.ship.ClassName,
+              hit.via,
+              version,
+              b.slots.length,
+              b.stock.length,
+              missing.length,
+              JSON.stringify(shipPowerFrom(hit.ship, stdOf)),
+            ],
           );
           await conn.commit();
           updated++;
@@ -300,7 +354,7 @@ export async function runGameFilesSync(opts: { force?: boolean } = {}): Promise<
       const target = NPC_VEHICLE.test(cls) ? onNpcVehicle : onPlayerVehicle;
       for (const e of b.stock) target.add(e.class_name.toLowerCase());
     }
-    const rules: Array<[string, string, string | null, number]> = [];
+    const rules: Array<[string, string, string | null, number, string | null]> = [];
     for (const i of items) {
       if (!i.reference || !EDITOR_TYPES.has(i.type ?? "")) continue;
       const cls = i.className.toLowerCase();
@@ -308,8 +362,15 @@ export async function runGameFilesSync(opts: { force?: boolean } = {}): Promise<
       const internal = INTERNAL_VARIANT.test(i.className) || /placeholder/i.test(i.name ?? "");
       const npcOnly =
         !playableClasses.has(cls) && !onPlayerVehicle.has(cls) && (internal || onNpcVehicle.has(cls)) ? 1 : 0;
-      if (!req.length && !npcOnly) continue;
-      rules.push([`wiki:${i.reference}`, i.className, req.length ? JSON.stringify(req) : null, npcOnly]);
+      const res = resFromStdItem(i.std);
+      if (!req.length && !npcOnly && !res) continue;
+      rules.push([
+        `wiki:${i.reference}`,
+        i.className,
+        req.length ? JSON.stringify(req) : null,
+        npcOnly,
+        res ? JSON.stringify(res) : null,
+      ]);
     }
     const rc = await getPool().getConnection();
     try {
@@ -318,10 +379,10 @@ export async function runGameFilesSync(opts: { force?: boolean } = {}): Promise<
       for (let k = 0; k < rules.length; k += 200) {
         const chunk = rules.slice(k, k + 200);
         await rc.query(
-          `INSERT INTO component_game_info (item_ref, class_name, required_tags, npc_only, synced_at) VALUES ${chunk
-            .map(() => "(?, ?, ?, ?, UTC_TIMESTAMP(6))")
+          `INSERT INTO component_game_info (item_ref, class_name, required_tags, npc_only, res, synced_at) VALUES ${chunk
+            .map(() => "(?, ?, ?, ?, ?, UTC_TIMESTAMP(6))")
             .join(",")}
-           ON DUPLICATE KEY UPDATE required_tags = VALUES(required_tags), npc_only = VALUES(npc_only)`,
+           ON DUPLICATE KEY UPDATE required_tags = VALUES(required_tags), npc_only = VALUES(npc_only), res = VALUES(res)`,
           chunk.flat(),
         );
       }
@@ -346,6 +407,7 @@ export async function runGameFilesSync(opts: { force?: boolean } = {}): Promise<
       bespoke_items: bespokeRows,
       rules: RULES_VERSION,
       fit_rules: rules.filter((r) => r[2]).length,
+      res_items: rules.filter((r) => r[4]).length,
       npc_only: rules.filter((r) => r[3]).length,
     };
     await setSetting("game_files_state", state);

@@ -22,6 +22,11 @@ const num = (v: unknown) => {
   return Number.isFinite(x) ? x : 0;
 };
 
+/** Spieldaten-Werte (Energie/Kühlung/Signatur), vom Server an raw gehängt. */
+const res = (r: any) => (r?.__res ?? {}) as { pMax?: number; pGen?: number; cGen?: number; emMax?: number; ir?: number };
+const emGoal: Goal = { key: "em", label: "EM-Signatur", better: "low", value: (r) => num(res(r).emMax) };
+const pwrGoal: Goal = { key: "pwr", label: "Energie", better: "low", value: (r) => num(res(r).pMax) || powerDraw(r) };
+
 const GOALS: Record<string, Goal[]> = {
   WeaponGun: [
     { key: "dps", label: "Burst-DPS", better: "high", value: (r) => weaponStats(r).burstDps },
@@ -33,9 +38,12 @@ const GOALS: Record<string, Goal[]> = {
       better: "high",
       value: (r) => {
         const s = weaponStats(r);
-        return s.power > 0 ? s.burstDps / s.power : 0;
+        const p = num(res(r).pMax) || s.power;
+        return p > 0 ? s.burstDps / p : 0;
       },
     },
+    pwrGoal,
+    emGoal,
   ],
   Missile: [{ key: "dmg", label: "Schaden", better: "high", value: (r) => missileStats(r).damage }],
   MissileLauncher: [
@@ -45,16 +53,25 @@ const GOALS: Record<string, Goal[]> = {
   Shield: [
     { key: "hp", label: "Schild-HP", better: "high", value: (r) => shieldStats(r).hp },
     { key: "regen", label: "Regeneration", unit: "hp/s", better: "high", value: (r) => shieldStats(r).regen },
+    pwrGoal,
+    emGoal,
   ],
-  PowerPlant: [{ key: "gen", label: "Leistung", better: "high", value: (r) => powerGeneration(r) }],
+  PowerPlant: [
+    { key: "gen", label: "Leistung", better: "high", value: (r) => num(res(r).pGen) || powerGeneration(r) },
+    emGoal,
+  ],
   Cooler: [
-    { key: "cool", label: "Kühlleistung", better: "high", value: (r) => coolingRate(r) },
-    { key: "draw", label: "Energiebedarf", better: "low", value: (r) => powerDraw(r) },
+    { key: "cool", label: "Kühlleistung", better: "high", value: (r) => num(res(r).cGen) || coolingRate(r) },
+    { key: "draw", label: "Energiebedarf", better: "low", value: (r) => num(res(r).pMax) || powerDraw(r) },
+    emGoal,
+    { key: "ir", label: "IR-Signatur", better: "low", value: (r) => num(res(r).ir) },
   ],
   QuantumDrive: [
     { key: "speed", label: "QT-Geschwindigkeit", better: "high", value: (r) => quantumStats(r).quantumSpeed },
     { key: "spool", label: "Spool-Zeit", unit: "s", better: "low", value: (r) => quantumStats(r).spoolTime },
     { key: "fuel", label: "Verbrauch", better: "low", value: (r) => quantumStats(r).fuelPerKm },
+    pwrGoal,
+    emGoal,
   ],
   Radar: [
     {
@@ -67,6 +84,8 @@ const GOALS: Record<string, Goal[]> = {
       },
     },
     { key: "cooldown", label: "Cooldown", unit: "s", better: "low", value: (r) => num(r?.radar?.cooldown) },
+    pwrGoal,
+    emGoal,
   ],
 };
 

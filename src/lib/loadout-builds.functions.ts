@@ -272,14 +272,14 @@ export const listCompatibleComponents = createServerFn({ method: "POST" })
     //  - npc_only: nur auf NPC-Fahrzeugen verbaut und nirgends zu kaufen.
     const refs = filtered.map((r) => r.item_ref as string);
     if (refs.length > 0) {
-      const info = new Map<string, { required: string[]; npcOnly: boolean }>();
+      const info = new Map<string, { required: string[]; npcOnly: boolean; res: unknown }>();
       for (let i = 0; i < refs.length; i += 500) {
         const chunk = refs.slice(i, i + 500);
         const { getPool } = await import("@/lib/db/pool.server");
-        let ir: Array<{ item_ref: string; required_tags: unknown; npc_only: unknown }> = [];
+        let ir: Array<{ item_ref: string; required_tags: unknown; npc_only: unknown; res: unknown }> = [];
         try {
           const [rows] = await getPool().query(
-            `SELECT item_ref, required_tags, npc_only FROM component_game_info WHERE item_ref IN (${chunk.map(() => "?").join(",")})`,
+            `SELECT item_ref, required_tags, npc_only, res FROM component_game_info WHERE item_ref IN (${chunk.map(() => "?").join(",")})`,
             chunk,
           );
           ir = rows as typeof ir;
@@ -288,7 +288,8 @@ export const listCompatibleComponents = createServerFn({ method: "POST" })
         }
         for (const r of ir) {
           const req = typeof r.required_tags === "string" ? JSON.parse(r.required_tags) : r.required_tags;
-          info.set(r.item_ref as string, { required: Array.isArray(req) ? req : [], npcOnly: !!Number(r.npc_only) });
+          const res = typeof r.res === "string" ? JSON.parse(r.res) : r.res;
+          info.set(r.item_ref as string, { required: Array.isArray(req) ? req : [], npcOnly: !!Number(r.npc_only), res });
         }
       }
       const tagSet = data.fitTags ? new Set(data.fitTags.map((t) => t.toLowerCase())) : null;
@@ -302,6 +303,14 @@ export const listCompatibleComponents = createServerFn({ method: "POST" })
         const sold = Array.isArray(shops) ? shops.length > 0 : typeof shops === "string" ? shops.length > 2 : false;
         if (gi.npcOnly && !sold) return false;
         return true;
+      });
+      // Ressourcen-Werte aus den Spieldaten (Energie, Kühlung, EM, IR) an die
+      // Rohdaten hängen, damit Auswahl-Tabelle und Best in Slot sie nutzen.
+      filtered = filtered.map((r) => {
+        const res = info.get(r.item_ref as string)?.res;
+        if (!res) return r;
+        const raw = typeof r.raw === "string" ? JSON.parse(r.raw as string) : (r.raw ?? {});
+        return { ...r, raw: { ...(raw as object), __res: res } };
       });
     }
     return filtered.map(({ shops: _s, ...r }) => r) as unknown as CompatComponent[];
@@ -407,4 +416,33 @@ export const resolveComponentsByClassNames = createServerFn({ method: "POST" })
       if (!rows || rows.length < 1000) break;
     }
     return out;
+  });
+/* ----- Energie/Kühlung/Signaturen: Spieldaten je Teil und Schiff ----- */
+export const getLoadoutResources = createServerFn({ method: "POST" })
+  .inputValidator((i) =>
+    z.object({ shipSlug: z.string().max(120), refs: z.array(z.string().max(255)).max(400) }).parse(i),
+  )
+  .handler(async ({ data }) => {
+    const { getPool } = await import("@/lib/db/pool.server");
+    const parse = (v: unknown) => (typeof v === "string" ? JSON.parse(v) : (v ?? null));
+    let ship: unknown = null;
+    const items: Record<string, unknown> = {};
+    try {
+      const [sr] = await getPool().query("SELECT ship_power FROM ship_game_files WHERE slug = ?", [data.shipSlug]);
+      ship = parse((sr as Array<{ ship_power: unknown }>)[0]?.ship_power);
+      const refs = [...new Set(data.refs)];
+      if (refs.length) {
+        const [rows] = await getPool().query(
+          `SELECT item_ref, res FROM component_game_info WHERE res IS NOT NULL AND item_ref IN (${refs.map(() => "?").join(",")})`,
+          refs,
+        );
+        for (const r of rows as Array<{ item_ref: string; res: unknown }>) items[r.item_ref] = parse(r.res);
+      }
+    } catch {
+      /* Tabellen fehlen noch (vor dem ersten Spieldaten-Abgleich) */
+    }
+    return { ship, items } as {
+      ship: import("@/lib/loadout/domain/stats/resources").ShipPower | null;
+      items: Record<string, import("@/lib/loadout/domain/stats/resources").ResInfo>;
+    };
   });
