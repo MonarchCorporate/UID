@@ -41,6 +41,8 @@ import { FlightModePanel } from "@/components/loadouts/FlightModePanel";
 import { DEFAULT_MODE, pipMultiplier, sustainedSummary, type FlightMode } from "@/lib/loadout/domain";
 import { aggregateShields } from "@/lib/loadout/domain/stats/shields";
 import { encodeLoadout } from "@/lib/loadout-share";
+import { goalsFor, rank, fmtGoal, type Goal } from "@/lib/loadout/best-in-slot";
+import { toast } from "sonner";
 import {
   Save,
   Share2,
@@ -64,6 +66,7 @@ import {
   ShoppingCart,
   Info,
   Hammer,
+  Trophy,
 } from "lucide-react";
 
 const catalogQuery = queryOptions({
@@ -735,6 +738,91 @@ function EditorPage() {
     return true;
   }
 
+  const [bisBusy, setBisBusy] = useState<string | null>(null);
+
+  /**
+   * Bestückt alle austauschbaren Slots der gewählten Kategorien mit dem
+   * jeweils besten Teil (Ziel wie zuletzt in der Auswahl gewählt, sonst das
+   * erste Ziel, z. B. Burst-DPS). Racks zuerst, danach deren Munition.
+   */
+  async function applyBestInSlot(categories: string[], tag: string) {
+    setBisBusy(tag);
+    try {
+      const wanted = new Set(categories);
+      const pickFor = async (slot: SlotDescriptor) => {
+        const goal = storedGoal(slot.expectedType);
+        if (!goal) return null;
+        const params = compListParams(slot, slug, null);
+        const list = await qc.fetchQuery({
+          queryKey: params.queryKey,
+          queryFn: () => listCompFn({ data: params.data }),
+          staleTime: 5 * 60 * 1000,
+        });
+        return rank(list, goal, goalsFor(slot.expectedType)).find((r) => r.best)?.item ?? null;
+      };
+      const eligible = (s: SlotDescriptor, current: Record<string, SlotPick>) =>
+        wanted.has(s.category) &&
+        !s.locked &&
+        s.category !== "Turret Mounts" &&
+        !(current[s.key] as unknown as { _shipFixed?: boolean } | undefined)?._shipFixed &&
+        !(current[s.key]?.item_ref && bespokeSet.has(current[s.key]!.item_ref as string));
+      const toPick = (s: SlotDescriptor, c: CompatComponent): SlotPick =>
+        ({
+          slot_key: s.key,
+          hardpoint_name: s.name,
+          category: s.category,
+          size: s.size,
+          item_ref: c.item_ref,
+          ...({ raw: c.raw, _name: c.name } as object),
+        }) as SlotPick;
+
+      let next = { ...picks };
+      let changed = 0;
+      // 1) alles außer Munition
+      const base = slots.filter((s) => s.kind !== "ammo" && eligible(s, next));
+      const results = await Promise.all(base.map(async (s) => [s, await pickFor(s)] as const));
+      for (const [s, c] of results) {
+        if (!c || next[s.key]?.item_ref === c.item_ref) continue;
+        next[s.key] = toPick(s, c);
+        changed++;
+        if (s.kind === "rack") {
+          // Munition des alten Racks passt evtl. nicht mehr.
+          const prefix = rackPrefix(s.name);
+          for (const k of Object.keys(next)) {
+            const es = effectiveSlots.find((x) => x.key === k);
+            if (es?.kind === "ammo" && rackPrefix(es.name) === prefix) delete next[k];
+          }
+        }
+      }
+      // 2) Munition passend zu den (neuen) Racks
+      const ammo = buildEffectiveSlots(slots, next).filter((s) => s.kind === "ammo" && eligible(s, next));
+      const ammoRes = await Promise.all(ammo.map(async (s) => [s, await pickFor(s)] as const));
+      for (const [s, c] of ammoRes) {
+        if (!c || next[s.key]?.item_ref === c.item_ref) continue;
+        next[s.key] = toPick(s, c);
+        changed++;
+      }
+      setPicks(next);
+      toast.success(changed ? `Best in Slot: ${changed} Slot${changed === 1 ? "" : "s"} geändert` : "Schon Best in Slot");
+    } catch (e) {
+      toast.error((e as Error).message);
+    } finally {
+      setBisBusy(null);
+    }
+  }
+
+  const bisButton = (categories: string[], tag: string, label = "Best in Slot") => (
+    <button
+      onClick={() => void applyBestInSlot(categories, tag)}
+      disabled={!!bisBusy}
+      title="Alle austauschbaren Slots dieser Kategorie mit dem besten Teil bestücken (Ziel wie in der Auswahl gewählt)"
+      className="flex items-center gap-1 rounded-md border border-brand/40 bg-brand/10 px-2 py-1 font-mono text-[10px] uppercase tracking-[0.15em] text-brand hover:bg-brand/20 disabled:opacity-50"
+    >
+      <Trophy className="h-3 w-3" />
+      {bisBusy === tag ? "…" : label}
+    </button>
+  );
+
   const groupedSlots = useMemo(() => {
     const g = new Map<string, typeof slots>();
     for (const s of effectiveSlots) {
@@ -1012,6 +1100,7 @@ function EditorPage() {
                 title="Armament"
                 right={
                   <div className="flex items-center gap-2">
+                    {bisButton(["Weapons", "Missile & Bomb Racks"], "armament")}
                     <button
                       onClick={() => setExpandedGroups({ __all__: true })}
                       className="rounded-md border border-white/10 bg-background/40 px-2 py-1 font-mono text-[10px] uppercase tracking-[0.15em] text-muted-foreground hover:border-brand hover:text-brand"
@@ -1078,7 +1167,7 @@ function EditorPage() {
 
           {shields.length > 0 && (
             <Panel>
-              <PanelHeader icon={Shield} title="Shields" />
+              <PanelHeader icon={Shield} title="Shields" right={bisButton(["Shield Generators"], "shields")} />
               {shields.map(([cat, list]) => (
                 <SectionGroup
                   key={cat}
@@ -1094,7 +1183,7 @@ function EditorPage() {
 
           {powerPlants.length > 0 && (
             <Panel>
-              <PanelHeader icon={Battery} title="Power plant" />
+              <PanelHeader icon={Battery} title="Power plant" right={bisButton(["Power Plants"], "power")} />
               {powerPlants.map(([cat, list]) => (
                 <SectionGroup key={cat} title={cat} list={list} picks={picks} setPicks={setPicks} setOpenSlot={setOpenSlot} bespokeSet={bespokeSet} hideTitle single />
               ))}
@@ -1102,7 +1191,7 @@ function EditorPage() {
           )}
           {coolers.length > 0 && (
             <Panel>
-              <PanelHeader icon={Snowflake} title="Coolers" />
+              <PanelHeader icon={Snowflake} title="Coolers" right={bisButton(["Coolers"], "coolers")} />
               {coolers.map(([cat, list]) => (
                 <SectionGroup key={cat} title={cat} list={list} picks={picks} setPicks={setPicks} setOpenSlot={setOpenSlot} bespokeSet={bespokeSet} hideTitle single />
               ))}
@@ -1110,7 +1199,7 @@ function EditorPage() {
           )}
           {quantums.length > 0 && (
             <Panel>
-              <PanelHeader icon={Rocket} title="Quantum drives" />
+              <PanelHeader icon={Rocket} title="Quantum drives" right={bisButton(["Quantum Drives"], "qd")} />
               {quantums.map(([cat, list]) => (
                 <SectionGroup key={cat} title={cat} list={list} picks={picks} setPicks={setPicks} setOpenSlot={setOpenSlot} bespokeSet={bespokeSet} hideTitle single />
               ))}
@@ -1118,7 +1207,7 @@ function EditorPage() {
           )}
           {radars.length > 0 && (
             <Panel>
-              <PanelHeader icon={RadarIcon} title="Radar" />
+              <PanelHeader icon={RadarIcon} title="Radar" right={bisButton(["Radar"], "radar")} />
               {radars.map(([cat, list]) => (
                 <SectionGroup key={cat} title={cat} list={list} picks={picks} setPicks={setPicks} setOpenSlot={setOpenSlot} bespokeSet={bespokeSet} hideTitle single />
               ))}
@@ -1153,6 +1242,19 @@ function EditorPage() {
                 className="col-span-2 flex items-center justify-center gap-2 rounded-md border border-white/10 bg-card/40 px-3 py-2 text-xs hover:border-brand hover:text-brand disabled:opacity-40"
               >
                 <Wrench className="h-3.5 w-3.5" /> Werk-Loadout
+              </button>
+              <button
+                onClick={() =>
+                  void applyBestInSlot(
+                    ["Weapons", "Missile & Bomb Racks", "Shield Generators", "Power Plants", "Coolers", "Quantum Drives", "Radar"],
+                    "all",
+                  )
+                }
+                disabled={slots.length === 0 || !!bisBusy}
+                className="col-span-2 flex items-center justify-center gap-2 rounded-md border border-brand/40 bg-brand/10 px-3 py-2 text-xs text-brand hover:bg-brand/20 disabled:opacity-40"
+                title="Jeden austauschbaren Slot mit dem besten Teil bestücken"
+              >
+                <Trophy className="h-3.5 w-3.5" /> {bisBusy === "all" ? "Berechne…" : "Best-in-Slot-Loadout"}
               </button>
               <button
                 onClick={async () => {
@@ -2545,6 +2647,49 @@ function SlotCard({
   );
 }
 
+/** Gewähltes Optimierungsziel je Komponententyp (pro Browser gemerkt). */
+function storedGoal(expectedType: string | null | undefined): Goal | undefined {
+  const goals = goalsFor(expectedType);
+  if (!goals.length) return undefined;
+  try {
+    const k = localStorage.getItem(`bis-goal:${expectedType}`);
+    return goals.find((g) => g.key === k) ?? goals[0];
+  } catch {
+    return goals[0];
+  }
+}
+
+function compListParams(slot: SlotDescriptor, shipSlug: string, currentItemRef: string | null) {
+  const compCat = mapCategoryToComponentCategory(slot.category) ?? "weapons";
+  const kindParam =
+    slot.kind === "rack" || slot.kind === "ammo" || slot.kind === "weapon" || slot.kind === "system" || slot.kind === "propulsion"
+      ? slot.kind
+      : null;
+  return {
+    queryKey: [
+      "components",
+      compCat,
+      slot.size,
+      kindParam,
+      slot.expectedType,
+      slot.expectedSubType,
+      slot.sizeExact,
+      currentItemRef ?? null,
+      shipSlug,
+    ],
+    data: {
+      category: compCat,
+      size: slot.size,
+      kind: kindParam ?? undefined,
+      expectedType: slot.expectedType ?? undefined,
+      expectedSubType: slot.expectedSubType ?? undefined,
+      sizeExact: slot.sizeExact,
+      currentItemRef: currentItemRef ?? undefined,
+      shipSlug,
+    },
+  };
+}
+
 function ComponentPickerDialog({
   slot,
   currentItemRef,
@@ -2560,50 +2705,39 @@ function ComponentPickerDialog({
   onClose: () => void;
   onPick: (c: CompatComponent) => void;
 }) {
-  const compCat = mapCategoryToComponentCategory(slot.category) ?? "weapons";
   const listFn = useServerFn(listCompatibleComponents);
-  const kindParam =
-    slot.kind === "rack" || slot.kind === "ammo" || slot.kind === "weapon" || slot.kind === "system" || slot.kind === "propulsion"
-      ? slot.kind
-      : null;
+  const params = compListParams(slot, shipSlug, currentItemRef ?? null);
   const { data, isLoading } = useQuery({
-    queryKey: [
-      "components",
-      compCat,
-      slot.size,
-      kindParam,
-      slot.expectedType,
-      slot.expectedSubType,
-      slot.sizeExact,
-      currentItemRef ?? null,
-      shipSlug,
-    ],
-    queryFn: () =>
-      listFn({
-        data: {
-          category: compCat,
-          size: slot.size,
-          kind: kindParam ?? undefined,
-          expectedType: slot.expectedType ?? undefined,
-          expectedSubType: slot.expectedSubType ?? undefined,
-          sizeExact: slot.sizeExact,
-          currentItemRef: currentItemRef ?? undefined,
-          shipSlug,
-        },
-      }),
+    queryKey: params.queryKey,
+    queryFn: () => listFn({ data: params.data }),
     staleTime: 5 * 60 * 1000,
   });
+  const goals = goalsFor(slot.expectedType);
+  const [goal, setGoalState] = useState<Goal | undefined>(() => storedGoal(slot.expectedType));
+  const setGoal = (g: Goal) => {
+    setGoalState(g);
+    try {
+      localStorage.setItem(`bis-goal:${slot.expectedType}`, g.key);
+    } catch {
+      /* ignore */
+    }
+  };
   const [q, setQ] = useState("");
+  const ranked = useMemo(() => rank(data ?? [], goal, goals), [data, goal, goals]);
+  const currentValue = useMemo(() => {
+    const cur = ranked.find((r) => r.item.item_ref === currentItemRef);
+    return cur?.value ?? 0;
+  }, [ranked, currentItemRef]);
   const filtered = useMemo(() => {
     const s = q.trim().toLowerCase();
-    const list = data ?? [];
-    if (!s) return list;
-    return list.filter(
-      (c) =>
+    if (!s) return ranked;
+    return ranked.filter(
+      ({ item: c }) =>
         c.name.toLowerCase().includes(s) ||
         (c.manufacturer_name ?? "").toLowerCase().includes(s),
     );
-  }, [data, q]);
+  }, [ranked, q]);
+  const best = ranked.find((r) => r.best);
   const alternatives = useMemo(() => {
     const list = data ?? [];
     if (!currentItemRef) return list;
@@ -2635,6 +2769,52 @@ function ComponentPickerDialog({
           className="mb-3 w-full rounded-lg border border-white/10 bg-background/60 px-3 py-2 text-sm outline-none focus:border-brand disabled:opacity-40"
           autoFocus
         />
+        {!locked && goals.length > 0 && (
+          <div className="mb-3 space-y-2">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="mr-1 font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground">Best in Slot nach</span>
+              {goals.map((g) => (
+                <button
+                  key={g.key}
+                  onClick={() => setGoal(g)}
+                  className={`rounded-md border px-2 py-1 font-mono text-[10px] uppercase tracking-[0.12em] ${
+                    goal?.key === g.key
+                      ? "border-brand bg-brand/15 text-brand"
+                      : "border-white/10 text-muted-foreground hover:border-brand/50"
+                  }`}
+                >
+                  {g.label}
+                  {g.better === "low" ? " ↓" : ""}
+                </button>
+              ))}
+            </div>
+            {best && goal && (
+              <button
+                onClick={() => onPick(best.item)}
+                className="flex w-full items-center gap-2 rounded-lg border border-brand/40 bg-brand/10 px-3 py-2 text-left text-sm hover:bg-brand/20"
+              >
+                <Trophy className="h-4 w-4 shrink-0 text-brand" />
+                <span className="min-w-0 flex-1 truncate">
+                  <span className="text-muted-foreground">Best in Slot: </span>
+                  <span className="font-medium">{best.item.name}</span>
+                  <span className="ml-2 font-mono text-xs text-brand">{fmtGoal(best.value, goal)}</span>
+                </span>
+                {currentItemRef === best.item.item_ref ? (
+                  <span className="font-mono text-[10px] uppercase tracking-[0.15em] text-emerald-400">verbaut</span>
+                ) : currentValue > 0 ? (
+                  <span className="font-mono text-[10px] text-emerald-400">
+                    {goal.better === "high"
+                      ? `+${Math.round((best.value / currentValue - 1) * 100)}%`
+                      : `−${Math.round((1 - best.value / currentValue) * 100)}%`}{" "}
+                    ggü. aktuell
+                  </span>
+                ) : (
+                  <span className="font-mono text-[10px] uppercase tracking-[0.15em] text-brand">übernehmen</span>
+                )}
+              </button>
+            )}
+          </div>
+        )}
         {locked && (
           <div className="mb-3 rounded-lg border border-amber-500/30 bg-amber-500/5 p-3 text-xs text-amber-200">
             <div className="font-mono uppercase tracking-[0.2em] text-[10px] text-amber-300/80 mb-1">
@@ -2650,7 +2830,7 @@ function ComponentPickerDialog({
           {!isLoading && !locked && filtered.length === 0 && (
             <p className="p-4 text-sm text-muted-foreground">Keine kompatiblen Komponenten gefunden.</p>
           )}
-          {!locked && filtered.slice(0, 300).map((c) => (
+          {!locked && filtered.slice(0, 300).map(({ item: c, value, pct, best: isBest }) => (
             <button
               key={c.item_ref}
               onClick={() => onPick(c)}
@@ -2669,6 +2849,20 @@ function ComponentPickerDialog({
                   {c.manufacturer_name ?? "—"} · Size {c.size ?? "—"} · {c.grade ?? c.classification_label ?? "—"}
                 </div>
               </div>
+              {goal && (
+                <div className="w-28 shrink-0 text-right">
+                  <div className="flex items-center justify-end gap-1 font-mono text-xs tabular-nums">
+                    {isBest && <Trophy className="h-3 w-3 text-brand" />}
+                    <span className={isBest ? "text-brand" : ""}>{fmtGoal(value, goal)}</span>
+                  </div>
+                  <div className="mt-1 h-1 rounded bg-white/5">
+                    <div
+                      className={`h-1 rounded ${isBest ? "bg-brand" : "bg-white/30"}`}
+                      style={{ width: `${pct}%` }}
+                    />
+                  </div>
+                </div>
+              )}
             </button>
           ))}
         </div>
