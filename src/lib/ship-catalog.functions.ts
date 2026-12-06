@@ -50,6 +50,7 @@ export type HardpointEntry = {
   stockRef?: string | null;
   stockClass?: string | null;
   stockName?: string | null;
+  fitTags?: string[];
   source?: string;
 };
 

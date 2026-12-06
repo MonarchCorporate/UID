@@ -189,6 +189,8 @@ export const listCompatibleComponents = createServerFn({ method: "POST" })
       sizeExact: z.boolean().optional(),
       currentItemRef: z.string().max(255).nullable().optional(),
       shipSlug: z.string().max(120).nullable().optional(),
+      /** Am Port verfügbare Tags (Spieldaten); null = keine Prüfung. */
+      fitTags: z.array(z.string().max(160)).max(400).nullable().optional(),
     }).parse(i),
   )
   .handler(async ({ data }) => {
@@ -222,7 +224,7 @@ export const listCompatibleComponents = createServerFn({ method: "POST" })
     let q = supabaseAdmin
       .from("ship_components_catalog")
       .select(
-        "item_ref,name,manufacturer_name,size,grade,classification_label,image_url,raw",
+        "item_ref,name,manufacturer_name,size,grade,classification_label,image_url,raw,shops",
       )
       .eq("category", data.category)
       .order("size", { ascending: false })
@@ -261,10 +263,48 @@ export const listCompatibleComponents = createServerFn({ method: "POST" })
     }
     const { data: rows, error } = await q;
     if (error) throw new Error(error.message);
-    const filtered = excludeRefs.size > 0
-      ? (rows ?? []).filter((r) => !excludeRefs.has(r.item_ref as string))
-      : (rows ?? []);
-    return filtered as CompatComponent[];
+    type Row = Record<string, unknown>;
+    let filtered: Row[] = ((rows ?? []) as Row[]).filter((r) => !excludeRefs.has(r.item_ref as string));
+
+    // Einbauregeln aus den Spieldaten (component_game_info):
+    //  - RequiredTags: Teil passt nur, wenn alle Tags am Port verfügbar sind
+    //    (z. B. die „Slayer“-Kanone nur an der Nova).
+    //  - npc_only: nur auf NPC-Fahrzeugen verbaut und nirgends zu kaufen.
+    const refs = filtered.map((r) => r.item_ref as string);
+    if (refs.length > 0) {
+      const info = new Map<string, { required: string[]; npcOnly: boolean }>();
+      for (let i = 0; i < refs.length; i += 500) {
+        const chunk = refs.slice(i, i + 500);
+        const { getPool } = await import("@/lib/db/pool.server");
+        let ir: Array<{ item_ref: string; required_tags: unknown; npc_only: unknown }> = [];
+        try {
+          const [rows] = await getPool().query(
+            `SELECT item_ref, required_tags, npc_only FROM component_game_info WHERE item_ref IN (${chunk.map(() => "?").join(",")})`,
+            chunk,
+          );
+          ir = rows as typeof ir;
+        } catch {
+          ir = []; // Tabelle fehlt noch (vor dem ersten Spieldaten-Abgleich)
+        }
+        for (const r of ir) {
+          const req = typeof r.required_tags === "string" ? JSON.parse(r.required_tags) : r.required_tags;
+          info.set(r.item_ref as string, { required: Array.isArray(req) ? req : [], npcOnly: !!Number(r.npc_only) });
+        }
+      }
+      const tagSet = data.fitTags ? new Set(data.fitTags.map((t) => t.toLowerCase())) : null;
+      filtered = filtered.filter((r) => {
+        const ref = r.item_ref as string;
+        if (ref === data.currentItemRef || thisShipRefs.has(ref)) return true;
+        const gi = info.get(ref);
+        if (!gi) return true;
+        if (tagSet && gi.required.length && !gi.required.every((t) => tagSet.has(t))) return false;
+        const shops = r.shops as unknown;
+        const sold = Array.isArray(shops) ? shops.length > 0 : typeof shops === "string" ? shops.length > 2 : false;
+        if (gi.npcOnly && !sold) return false;
+        return true;
+      });
+    }
+    return filtered.map(({ shops: _s, ...r }) => r) as unknown as CompatComponent[];
   });
 
 /* ----- lookup component raw for a set of item_refs (for shared view) ----- */

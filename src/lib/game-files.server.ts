@@ -13,6 +13,7 @@ import { getSetting, setSetting } from "@/lib/game-data.server";
 import {
   buildGameSlots,
   makeShipMatcher,
+  normTags,
   type GameSlot,
   type GameStockEntry,
   type ScShip,
@@ -43,7 +44,37 @@ export type GameFilesState = {
   unmatched?: string[];
   unresolved_items?: string[];
   bespoke_items?: number;
+  /** Version der Einbauregeln; ändert sich → Neuimport auch ohne neuen Patch. */
+  rules?: number;
+  fit_rules?: number;
+  npc_only?: number;
 };
+
+const RULES_VERSION = 2;
+/** Item-Typen, die der Editor anbietet (ship-items.json → type). */
+const EDITOR_TYPES = new Set([
+  "WeaponGun",
+  "Missile",
+  "MissileLauncher",
+  "BombLauncher",
+  "Bomb",
+  "Shield",
+  "PowerPlant",
+  "Cooler",
+  "QuantumDrive",
+  "Radar",
+]);
+
+type ScItem = { className: string; reference?: string; name?: string; type?: string; tags?: string; required_tags?: string };
+
+/**
+ * Interne Varianten aus den Spieldaten, die Spieler nicht bekommen:
+ * NPC-/Großkampfschiff-Versionen (Bengal, Idris-M), Grafik-Platzhalter
+ * (LowPoly, Dummy, Hologramm), Sicherheitsnetz- und Test-Waffen.
+ */
+const NPC_VEHICLE = /^vncl_/i;
+const INTERNAL_VARIANT =
+  /(^test_|^bengal_|_lowpoly|_dummy|fakehologram|fps_balance|securitynetwork|_weak$|automatedturret|_idris_m(_|$)|^rn_|_ai_)/i;
 
 async function q<T = RowDataPacket>(sql: string, params: unknown[] = []): Promise<T[]> {
   const [rows] = await getPool().query<RowDataPacket[]>(sql, params);
@@ -61,6 +92,13 @@ async function ensureTable() {
     slots INT NOT NULL DEFAULT 0,
     stock INT NOT NULL DEFAULT 0,
     unresolved INT NOT NULL DEFAULT 0,
+    synced_at DATETIME(6) NOT NULL
+  ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin`);
+  await getPool().query(`CREATE TABLE IF NOT EXISTS component_game_info (
+    item_ref VARCHAR(255) NOT NULL PRIMARY KEY,
+    class_name VARCHAR(255) NOT NULL,
+    required_tags JSON NULL,
+    npc_only TINYINT(1) NOT NULL DEFAULT 0,
     synced_at DATETIME(6) NOT NULL
   ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin`);
   tableReady = true;
@@ -98,9 +136,26 @@ async function loadShips(): Promise<{ ships: ScShip[]; hash: string }> {
     Manufacturer: s.Manufacturer ? { Code: s.Manufacturer.Code, Name: s.Manufacturer.Name } : null,
     IsSpaceship: s.IsSpaceship,
     IsVehicle: s.IsVehicle,
+    PortTags: s.PortTags,
     Loadout: s.Loadout,
   }));
   return { ships, hash };
+}
+
+/** Item tags + required tags (ship-items.json, ~15 MB). */
+async function loadItems(): Promise<ScItem[]> {
+  const res = await fetch(`${RAW}/ship-items.json`, { signal: AbortSignal.timeout(180_000) });
+  if (!res.ok) throw new Error(`ship-items.json: HTTP ${res.status}`);
+  const all = (await res.json()) as ScItem[];
+  if (!Array.isArray(all) || all.length < 500) throw new Error("ship-items.json: unerwartet");
+  return all.map((i) => ({
+    className: i.className,
+    reference: i.reference,
+    name: i.name,
+    type: i.type,
+    tags: i.tags,
+    required_tags: i.required_tags,
+  }));
 }
 
 let running = false;
@@ -117,18 +172,22 @@ export async function runGameFilesSync(opts: { force?: boolean } = {}): Promise<
   try {
     await ensureTable();
     const latest = await latestGameFilesVersion();
-    if (!opts.force && latest && prev?.ok && prev.sha === latest.sha) {
+    const rulesCurrent = prev?.rules === RULES_VERSION;
+    if (!opts.force && rulesCurrent && latest && prev?.ok && prev.sha === latest.sha) {
       // Unverändert: nur als geprüft markieren (für die Frische-Anzeige).
       await getPool().query("UPDATE ship_game_files SET synced_at = UTC_TIMESTAMP(6)");
       return prev;
     }
     const { ships, hash } = await loadShips();
     // Ohne GitHub-API (Limit/Netz): am Inhalt erkennen, ob sich etwas geändert hat.
-    if (!opts.force && !latest && prev?.ok && prev.hash === hash) {
+    if (!opts.force && rulesCurrent && !latest && prev?.ok && prev.hash === hash) {
       await getPool().query("UPDATE ship_game_files SET synced_at = UTC_TIMESTAMP(6)");
       return prev;
     }
     const match = makeShipMatcher(ships);
+    const items = await loadItems();
+    const itemByClass = new Map(items.filter((i) => i.className).map((i) => [i.className.toLowerCase(), i]));
+    const tagsOf = (cls: string) => normTags(itemByClass.get(cls.toLowerCase())?.tags);
 
     // Fixed parts: classes that are installed somewhere but never in a slot
     // the player can change. Computed over all game vehicles.
@@ -136,7 +195,7 @@ export async function runGameFilesSync(opts: { force?: boolean } = {}): Promise<
     const editableClasses = new Set<string>();
     const lockedClasses = new Set<string>();
     for (const s of ships) {
-      const b = buildGameSlots(s);
+      const b = buildGameSlots(s, tagsOf);
       built.set(s.ClassName, b);
       for (const e of b.stock) {
         if (!EDITOR_CATEGORIES.has(e.category)) continue;
@@ -159,6 +218,7 @@ export async function runGameFilesSync(opts: { force?: boolean } = {}): Promise<
     let matched = 0;
     let updated = 0;
     let bespokeRows = 0;
+    const playableClasses = new Set<string>();
     const conn = await getPool().getConnection();
     try {
       for (const c of catalog) {
@@ -168,6 +228,7 @@ export async function runGameFilesSync(opts: { force?: boolean } = {}): Promise<
           continue;
         }
         matched++;
+        for (const e of built.get(hit.ship.ClassName)?.stock ?? []) playableClasses.add(e.class_name.toLowerCase());
         const b = built.get(hit.ship.ClassName);
         if (!b || b.slots.length === 0) continue; // ground vehicles without weapons/components
         const missing = b.stock.filter((e) => !e.item_ref || !knownRefs.has(e.item_ref));
@@ -229,6 +290,48 @@ export async function runGameFilesSync(opts: { force?: boolean } = {}): Promise<
       conn.release();
     }
     if (catalog.length > 0 && updated === 0) throw new Error("Kein Schiff aus den Spieldaten zugeordnet");
+
+    // Einbauregeln: RequiredTags je Teil, und Teile, die nur auf NPC-/nicht
+    // spielbaren Fahrzeugen verbaut sind (z. B. Bengal-Geschütze).
+    // Teile, die nur auf nicht spielbaren Fahrzeugen (Vanduul) stecken.
+    const onPlayerVehicle = new Set<string>();
+    const onNpcVehicle = new Set<string>();
+    for (const [cls, b] of built) {
+      const target = NPC_VEHICLE.test(cls) ? onNpcVehicle : onPlayerVehicle;
+      for (const e of b.stock) target.add(e.class_name.toLowerCase());
+    }
+    const rules: Array<[string, string, string | null, number]> = [];
+    for (const i of items) {
+      if (!i.reference || !EDITOR_TYPES.has(i.type ?? "")) continue;
+      const cls = i.className.toLowerCase();
+      const req = normTags(i.required_tags);
+      const internal = INTERNAL_VARIANT.test(i.className) || /placeholder/i.test(i.name ?? "");
+      const npcOnly =
+        !playableClasses.has(cls) && !onPlayerVehicle.has(cls) && (internal || onNpcVehicle.has(cls)) ? 1 : 0;
+      if (!req.length && !npcOnly) continue;
+      rules.push([`wiki:${i.reference}`, i.className, req.length ? JSON.stringify(req) : null, npcOnly]);
+    }
+    const rc = await getPool().getConnection();
+    try {
+      await rc.beginTransaction();
+      await rc.query("DELETE FROM component_game_info");
+      for (let k = 0; k < rules.length; k += 200) {
+        const chunk = rules.slice(k, k + 200);
+        await rc.query(
+          `INSERT INTO component_game_info (item_ref, class_name, required_tags, npc_only, synced_at) VALUES ${chunk
+            .map(() => "(?, ?, ?, ?, UTC_TIMESTAMP(6))")
+            .join(",")}
+           ON DUPLICATE KEY UPDATE required_tags = VALUES(required_tags), npc_only = VALUES(npc_only)`,
+          chunk.flat(),
+        );
+      }
+      await rc.commit();
+    } catch (e) {
+      await rc.rollback();
+      throw e;
+    } finally {
+      rc.release();
+    }
     const state: GameFilesState = {
       version,
       sha: latest?.sha ?? null,
@@ -241,6 +344,9 @@ export async function runGameFilesSync(opts: { force?: boolean } = {}): Promise<
       unmatched: unmatched.slice(0, 200),
       unresolved_items: [...unresolved].sort().slice(0, 200),
       bespoke_items: bespokeRows,
+      rules: RULES_VERSION,
+      fit_rules: rules.filter((r) => r[2]).length,
+      npc_only: rules.filter((r) => r[3]).length,
     };
     await setSetting("game_files_state", state);
     return state;

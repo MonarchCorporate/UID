@@ -1575,6 +1575,17 @@ CREATE TABLE IF NOT EXISTS `ship_game_files` (
   PRIMARY KEY (`slug`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
 
+-- Einbauregeln aus den Spieldaten: RequiredTags (Teil passt nur an Ports mit
+-- diesen Tags) und Teile, die nur auf NPC-/nicht spielbaren Fahrzeugen stecken.
+CREATE TABLE IF NOT EXISTS `component_game_info` (
+  `item_ref` VARCHAR(255) NOT NULL,
+  `class_name` VARCHAR(255) NOT NULL,
+  `required_tags` JSON NULL,
+  `npc_only` TINYINT(1) NOT NULL DEFAULT 0,
+  `synced_at` DATETIME(6) NOT NULL,
+  PRIMARY KEY (`item_ref`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
+
 CREATE TABLE IF NOT EXISTS `ship_stock_loadouts` (
   `ship_slug` VARCHAR(255) NOT NULL,
   `class_name` LONGTEXT NOT NULL,

@@ -40,6 +40,7 @@ import { CostsPanel } from "@/components/loadouts/CostsPanel";
 import { FlightModePanel } from "@/components/loadouts/FlightModePanel";
 import { DEFAULT_MODE, pipMultiplier, sustainedSummary, type FlightMode } from "@/lib/loadout/domain";
 import { aggregateShields } from "@/lib/loadout/domain/stats/shields";
+import { quantumStats } from "@/lib/loadout/domain/stats/quantum";
 import { encodeLoadout } from "@/lib/loadout-share";
 import { goalsFor, rank, fmtGoal, type Goal } from "@/lib/loadout/best-in-slot";
 import { toast } from "sonner";
@@ -67,6 +68,7 @@ import {
   Info,
   Hammer,
   Trophy,
+  Cpu,
 } from "lucide-react";
 
 const catalogQuery = queryOptions({
@@ -102,6 +104,8 @@ type SlotDescriptor = {
   locked?: boolean;
   stockRef?: string | null;
   stockClass?: string | null;
+  /** Am Port verfügbare Tags aus den Spieldaten (null = unbekannt). */
+  fitTags?: string[] | null;
 };
 
 /**
@@ -142,6 +146,7 @@ function toSlotDescriptor(
     editable?: boolean;
     stockRef?: string | null;
     stockClass?: string | null;
+    fitTags?: string[] | null;
   },
   i: number,
 ): SlotDescriptor {
@@ -152,6 +157,7 @@ function toSlotDescriptor(
     locked: h.editable === false,
     stockRef: h.stockRef ?? null,
     stockClass: h.stockClass ?? null,
+    fitTags: Array.isArray(h.fitTags) ? h.fitTags : null,
     name: h.name,
     category: h.category,
     size: h.size,
@@ -270,10 +276,13 @@ function buildEffectiveSlots(
     const prefix = rackPrefix(s.name);
     const fallback = ammoByRack.get(prefix) ?? [];
     const layout = getRackLayout(picks[s.key], fallback);
+    // Tags der Munitions-Ports gelten nur für das Werks-Rack.
+    const rackSwapped = !!picks[s.key]?.item_ref && picks[s.key]?.item_ref !== s.stockRef;
     for (let i = 0; i < layout.count; i++) {
       const base = fallback[i];
       out.push({
         ...(base ?? s),
+        fitTags: rackSwapped || !base ? null : (base.fitTags ?? null),
         key: base?.key ?? `${s.key}:ammo:${i + 1}`,
         name: `${prefix} · Mount ${i + 1}${layout.size ? ` (S${layout.size})` : ""}`,
         category: "Missile & Bomb Racks",
@@ -1013,29 +1022,103 @@ function EditorPage() {
 
       <div className="grid gap-3 xl:grid-cols-[minmax(0,1fr)_20rem] 2xl:grid-cols-[minmax(0,1fr)_22rem]">
         {/* CENTER — Erkul-Masonry: 3 gleich breite Karten-Spalten */}
-        <div className="grid items-start gap-3 lg:grid-cols-2 2xl:grid-cols-3">
-            <Panel className="overflow-hidden !p-0 lg:col-span-2 2xl:col-span-1">
-              <div className="relative aspect-[16/9] w-full bg-gradient-to-b from-black/20 to-black 2xl:aspect-[4/3]">
-                {hero ? (
-                  <img src={hero} alt={ship.name} className="h-full w-full object-cover opacity-90" />
-                ) : (
-                  <div className="flex h-full items-center justify-center text-muted-foreground">kein Bild</div>
+        <div className="space-y-3">
+          {/* Bestückung (erkul-Aufbau): Bewaffnung links, Systeme rechts */}
+          <div className="grid items-start gap-3 2xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
+            <div className="min-w-0">
+              {armament.length > 0 && (
+                <Panel>
+                  <PanelHeader
+                    icon={Crosshair}
+                    title="Armament"
+                    right={
+                      <div className="flex items-center gap-2">
+                        {bisButton(["Weapons", "Missile & Bomb Racks"], "armament")}
+                        <button
+                          onClick={() => setExpandedGroups({ __all__: true })}
+                          className="rounded-md border border-white/10 bg-background/40 px-2 py-1 font-mono text-[10px] uppercase tracking-[0.15em] text-muted-foreground hover:border-brand hover:text-brand"
+                        >
+                          Expand all
+                        </button>
+                        <button
+                          onClick={() => setExpandedGroups({})}
+                          className="rounded-md border border-white/10 bg-background/40 px-2 py-1 font-mono text-[10px] uppercase tracking-[0.15em] text-muted-foreground hover:border-brand hover:text-brand"
+                        >
+                          Collapse all
+                        </button>
+                      </div>
+                    }
+                  />
+                  <ArmamentChain
+                    list={armament.flatMap(([, list]) => list)}
+                    picks={picks}
+                    setPicks={setPicks}
+                    setOpenSlot={setOpenSlot}
+                    bespokeSet={bespokeSet}
+                    shipDps={totals.totalDps}
+                    expandedGroups={expandedGroups}
+                    setExpandedGroups={setExpandedGroups}
+                    onOpenBundle={(keys) => {
+                      if (keys.length === 0) return;
+                      setBundleTargets((m) => ({ ...m, [keys[0]]: keys.slice(1) }));
+                      setOpenSlot(keys[0]);
+                    }}
+                  />
+                </Panel>
+              )}
+              {armament.length === 0 && (
+                <Panel>
+                  <PanelHeader icon={Crosshair} title="Armament" />
+                  <p className="text-sm text-muted-foreground">Keine Waffen-Hardpoints.</p>
+                </Panel>
+              )}
+            </div>
+            <div className="min-w-0">
+              <Panel>
+                <PanelHeader icon={Cpu} title="Systeme" />
+                <div className="grid items-start gap-2 md:grid-cols-2 2xl:grid-cols-1">
+                {powerPlants.length > 0 && (
+                  <SystemsSection icon={Battery} title="Kraftwerke" right={bisButton(["Power Plants"], "power")}>
+                    {powerPlants.map(([cat, list]) => (
+                      <SectionGroup key={cat} title={cat} list={list} picks={picks} setPicks={setPicks} setOpenSlot={setOpenSlot} bespokeSet={bespokeSet} hideTitle single />
+                    ))}
+                  </SystemsSection>
                 )}
-                <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-background via-background/70 to-transparent p-3">
-                  <div className="font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
-                    {asText(ship.manufacturer) ?? "—"}
-                  </div>
-                  <h1 className="font-display text-xl leading-tight">{ship.name}</h1>
-                  <div className="mt-1.5 flex flex-wrap gap-1">
-                    {asText(ship.size) && <Chip>{asText(ship.size)}</Chip>}
-                    {asText(ship.classificationLabel) && <Chip>{asText(ship.classificationLabel)}</Chip>}
-                    {asText(ship.focus) && <Chip>{asText(ship.focus)}</Chip>}
-                    {ship.crewMax && <Chip>{ship.crewMax} crew</Chip>}
-                  </div>
+                {coolers.length > 0 && (
+                  <SystemsSection icon={Snowflake} title="Kühler" right={bisButton(["Coolers"], "coolers")}>
+                    {coolers.map(([cat, list]) => (
+                      <SectionGroup key={cat} title={cat} list={list} picks={picks} setPicks={setPicks} setOpenSlot={setOpenSlot} bespokeSet={bespokeSet} hideTitle single />
+                    ))}
+                  </SystemsSection>
+                )}
+                {shields.length > 0 && (
+                  <SystemsSection icon={Shield} title="Schilde" right={bisButton(["Shield Generators"], "shields")}>
+                    {shields.map(([cat, list]) => (
+                      <SectionGroup key={cat} title={cat} list={list} picks={picks} setPicks={setPicks} setOpenSlot={setOpenSlot} bespokeSet={bespokeSet} hideTitle single />
+                    ))}
+                  </SystemsSection>
+                )}
+                {quantums.length > 0 && (
+                  <SystemsSection icon={Rocket} title="Quantum-Antrieb" right={bisButton(["Quantum Drives"], "qd")}>
+                    {quantums.map(([cat, list]) => (
+                      <SectionGroup key={cat} title={cat} list={list} picks={picks} setPicks={setPicks} setOpenSlot={setOpenSlot} bespokeSet={bespokeSet} hideTitle single />
+                    ))}
+                  </SystemsSection>
+                )}
+                {radars.length > 0 && (
+                  <SystemsSection icon={RadarIcon} title="Radar" right={bisButton(["Radar"], "radar")}>
+                    {radars.map(([cat, list]) => (
+                      <SectionGroup key={cat} title={cat} list={list} picks={picks} setPicks={setPicks} setOpenSlot={setOpenSlot} bespokeSet={bespokeSet} hideTitle single />
+                    ))}
+                  </SystemsSection>
+                )}
                 </div>
-              </div>
-            </Panel>
+              </Panel>
+            </div>
+          </div>
 
+          {/* Auswertung */}
+          <div className="grid items-start gap-3 lg:grid-cols-2 2xl:grid-cols-3">
             <Panel>
               <PanelHeader icon={Crosshair} title="Damage" />
               <div className="grid grid-cols-2 gap-1.5">
@@ -1061,7 +1144,6 @@ function EditorPage() {
                 <MiniStat label="EMP" value="—" />
               </div>
             </Panel>
-
             <Panel>
               <PanelHeader icon={Shield} title="Defense" />
               <div className="grid grid-cols-2 gap-1.5">
@@ -1090,129 +1172,57 @@ function EditorPage() {
                 <StatRow label="Downed delay" value={shieldsAgg.downedDelay ? `${shieldsAgg.downedDelay.toFixed(1)}s` : "—"} />
               </div>
             </Panel>
-
-          {/* Linke Doppelspalte: Armament */}
-          <div className="space-y-3 lg:col-span-2">
-          {armament.length > 0 && (
             <Panel>
-              <PanelHeader
-                icon={Crosshair}
-                title="Armament"
-                right={
-                  <div className="flex items-center gap-2">
-                    {bisButton(["Weapons", "Missile & Bomb Racks"], "armament")}
-                    <button
-                      onClick={() => setExpandedGroups({ __all__: true })}
-                      className="rounded-md border border-white/10 bg-background/40 px-2 py-1 font-mono text-[10px] uppercase tracking-[0.15em] text-muted-foreground hover:border-brand hover:text-brand"
-                    >
-                      Expand all
-                    </button>
-                    <button
-                      onClick={() => setExpandedGroups({})}
-                      className="rounded-md border border-white/10 bg-background/40 px-2 py-1 font-mono text-[10px] uppercase tracking-[0.15em] text-muted-foreground hover:border-brand hover:text-brand"
-                    >
-                      Collapse all
-                    </button>
-                  </div>
-                }
-              />
-              <ArmamentChain
-                list={armament.flatMap(([, list]) => list)}
-                picks={picks}
-                setPicks={setPicks}
-                setOpenSlot={setOpenSlot}
-                bespokeSet={bespokeSet}
-                shipDps={totals.totalDps}
-                expandedGroups={expandedGroups}
-                setExpandedGroups={setExpandedGroups}
-                onOpenBundle={(keys) => {
-                  if (keys.length === 0) return;
-                  setBundleTargets((m) => ({ ...m, [keys[0]]: keys.slice(1) }));
-                  setOpenSlot(keys[0]);
-                }}
-              />
+              <PanelHeader title="Simulations" />
+              <SustainedDpsChart picks={componentPicks} />
+              <div className="mt-2 grid grid-cols-2 gap-2">
+                <button
+                  disabled
+                  className="flex items-center justify-center gap-2 rounded-md border border-white/10 bg-background/40 px-2 py-1.5 text-[11px] text-muted-foreground opacity-70"
+                >
+                  <Crosshair className="h-3.5 w-3.5" /> Penetration
+                </button>
+                <button
+                  disabled
+                  className="flex items-center justify-center gap-2 rounded-md border border-white/10 bg-background/40 px-2 py-1.5 text-[11px] text-muted-foreground opacity-70"
+                >
+                  <Shield className="h-3.5 w-3.5" /> Deflection
+                </button>
+              </div>
             </Panel>
-          )}
           </div>
 
-          {/* Rechte Karten-Spalte: Info & Systeme */}
-          <div className="space-y-3">
-          {ship.descriptionDe || ship.description ? (
-            <Panel>
-              <PanelHeader title="Description" />
-              <p className="whitespace-pre-wrap text-[13px] text-muted-foreground leading-relaxed line-clamp-5">
-                {asText(ship.descriptionDe) ?? asText(ship.description)}
-              </p>
+          {/* Schiff */}
+          <div className="grid items-start gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
+            <Panel className="overflow-hidden !p-0 ">
+              <div className="relative aspect-[16/9] w-full bg-gradient-to-b from-black/20 to-black 2xl:aspect-[4/3]">
+                {hero ? (
+                  <img src={hero} alt={ship.name} className="h-full w-full object-cover opacity-90" />
+                ) : (
+                  <div className="flex h-full items-center justify-center text-muted-foreground">kein Bild</div>
+                )}
+                <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-background via-background/70 to-transparent p-3">
+                  <div className="font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
+                    {asText(ship.manufacturer) ?? "—"}
+                  </div>
+                  <h1 className="font-display text-xl leading-tight">{ship.name}</h1>
+                  <div className="mt-1.5 flex flex-wrap gap-1">
+                    {asText(ship.size) && <Chip>{asText(ship.size)}</Chip>}
+                    {asText(ship.classificationLabel) && <Chip>{asText(ship.classificationLabel)}</Chip>}
+                    {asText(ship.focus) && <Chip>{asText(ship.focus)}</Chip>}
+                    {ship.crewMax && <Chip>{ship.crewMax} crew</Chip>}
+                  </div>
+                </div>
+              </div>
             </Panel>
-          ) : null}
-
-          <Panel>
-            <PanelHeader title="Simulations" />
-            <SustainedDpsChart picks={componentPicks} />
-            <div className="mt-2 grid grid-cols-2 gap-2">
-              <button
-                disabled
-                className="flex items-center justify-center gap-2 rounded-md border border-white/10 bg-background/40 px-2 py-1.5 text-[11px] text-muted-foreground opacity-70"
-              >
-                <Crosshair className="h-3.5 w-3.5" /> Penetration
-              </button>
-              <button
-                disabled
-                className="flex items-center justify-center gap-2 rounded-md border border-white/10 bg-background/40 px-2 py-1.5 text-[11px] text-muted-foreground opacity-70"
-              >
-                <Shield className="h-3.5 w-3.5" /> Deflection
-              </button>
-            </div>
-          </Panel>
-
-          {shields.length > 0 && (
-            <Panel>
-              <PanelHeader icon={Shield} title="Shields" right={bisButton(["Shield Generators"], "shields")} />
-              {shields.map(([cat, list]) => (
-                <SectionGroup
-                  key={cat}
-                  title={cat}
-                  list={list}
-                  picks={picks}
-                  setPicks={setPicks}
-                  setOpenSlot={setOpenSlot} bespokeSet={bespokeSet} hideTitle single
-                />
-              ))}
-            </Panel>
-          )}
-
-          {powerPlants.length > 0 && (
-            <Panel>
-              <PanelHeader icon={Battery} title="Power plant" right={bisButton(["Power Plants"], "power")} />
-              {powerPlants.map(([cat, list]) => (
-                <SectionGroup key={cat} title={cat} list={list} picks={picks} setPicks={setPicks} setOpenSlot={setOpenSlot} bespokeSet={bespokeSet} hideTitle single />
-              ))}
-            </Panel>
-          )}
-          {coolers.length > 0 && (
-            <Panel>
-              <PanelHeader icon={Snowflake} title="Coolers" right={bisButton(["Coolers"], "coolers")} />
-              {coolers.map(([cat, list]) => (
-                <SectionGroup key={cat} title={cat} list={list} picks={picks} setPicks={setPicks} setOpenSlot={setOpenSlot} bespokeSet={bespokeSet} hideTitle single />
-              ))}
-            </Panel>
-          )}
-          {quantums.length > 0 && (
-            <Panel>
-              <PanelHeader icon={Rocket} title="Quantum drives" right={bisButton(["Quantum Drives"], "qd")} />
-              {quantums.map(([cat, list]) => (
-                <SectionGroup key={cat} title={cat} list={list} picks={picks} setPicks={setPicks} setOpenSlot={setOpenSlot} bespokeSet={bespokeSet} hideTitle single />
-              ))}
-            </Panel>
-          )}
-          {radars.length > 0 && (
-            <Panel>
-              <PanelHeader icon={RadarIcon} title="Radar" right={bisButton(["Radar"], "radar")} />
-              {radars.map(([cat, list]) => (
-                <SectionGroup key={cat} title={cat} list={list} picks={picks} setPicks={setPicks} setOpenSlot={setOpenSlot} bespokeSet={bespokeSet} hideTitle single />
-              ))}
-            </Panel>
-          )}
+            {ship.descriptionDe || ship.description ? (
+              <Panel>
+                <PanelHeader title="Description" />
+                <p className="whitespace-pre-wrap text-[13px] text-muted-foreground leading-relaxed line-clamp-5">
+                  {asText(ship.descriptionDe) ?? asText(ship.description)}
+                </p>
+              </Panel>
+            ) : null}
           </div>
         </div>
 
@@ -1540,6 +1550,30 @@ function EditorPage() {
 }
 
 /* ---------- Erkul-inspired presentational primitives ---------- */
+
+/** Unterabschnitt im Systeme-Panel (Kraftwerke, Kühler, …). */
+function SystemsSection({
+  icon: Icon,
+  title,
+  right,
+  children,
+}: {
+  icon: React.ComponentType<{ className?: string }>;
+  title: string;
+  right?: React.ReactNode;
+  children: React.ReactNode;
+}) {
+  return (
+    <section className="rounded-md border border-white/5 bg-background/20 p-2">
+      <div className="mb-1.5 flex items-center gap-2">
+        <Icon className="h-3.5 w-3.5 text-brand" />
+        <h4 className="flex-1 font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground">{title}</h4>
+        {right}
+      </div>
+      {children}
+    </section>
+  );
+}
 
 function Panel({ children, className }: { children: React.ReactNode; className?: string }) {
   return (
@@ -2559,9 +2593,15 @@ function SlotCard({
   const sh = raw ? shieldStats(raw) : null;
   const pg = raw ? powerGen(raw) : 0;
   const cr = raw ? coolerRate(raw) : 0;
+  const qd = raw && slot.expectedType === "QuantumDrive" ? quantumStats(raw) : null;
 
   return (
-    <div className="group rounded-md border border-white/8 bg-background/40 p-2.5 hover:border-brand/40 transition">
+    <div
+      onClick={!isInfoOnly && !shipFixed ? onOpen : undefined}
+      className={`group rounded-md border border-white/8 bg-background/40 p-2.5 transition hover:border-brand/40 ${
+        !isInfoOnly && !shipFixed ? "cursor-pointer" : ""
+      }`}
+    >
       <div className="flex items-start gap-2">
         {/* Size chip */}
         <div className="flex h-9 w-9 shrink-0 flex-col items-center justify-center rounded border border-brand/50 bg-brand/10 font-mono text-brand">
@@ -2617,6 +2657,12 @@ function SlotCard({
               <span><span className="text-muted-foreground">regen </span>{fmt(sh.regen, "hp/s")}</span>
             </div>
           )}
+          {qd && qd.quantumSpeed > 0 && (
+            <div className="mt-1.5 flex flex-wrap gap-x-3 font-mono text-[10px] tabular-nums">
+              <span><span className="text-muted-foreground">speed </span><span className="text-brand">{fmt(qd.quantumSpeed / 1000, "km/s")}</span></span>
+              {qd.spoolTime > 0 && <span><span className="text-muted-foreground">spool </span>{fmt(qd.spoolTime, "s")}</span>}
+            </div>
+          )}
           {(pg > 0 || cr > 0) && (
             <div className="mt-1.5 flex flex-wrap gap-x-3 font-mono text-[10px] tabular-nums">
               {pg > 0 && <span><span className="text-muted-foreground">pwr </span>{fmt(pg)}</span>}
@@ -2624,7 +2670,7 @@ function SlotCard({
             </div>
           )}
         </div>
-        {!isInfoOnly && !shipFixed && <div className="flex flex-col gap-1 shrink-0">
+        {!isInfoOnly && !shipFixed && <div className="flex flex-col gap-1 shrink-0" onClick={(e) => e.stopPropagation()}>
           <button
             onClick={onOpen}
             className="rounded border border-white/10 p-1 text-muted-foreground hover:text-brand hover:border-brand"
@@ -2676,6 +2722,7 @@ function compListParams(slot: SlotDescriptor, shipSlug: string, currentItemRef: 
       slot.sizeExact,
       currentItemRef ?? null,
       shipSlug,
+      slot.fitTags ? slot.fitTags.join(" ") : null,
     ],
     data: {
       category: compCat,
@@ -2686,6 +2733,7 @@ function compListParams(slot: SlotDescriptor, shipSlug: string, currentItemRef: 
       sizeExact: slot.sizeExact,
       currentItemRef: currentItemRef ?? undefined,
       shipSlug,
+      fitTags: slot.fitTags ?? undefined,
     },
   };
 }
@@ -2747,10 +2795,10 @@ function ComponentPickerDialog({
   const locked = !!isBespoke || noAlternatives;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center bg-black/70 p-4 pt-24" onClick={onClose}>
+    <div className="fixed inset-0 z-50 flex items-start justify-center bg-black/70 p-4 pt-16" onClick={onClose}>
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-2xl rounded-2xl border border-white/10 bg-background/95 backdrop-blur p-5 shadow-2xl"
+        className="w-full max-w-4xl rounded-2xl border border-white/10 bg-background/95 backdrop-blur p-5 shadow-2xl"
       >
         <div className="mb-4 flex items-start justify-between">
           <div>
@@ -2771,23 +2819,9 @@ function ComponentPickerDialog({
         />
         {!locked && goals.length > 0 && (
           <div className="mb-3 space-y-2">
-            <div className="flex flex-wrap items-center gap-1.5">
-              <span className="mr-1 font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground">Best in Slot nach</span>
-              {goals.map((g) => (
-                <button
-                  key={g.key}
-                  onClick={() => setGoal(g)}
-                  className={`rounded-md border px-2 py-1 font-mono text-[10px] uppercase tracking-[0.12em] ${
-                    goal?.key === g.key
-                      ? "border-brand bg-brand/15 text-brand"
-                      : "border-white/10 text-muted-foreground hover:border-brand/50"
-                  }`}
-                >
-                  {g.label}
-                  {g.better === "low" ? " ↓" : ""}
-                </button>
-              ))}
-            </div>
+            <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
+              Spaltenkopf anklicken → Best in Slot nach diesem Wert
+            </p>
             {best && goal && (
               <button
                 onClick={() => onPick(best.item)}
@@ -2825,46 +2859,83 @@ function ComponentPickerDialog({
               : "Dieser Slot ist schiffs-spezifisch. Es sind keine kompatiblen Alternativen im Komponenten-Katalog vorhanden, daher kann die Komponente nicht getauscht werden."}
           </div>
         )}
-        <div className="max-h-[60vh] overflow-y-auto divide-y divide-white/5 rounded-lg border border-white/10">
+        <div className="max-h-[62vh] overflow-auto rounded-lg border border-white/10">
           {isLoading && <p className="p-4 text-sm text-muted-foreground">Lade…</p>}
           {!isLoading && !locked && filtered.length === 0 && (
             <p className="p-4 text-sm text-muted-foreground">Keine kompatiblen Komponenten gefunden.</p>
           )}
-          {!locked && filtered.slice(0, 300).map(({ item: c, value, pct, best: isBest }) => (
-            <button
-              key={c.item_ref}
-              onClick={() => onPick(c)}
-              className={`flex w-full items-center gap-3 p-3 text-left hover:bg-white/[0.04] ${
-                c.item_ref === currentItemRef ? "bg-brand/5" : ""
-              }`}
-            >
-              {c.image_url ? (
-                <img src={c.image_url} alt="" className="h-10 w-10 shrink-0 rounded object-cover" />
-              ) : (
-                <div className="h-10 w-10 shrink-0 rounded bg-white/5" />
-              )}
-              <div className="min-w-0 flex-1">
-                <div className="truncate text-sm">{c.name}</div>
-                <div className="font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground truncate">
-                  {c.manufacturer_name ?? "—"} · Size {c.size ?? "—"} · {c.grade ?? c.classification_label ?? "—"}
-                </div>
-              </div>
-              {goal && (
-                <div className="w-28 shrink-0 text-right">
-                  <div className="flex items-center justify-end gap-1 font-mono text-xs tabular-nums">
-                    {isBest && <Trophy className="h-3 w-3 text-brand" />}
-                    <span className={isBest ? "text-brand" : ""}>{fmtGoal(value, goal)}</span>
-                  </div>
-                  <div className="mt-1 h-1 rounded bg-white/5">
-                    <div
-                      className={`h-1 rounded ${isBest ? "bg-brand" : "bg-white/30"}`}
-                      style={{ width: `${pct}%` }}
-                    />
-                  </div>
-                </div>
-              )}
-            </button>
-          ))}
+          {!locked && filtered.length > 0 && (
+            <table className="w-full min-w-[560px] border-collapse text-sm">
+              <thead className="sticky top-0 z-10 bg-background/95 backdrop-blur">
+                <tr className="border-b border-white/10 font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
+                  <th className="px-3 py-2 text-left font-normal">Komponente</th>
+                  <th className="px-2 py-2 text-center font-normal">Gr.</th>
+                  <th className="px-2 py-2 text-center font-normal">Grade</th>
+                  {goals.map((g) => (
+                    <th key={g.key} className="px-2 py-2 text-right font-normal">
+                      <button
+                        onClick={() => setGoal(g)}
+                        title={`Nach ${g.label} sortieren (${g.better === "high" ? "höher ist besser" : "niedriger ist besser"})`}
+                        className={`inline-flex items-center gap-1 uppercase hover:text-brand ${goal?.key === g.key ? "text-brand" : ""}`}
+                      >
+                        {g.label}
+                        <span className="text-[9px]">{goal?.key === g.key ? (g.better === "high" ? "▼" : "▲") : "↕"}</span>
+                      </button>
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-white/5">
+                {filtered.slice(0, 300).map(({ item: c, pct, best: isBest }) => {
+                  const isCurrent = c.item_ref === currentItemRef;
+                  const isStock = !!slot.stockRef && c.item_ref === slot.stockRef;
+                  return (
+                    <tr
+                      key={c.item_ref}
+                      onClick={() => onPick(c)}
+                      className={`cursor-pointer hover:bg-white/[0.04] ${isCurrent ? "bg-brand/[0.07]" : ""}`}
+                    >
+                      <td className="px-3 py-2">
+                        <div className="flex items-center gap-2">
+                          {isBest ? <Trophy className="h-3.5 w-3.5 shrink-0 text-brand" /> : <span className="w-3.5 shrink-0" />}
+                          <div className="min-w-0">
+                            <div className="truncate">
+                              {c.name}
+                              {isCurrent && (
+                                <span className="ml-2 rounded border border-emerald-400/40 px-1 font-mono text-[9px] uppercase tracking-[0.12em] text-emerald-300">verbaut</span>
+                              )}
+                              {isStock && (
+                                <span className="ml-1 rounded border border-white/15 px-1 font-mono text-[9px] uppercase tracking-[0.12em] text-muted-foreground">Werk</span>
+                              )}
+                            </div>
+                            <div className="truncate font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
+                              {c.manufacturer_name ?? "—"}
+                            </div>
+                          </div>
+                        </div>
+                      </td>
+                      <td className="px-2 py-2 text-center font-mono text-xs">{c.size ?? "—"}</td>
+                      <td className="px-2 py-2 text-center font-mono text-xs">{c.grade ?? "—"}</td>
+                      {goals.map((g) => {
+                        const v = g.value(c.raw ?? null);
+                        const sel = goal?.key === g.key;
+                        return (
+                          <td key={g.key} className="px-2 py-2 text-right font-mono text-xs tabular-nums">
+                            <span className={sel && isBest ? "text-brand" : sel ? "" : "text-muted-foreground"}>{fmtGoal(v, g)}</span>
+                            {sel && v > 0 && (
+                              <div className="ml-auto mt-1 h-1 w-16 rounded bg-white/5">
+                                <div className={`h-1 rounded ${isBest ? "bg-brand" : "bg-white/30"}`} style={{ width: `${pct}%` }} />
+                              </div>
+                            )}
+                          </td>
+                        );
+                      })}
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          )}
         </div>
       </div>
     </div>

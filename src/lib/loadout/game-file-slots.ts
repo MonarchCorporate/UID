@@ -15,6 +15,8 @@ export type ScPort = {
   CompatibleTypes?: Array<{ Type?: string; SubTypes?: string[] }>;
   MinSize?: number;
   MaxSize?: number;
+  PortTags?: string | string[];
+  RequiredTags?: string | string[];
   Loadout?: ScPort[] | number;
 };
 
@@ -25,8 +27,34 @@ export type ScShip = {
   Manufacturer?: { Code?: string; Name?: string } | null;
   IsSpaceship?: boolean;
   IsVehicle?: boolean;
+  PortTags?: string | string[];
   Loadout?: ScPort[];
 };
+
+/**
+ * Tags an item carries (`ship-items.json` → `tags`), by class name. Used to
+ * work out which tags are available below an installed item.
+ */
+export type ItemTagLookup = (className: string) => string[];
+
+/** "$TMBL_Nova flightReady" / ["A","B"] → normalized lowercase set. */
+export function normTags(v: string | string[] | null | undefined): string[] {
+  const arr = Array.isArray(v) ? v : (v ?? "").split(/\s+/);
+  return arr.map((t) => t.trim().replace(/^\$/, "").toLowerCase()).filter(Boolean);
+}
+
+/**
+ * Game rule (checked against every factory loadout in the game files): an
+ * item with RequiredTags only fits a port when all of them are available
+ * there, i.e. on the vehicle, on a port along the path or on a parent item.
+ * This is what keeps e.g. the Nova's "Slayer" cannon off other ships.
+ */
+export function fitsTags(required: string[] | null | undefined, available: string[] | null | undefined): boolean {
+  if (!required?.length) return true;
+  if (!available) return true; // keine Daten → nicht einschränken
+  const set = new Set(available);
+  return required.every((t) => set.has(t));
+}
 
 /** Same shape as `HardpointEntry` in ship-catalog.functions.ts, plus game-file fields. */
 export type GameSlot = {
@@ -47,6 +75,8 @@ export type GameSlot = {
   stockRef: string | null;
   stockClass: string | null;
   stockName: string | null;
+  /** Tags available at this port (lowercase); see `fitsTags`. */
+  fitTags: string[];
   source: "game_files";
 };
 
@@ -123,13 +153,23 @@ function ammoSubType(rackName: string): string {
   return "Missile";
 }
 
-export function buildGameSlots(ship: ScShip): { slots: GameSlot[]; stock: GameStockEntry[] } {
+export function buildGameSlots(
+  ship: ScShip,
+  itemTags: ItemTagLookup = () => [],
+): { slots: GameSlot[]; stock: GameStockEntry[] } {
   const slots: GameSlot[] = [];
+  const shipTags = [...normTags(ship.PortTags), ship.ClassName.toLowerCase()];
+  /** Tags available at port `p` (own port tags), given what its parents offer. */
+  const at = (p: ScPort, parent: string[]) => [...parent, ...normTags(p.PortTags), ...normTags(p.RequiredTags)];
+  /** Tags offered to the children of `p` (port + installed item). */
+  const below = (p: ScPort, parent: string[]) => [...at(p, parent), ...(p.ClassName ? normTags(itemTags(p.ClassName)) : [])];
+  const uniq = (a: string[]) => [...new Set(a)];
   const stock: GameStockEntry[] = [];
   let turretNo = 0;
   let rackNo = 0;
 
   const push = (s: Omit<GameSlot, "source" | "details" | "group"> & { group?: string }, installed: ScPort | null) => {
+    s.fitTags = uniq(s.fitTags);
     slots.push({ group: s.group ?? "component", details: null, source: "game_files", ...s });
     if (installed?.ClassName) {
       stock.push({
@@ -145,8 +185,18 @@ export function buildGameSlots(ship: ScShip): { slots: GameSlot[]; stock: GameSt
     }
   };
 
-  const weaponSlot = (p: ScPort, path: string, label: string, parentLocked: boolean) => {
+  const weaponSlot = (p: ScPort, path: string, label: string, parentLocked: boolean, parentTags: string[]) => {
     const wp = weaponPort(p);
+    // Tags entlang des Pfads bis zum Port, der die Waffe hält (Gimbal-Kind).
+    let tags = parentTags;
+    for (let cur: ScPort | null = p; cur; ) {
+      if (cur === wp) {
+        tags = at(cur, tags);
+        break;
+      }
+      tags = below(cur, tags);
+      cur = children(cur).find((c) => compat(c).has("WeaponGun")) ?? null;
+    }
     const leaf = leafWeapon(p);
     const size = wp.MaxSize ?? p.MaxSize ?? null;
     const min = wp.MinSize ?? null;
@@ -167,12 +217,15 @@ export function buildGameSlots(ship: ScShip): { slots: GameSlot[]; stock: GameSt
         stockRef: ref(leaf),
         stockClass: leaf?.ClassName ?? null,
         stockName: leaf ? itemName(leaf) : null,
+        fitTags: tags,
       },
       leaf,
     );
   };
 
-  const rackSlot = (p: ScPort, path: string, labelPrefix: string, parentLocked: boolean) => {
+  const rackSlot = (p: ScPort, path: string, labelPrefix: string, parentLocked: boolean, parentTags: string[]) => {
+    const rackTags = at(p, parentTags);
+    const ammoTags = below(p, parentTags);
     const no = ++rackNo;
     const prefix = labelPrefix ? `${labelPrefix} Rack ${no}` : `Rack ${no}`;
     const size = p.MaxSize ?? null;
@@ -193,6 +246,7 @@ export function buildGameSlots(ship: ScShip): { slots: GameSlot[]; stock: GameSt
         stockRef: p.ClassName ? ref(p) : null,
         stockClass: p.ClassName ?? null,
         stockName: itemName(p),
+        fitTags: rackTags,
       },
       p.ClassName ? p : null,
     );
@@ -217,13 +271,15 @@ export function buildGameSlots(ship: ScShip): { slots: GameSlot[]; stock: GameSt
             stockRef: ref(c),
             stockClass: c.ClassName ?? null,
             stockName: itemName(c),
+            fitTags: at(c, ammoTags),
           },
           c.ClassName ? c : null,
         );
       });
   };
 
-  const turret = (p: ScPort, path: string) => {
+  const turret = (p: ScPort, path: string, parentTags: string[]) => {
+    const inner = below(p, parentTags);
     const kids = children(p).filter((c) => {
       const t = compat(c);
       return t.has("WeaponGun") || t.has("Turret") || t.has("MissileLauncher") || t.has("BombLauncher");
@@ -248,6 +304,7 @@ export function buildGameSlots(ship: ScShip): { slots: GameSlot[]; stock: GameSt
       stockRef: null,
       stockClass: p.ClassName ?? null,
       stockName: itemName(p),
+      fitTags: uniq(at(p, parentTags)),
       source: "game_files",
     });
     let mount = 0;
@@ -255,10 +312,10 @@ export function buildGameSlots(ship: ScShip): { slots: GameSlot[]; stock: GameSt
       const cp = `${path}/${c.HardpointName ?? mount}`;
       const t = compat(c);
       if (t.has("MissileLauncher") || t.has("BombLauncher")) {
-        rackSlot(c, cp, label, false);
+        rackSlot(c, cp, label, false, inner);
       } else if (t.has("WeaponGun") || (c.Type ?? "").startsWith("Turret.GunTurret") || leafWeapon(c)) {
         mount++;
-        weaponSlot(c, cp, `${label} · Mount ${mount}`, locked && c.Editable !== true && weaponPort(c).Editable !== true);
+        weaponSlot(c, cp, `${label} · Mount ${mount}`, locked && c.Editable !== true && weaponPort(c).Editable !== true, inner);
       }
     }
   };
@@ -287,21 +344,22 @@ export function buildGameSlots(ship: ScShip): { slots: GameSlot[]; stock: GameSt
           stockRef: p.ClassName ? ref(p) : null,
           stockClass: p.ClassName ?? null,
           stockName: itemName(p),
+          fitTags: at(p, shipTags),
         },
         p.ClassName ? p : null,
       );
       continue;
     }
     if (t.has("MissileLauncher") || t.has("BombLauncher")) {
-      rackSlot(p, path, "", false);
+      rackSlot(p, path, "", false, shipTags);
       continue;
     }
     if (t.has("WeaponGun")) {
-      weaponSlot(p, path, humanizePort(hp), false);
+      weaponSlot(p, path, humanizePort(hp), false, shipTags);
       continue;
     }
     if (t.has("Turret") || t.has("TurretBase")) {
-      turret(p, path);
+      turret(p, path, shipTags);
     }
   }
   return { slots, stock };
