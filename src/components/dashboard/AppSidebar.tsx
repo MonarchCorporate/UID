@@ -39,6 +39,7 @@ import {
   Settings,
   Calendar,
   ChevronRight,
+  Compass,
 } from "lucide-react";
 import {
   Sidebar,
@@ -89,6 +90,7 @@ const personal: Item[] = [
   },
   { title: "Handel", url: "/handel", icon: Coins, group: "Persönlich", keywords: "routen verkauf handel" },
   { title: "Meine Flotte", url: "/meine-flotte", icon: Ship, group: "Persönlich", keywords: "schiffe meine flotte" },
+  { title: "Planer", url: "/planer", icon: Compass, group: "Persönlich", keywords: "planung schiff crafting mining material bedarf abbauen" },
   { title: "Loadout-Editor", url: "/loadout-editor", icon: Wrench, group: "Persönlich", keywords: "ausrüstung bewaffnung" },
   { title: "Crafting", url: "/crafting", icon: Hammer, group: "Persönlich", keywords: "crafting produktion herstellen" },
   { title: "Inventar", url: "/inventar", icon: Package, group: "Persönlich", keywords: "lager items bestand" },
@@ -233,6 +235,7 @@ export function AppSidebar({
         pathname.startsWith("/flotte") ||
         pathname.startsWith("/schiff/")
       );
+    if (url === "/planer") return pathname.startsWith("/planer");
     if (url === "/loadout-editor") return pathname.startsWith("/loadout-editor");
     if (url === "/crafting")
       return (

@@ -72,6 +72,7 @@ const SOURCES: { key: string; label: string; sql: string }[] = [
   { key: "items", label: "Items", sql: "SELECT COUNT(*) n, MAX(last_synced_at) last FROM inventory_item_catalog WHERE source = 'wiki'" },
   { key: "blueprints", label: "Blueprints", sql: "SELECT COUNT(*) n, MAX(updated_at) last FROM blueprints WHERE source = 'wiki'" },
   { key: "loadouts", label: "Standard-Loadouts", sql: "SELECT COUNT(*) n, MAX(updated_at) last FROM ship_stock_loadouts" },
+  { key: "materials", label: "Material-Fundorte", sql: "SELECT COUNT(*) n, MAX(sources_fetched_at) last FROM inventory_item_catalog WHERE sources_fetched_at IS NOT NULL" },
 ];
 
 const toIso = (v: unknown) => (v ? String(v).replace(" ", "T") + (String(v).includes("+") ? "" : "Z") : null);
@@ -190,6 +191,15 @@ export async function runPatchSync(version: GameVersion): Promise<PatchEvent> {
     { key: "sccrafter", label: "SCCrafter-Rezepte", run: async () => (await import("@/lib/sccrafter-sync.server")).runSCCrafterSync() },
     { key: "prices", label: "Schiffspreise", run: async () => (await import("@/lib/ship-prices-sync.server")).runShipPriceSync() },
     { key: "loadouts", label: "Standard-Loadouts", run: async () => (await import("@/lib/stock-loadouts-wiki.server")).runStockLoadoutWikiSync({ onlyMissing: false }) },
+    {
+      key: "materials",
+      label: "Material-Fundorte",
+      run: async () => {
+        const m = await import("@/lib/materials.functions");
+        await m.runMineableSync();
+        return m.runMaterialSourcesSync();
+      },
+    },
   ];
 
   try {

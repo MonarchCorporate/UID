@@ -896,9 +896,8 @@ export const getMaterialDetail = createServerFn({ method: "POST" })
  * stellt einen wiki-basierten Katalog-Eintrag sicher und füllt die
  * Bezugsquellen (Mining/Harvest/Salvage/Shops) per Wiki-API.
  */
-export const refreshAllMaterialSources = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
-  .handler(async () => {
+/** Wiki sources (mining locations, shops) for every blueprint ingredient. Run daily by the scheduler. */
+export async function runMaterialSourcesSync() {
     const { data: comps, error } = await supabaseAdmin
       .from("blueprint_components")
       .select("item_name,kind,unit,external_uuid,item_ref");
@@ -1017,6 +1016,23 @@ export const refreshAllMaterialSources = createServerFn({ method: "POST" })
       skipped,
       errors: errors.slice(0, 10),
     };
+}
+
+async function assertSyncAdmin(userId: string) {
+  const { data } = await supabaseAdmin
+    .from("user_roles")
+    .select("id")
+    .eq("user_id", userId)
+    .eq("role", "admin")
+    .maybeSingle();
+  if (!data) throw new Error("Nur Admins können den Abgleich starten.");
+}
+
+export const refreshAllMaterialSources = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    await assertSyncAdmin(context.userId);
+    return runMaterialSourcesSync();
   });
 
 /* ============================================================
@@ -1027,9 +1043,7 @@ export const refreshAllMaterialSources = createServerFn({ method: "POST" })
  * auch wenn sie in keinem Blueprint als Zutat verwendet werden.
  * Damit tauchen reine Mining-Rohstoffe wie Jaclium in /materialien auf.
  */
-export const syncMineableCommodities = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
-  .handler(async () => {
+export async function runMineableSync() {
     // 1) Vollständigen Commodity-Index paginieren.
     type IdxRow = {
       uuid?: string;
@@ -1143,4 +1157,11 @@ export const syncMineableCommodities = createServerFn({ method: "POST" })
       refreshed,
       errors: errors.slice(0, 10),
     };
+}
+
+export const syncMineableCommodities = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    await assertSyncAdmin(context.userId);
+    return runMineableSync();
   });

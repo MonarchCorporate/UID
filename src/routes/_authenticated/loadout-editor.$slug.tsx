@@ -63,6 +63,7 @@ import {
   Battery,
   ShoppingCart,
   Info,
+  Hammer,
 } from "lucide-react";
 
 const catalogQuery = queryOptions({
@@ -1185,12 +1186,18 @@ function EditorPage() {
                   }}
                 />
               </label>
-              <button
-                disabled
-                className="col-span-2 flex items-center justify-center gap-2 rounded-md border border-white/10 bg-card/20 px-3 py-2 text-[11px] text-muted-foreground opacity-60"
+              <Link
+                to="/planer"
+                search={{
+                  tab: "schiff",
+                  ship: slug,
+                  build: id,
+                  refs: componentPicks.map((p) => p.item_ref).filter(Boolean).join(","),
+                }}
+                className="col-span-2 flex items-center justify-center gap-2 rounded-md border border-brand/40 bg-brand/10 px-3 py-2 text-[11px] text-brand hover:bg-brand/20"
               >
-                <ShoppingCart className="h-3.5 w-3.5" /> Non-stock items to cart
-              </button>
+                <Hammer className="h-3.5 w-3.5" /> Was brauche ich? Kaufen, Craften, Material
+              </Link>
             </div>
             <label className="mt-3 flex items-center gap-2 text-xs text-muted-foreground">
               <input
@@ -1239,6 +1246,18 @@ function EditorPage() {
           <Panel>
             <PanelHeader icon={ShoppingCart} title="Beschaffung" />
             <CostsPanel picks={componentPicks} />
+            <Link
+              to="/planer"
+              search={{
+                tab: "schiff",
+                ship: slug,
+                build: id,
+                refs: componentPicks.map((p) => p.item_ref).filter(Boolean).join(","),
+              }}
+              className="mt-3 flex items-center justify-center gap-2 rounded-md border border-white/10 px-3 py-2 text-[11px] text-muted-foreground hover:border-brand/40 hover:text-brand"
+            >
+              <Hammer className="h-3.5 w-3.5" /> Crafting-Bedarf und Materialien im Planer
+            </Link>
           </Panel>
 
           {/* Flight */}

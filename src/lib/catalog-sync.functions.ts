@@ -107,7 +107,19 @@ export const getSyncOverview = createServerFn({ method: "GET" })
       countAndLatest("inventory_item_catalog", "last_synced_at", { col: "source", val: "wiki" }),
     ]);
 
+    // material sources (mining locations / shops) — filled by the material sync
+    const { getPool } = await import("@/lib/db/pool.server");
+    const [matRows] = await getPool().query(
+      "SELECT COUNT(*) AS n, MAX(sources_fetched_at) AS last FROM inventory_item_catalog WHERE sources_fetched_at IS NOT NULL",
+    );
+    const mr = (matRows as Array<{ n: number; last: Date | string | null }>)[0];
+    const materialSources = {
+      count: Number(mr?.n ?? 0),
+      last_synced_at: mr?.last ? new Date(mr.last).toISOString() : null,
+    };
+
     return {
+      materialSources,
       blueprintsWiki,
       blueprintsScc,
       missions: missionsAgg,

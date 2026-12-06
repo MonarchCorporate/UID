@@ -36,6 +36,7 @@ import { Route as BoardCodeRouteImport } from './routes/board.$code'
 import { Route as AuthDiscordRouteImport } from './routes/auth.discord'
 import { Route as AuthenticatedSchiffeRouteImport } from './routes/_authenticated/schiffe'
 import { Route as AuthenticatedProfilRouteImport } from './routes/_authenticated/profil'
+import { Route as AuthenticatedPlanerRouteImport } from './routes/_authenticated/planer'
 import { Route as AuthenticatedOrgaRouteImport } from './routes/_authenticated/orga'
 import { Route as AuthenticatedOnboardingRouteImport } from './routes/_authenticated/onboarding'
 import { Route as AuthenticatedMeineFlotteRouteImport } from './routes/_authenticated/meine-flotte'
@@ -124,6 +125,7 @@ import { Route as ApiPublicHooksSyncShipPricesRouteImport } from './routes/api/p
 import { Route as ApiPublicHooksSyncShipComponentsRouteImport } from './routes/api/public/hooks/sync-ship-components'
 import { Route as ApiPublicHooksSyncShipCatalogRouteImport } from './routes/api/public/hooks/sync-ship-catalog'
 import { Route as ApiPublicHooksSyncSccrafterRouteImport } from './routes/api/public/hooks/sync-sccrafter'
+import { Route as ApiPublicHooksSyncMaterialSourcesRouteImport } from './routes/api/public/hooks/sync-material-sources'
 import { Route as ApiPublicHooksSyncFleetRouteImport } from './routes/api/public/hooks/sync-fleet'
 import { Route as ApiPublicHooksGiveawaysTickRouteImport } from './routes/api/public/hooks/giveaways-tick'
 import { Route as ApiPublicHooksDiscordBotRouteImport } from './routes/api/public/hooks/discord-bot'
@@ -276,6 +278,11 @@ const AuthenticatedSchiffeRoute = AuthenticatedSchiffeRouteImport.update({
 const AuthenticatedProfilRoute = AuthenticatedProfilRouteImport.update({
   id: '/profil',
   path: '/profil',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
+const AuthenticatedPlanerRoute = AuthenticatedPlanerRouteImport.update({
+  id: '/planer',
+  path: '/planer',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
 const AuthenticatedOrgaRoute = AuthenticatedOrgaRouteImport.update({
@@ -766,6 +773,12 @@ const ApiPublicHooksSyncSccrafterRoute =
     path: '/api/public/hooks/sync-sccrafter',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicHooksSyncMaterialSourcesRoute =
+  ApiPublicHooksSyncMaterialSourcesRouteImport.update({
+    id: '/api/public/hooks/sync-material-sources',
+    path: '/api/public/hooks/sync-material-sources',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicHooksSyncFleetRoute = ApiPublicHooksSyncFleetRouteImport.update({
   id: '/api/public/hooks/sync-fleet',
   path: '/api/public/hooks/sync-fleet',
@@ -892,6 +905,7 @@ export interface FileRoutesByFullPath {
   '/meine-flotte': typeof AuthenticatedMeineFlotteRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/orga': typeof AuthenticatedOrgaRouteWithChildren
+  '/planer': typeof AuthenticatedPlanerRoute
   '/profil': typeof AuthenticatedProfilRoute
   '/schiffe': typeof AuthenticatedSchiffeRoute
   '/auth/discord': typeof AuthDiscordRoute
@@ -992,6 +1006,7 @@ export interface FileRoutesByFullPath {
   '/api/public/hooks/discord-bot': typeof ApiPublicHooksDiscordBotRoute
   '/api/public/hooks/giveaways-tick': typeof ApiPublicHooksGiveawaysTickRoute
   '/api/public/hooks/sync-fleet': typeof ApiPublicHooksSyncFleetRoute
+  '/api/public/hooks/sync-material-sources': typeof ApiPublicHooksSyncMaterialSourcesRoute
   '/api/public/hooks/sync-sccrafter': typeof ApiPublicHooksSyncSccrafterRoute
   '/api/public/hooks/sync-ship-catalog': typeof ApiPublicHooksSyncShipCatalogRoute
   '/api/public/hooks/sync-ship-components': typeof ApiPublicHooksSyncShipComponentsRoute
@@ -1024,6 +1039,7 @@ export interface FileRoutesByTo {
   '/loadouts': typeof AuthenticatedLoadoutsRoute
   '/meine-flotte': typeof AuthenticatedMeineFlotteRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
+  '/planer': typeof AuthenticatedPlanerRoute
   '/profil': typeof AuthenticatedProfilRoute
   '/schiffe': typeof AuthenticatedSchiffeRoute
   '/auth/discord': typeof AuthDiscordRoute
@@ -1122,6 +1138,7 @@ export interface FileRoutesByTo {
   '/api/public/hooks/discord-bot': typeof ApiPublicHooksDiscordBotRoute
   '/api/public/hooks/giveaways-tick': typeof ApiPublicHooksGiveawaysTickRoute
   '/api/public/hooks/sync-fleet': typeof ApiPublicHooksSyncFleetRoute
+  '/api/public/hooks/sync-material-sources': typeof ApiPublicHooksSyncMaterialSourcesRoute
   '/api/public/hooks/sync-sccrafter': typeof ApiPublicHooksSyncSccrafterRoute
   '/api/public/hooks/sync-ship-catalog': typeof ApiPublicHooksSyncShipCatalogRoute
   '/api/public/hooks/sync-ship-components': typeof ApiPublicHooksSyncShipComponentsRoute
@@ -1159,6 +1176,7 @@ export interface FileRoutesById {
   '/_authenticated/meine-flotte': typeof AuthenticatedMeineFlotteRoute
   '/_authenticated/onboarding': typeof AuthenticatedOnboardingRoute
   '/_authenticated/orga': typeof AuthenticatedOrgaRouteWithChildren
+  '/_authenticated/planer': typeof AuthenticatedPlanerRoute
   '/_authenticated/profil': typeof AuthenticatedProfilRoute
   '/_authenticated/schiffe': typeof AuthenticatedSchiffeRoute
   '/auth/discord': typeof AuthDiscordRoute
@@ -1259,6 +1277,7 @@ export interface FileRoutesById {
   '/api/public/hooks/discord-bot': typeof ApiPublicHooksDiscordBotRoute
   '/api/public/hooks/giveaways-tick': typeof ApiPublicHooksGiveawaysTickRoute
   '/api/public/hooks/sync-fleet': typeof ApiPublicHooksSyncFleetRoute
+  '/api/public/hooks/sync-material-sources': typeof ApiPublicHooksSyncMaterialSourcesRoute
   '/api/public/hooks/sync-sccrafter': typeof ApiPublicHooksSyncSccrafterRoute
   '/api/public/hooks/sync-ship-catalog': typeof ApiPublicHooksSyncShipCatalogRoute
   '/api/public/hooks/sync-ship-components': typeof ApiPublicHooksSyncShipComponentsRoute
@@ -1296,6 +1315,7 @@ export interface FileRouteTypes {
     | '/meine-flotte'
     | '/onboarding'
     | '/orga'
+    | '/planer'
     | '/profil'
     | '/schiffe'
     | '/auth/discord'
@@ -1396,6 +1416,7 @@ export interface FileRouteTypes {
     | '/api/public/hooks/discord-bot'
     | '/api/public/hooks/giveaways-tick'
     | '/api/public/hooks/sync-fleet'
+    | '/api/public/hooks/sync-material-sources'
     | '/api/public/hooks/sync-sccrafter'
     | '/api/public/hooks/sync-ship-catalog'
     | '/api/public/hooks/sync-ship-components'
@@ -1428,6 +1449,7 @@ export interface FileRouteTypes {
     | '/loadouts'
     | '/meine-flotte'
     | '/onboarding'
+    | '/planer'
     | '/profil'
     | '/schiffe'
     | '/auth/discord'
@@ -1526,6 +1548,7 @@ export interface FileRouteTypes {
     | '/api/public/hooks/discord-bot'
     | '/api/public/hooks/giveaways-tick'
     | '/api/public/hooks/sync-fleet'
+    | '/api/public/hooks/sync-material-sources'
     | '/api/public/hooks/sync-sccrafter'
     | '/api/public/hooks/sync-ship-catalog'
     | '/api/public/hooks/sync-ship-components'
@@ -1562,6 +1585,7 @@ export interface FileRouteTypes {
     | '/_authenticated/meine-flotte'
     | '/_authenticated/onboarding'
     | '/_authenticated/orga'
+    | '/_authenticated/planer'
     | '/_authenticated/profil'
     | '/_authenticated/schiffe'
     | '/auth/discord'
@@ -1662,6 +1686,7 @@ export interface FileRouteTypes {
     | '/api/public/hooks/discord-bot'
     | '/api/public/hooks/giveaways-tick'
     | '/api/public/hooks/sync-fleet'
+    | '/api/public/hooks/sync-material-sources'
     | '/api/public/hooks/sync-sccrafter'
     | '/api/public/hooks/sync-ship-catalog'
     | '/api/public/hooks/sync-ship-components'
@@ -1714,6 +1739,7 @@ export interface RootRouteChildren {
   ApiPublicHooksDiscordBotRoute: typeof ApiPublicHooksDiscordBotRoute
   ApiPublicHooksGiveawaysTickRoute: typeof ApiPublicHooksGiveawaysTickRoute
   ApiPublicHooksSyncFleetRoute: typeof ApiPublicHooksSyncFleetRoute
+  ApiPublicHooksSyncMaterialSourcesRoute: typeof ApiPublicHooksSyncMaterialSourcesRoute
   ApiPublicHooksSyncSccrafterRoute: typeof ApiPublicHooksSyncSccrafterRoute
   ApiPublicHooksSyncShipCatalogRoute: typeof ApiPublicHooksSyncShipCatalogRoute
   ApiPublicHooksSyncShipComponentsRoute: typeof ApiPublicHooksSyncShipComponentsRoute
@@ -1919,6 +1945,13 @@ declare module '@tanstack/react-router' {
       path: '/profil'
       fullPath: '/profil'
       preLoaderRoute: typeof AuthenticatedProfilRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/planer': {
+      id: '/_authenticated/planer'
+      path: '/planer'
+      fullPath: '/planer'
+      preLoaderRoute: typeof AuthenticatedPlanerRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
     '/_authenticated/orga': {
@@ -2537,6 +2570,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicHooksSyncSccrafterRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/hooks/sync-material-sources': {
+      id: '/api/public/hooks/sync-material-sources'
+      path: '/api/public/hooks/sync-material-sources'
+      fullPath: '/api/public/hooks/sync-material-sources'
+      preLoaderRoute: typeof ApiPublicHooksSyncMaterialSourcesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/hooks/sync-fleet': {
       id: '/api/public/hooks/sync-fleet'
       path: '/api/public/hooks/sync-fleet'
@@ -2767,6 +2807,7 @@ interface AuthenticatedRouteChildren {
   AuthenticatedMeineFlotteRoute: typeof AuthenticatedMeineFlotteRoute
   AuthenticatedOnboardingRoute: typeof AuthenticatedOnboardingRoute
   AuthenticatedOrgaRoute: typeof AuthenticatedOrgaRouteWithChildren
+  AuthenticatedPlanerRoute: typeof AuthenticatedPlanerRoute
   AuthenticatedProfilRoute: typeof AuthenticatedProfilRoute
   AuthenticatedSchiffeRoute: typeof AuthenticatedSchiffeRoute
   AuthenticatedBlueprintsIdRoute: typeof AuthenticatedBlueprintsIdRoute
@@ -2818,6 +2859,7 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedMeineFlotteRoute: AuthenticatedMeineFlotteRoute,
   AuthenticatedOnboardingRoute: AuthenticatedOnboardingRoute,
   AuthenticatedOrgaRoute: AuthenticatedOrgaRouteWithChildren,
+  AuthenticatedPlanerRoute: AuthenticatedPlanerRoute,
   AuthenticatedProfilRoute: AuthenticatedProfilRoute,
   AuthenticatedSchiffeRoute: AuthenticatedSchiffeRoute,
   AuthenticatedBlueprintsIdRoute: AuthenticatedBlueprintsIdRoute,
@@ -2940,6 +2982,8 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicHooksDiscordBotRoute: ApiPublicHooksDiscordBotRoute,
   ApiPublicHooksGiveawaysTickRoute: ApiPublicHooksGiveawaysTickRoute,
   ApiPublicHooksSyncFleetRoute: ApiPublicHooksSyncFleetRoute,
+  ApiPublicHooksSyncMaterialSourcesRoute:
+    ApiPublicHooksSyncMaterialSourcesRoute,
   ApiPublicHooksSyncSccrafterRoute: ApiPublicHooksSyncSccrafterRoute,
   ApiPublicHooksSyncShipCatalogRoute: ApiPublicHooksSyncShipCatalogRoute,
   ApiPublicHooksSyncShipComponentsRoute: ApiPublicHooksSyncShipComponentsRoute,

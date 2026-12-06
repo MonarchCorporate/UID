@@ -14,6 +14,7 @@ import {
   XCircle,
   Loader2,
   Shirt,
+  Pickaxe,
 } from "lucide-react";
 import {
   syncSccrafterBlueprints,
@@ -27,6 +28,7 @@ import {
 } from "@/lib/ship-catalog.functions";
 import { syncOrgFleetNow } from "@/lib/fleet-sync.functions";
 import { syncWikiItems } from "@/lib/items-wiki-sync.functions";
+import { refreshAllMaterialSources, syncMineableCommodities } from "@/lib/materials.functions";
 import {
   syncStockLoadouts,
   syncStockLoadoutsWiki,
@@ -50,7 +52,8 @@ type CardKey =
   | "wikiItems"
   | "stockLoadouts"
   | "stockLoadoutsWiki"
-  | "bespoke";
+  | "bespoke"
+  | "materials";
 
 function relTime(iso: string | null): string {
   if (!iso) return "nie";
@@ -92,6 +95,8 @@ function SyncPage() {
     refetchInterval: 30_000,
   });
   const bespokeFn = useServerFn(syncBespokeFlags);
+  const matSourcesFn = useServerFn(refreshAllMaterialSources);
+  const mineableFn = useServerFn(syncMineableCommodities);
   const bespokeOverviewFn = useServerFn(getBespokeOverview);
   const bespokeOverview = useQuery({
     queryKey: ["bespoke-overview"],
@@ -222,6 +227,14 @@ function SyncPage() {
           note: `${r.bespokeMarked ?? 0} markiert, ${r.cleared ?? 0} zurückgesetzt${parts ? ` (${parts})` : ""}`,
         };
       }
+      if (key === "materials") {
+        const a = (await mineableFn()) as { created?: number; refreshed?: number };
+        const b = (await matSourcesFn()) as { refreshed?: number; total?: number; skipped?: number };
+        return {
+          ok: true,
+          note: `${(a.refreshed ?? 0) + (b.refreshed ?? 0)} Materialien, ${a.created ?? 0} neu, ${b.skipped ?? 0} ohne Wiki-Treffer`,
+        };
+      }
       return { ok: false, note: "unbekannt" };
     } catch (e) {
       return { ok: false, note: (e as Error).message };
@@ -244,13 +257,18 @@ function SyncPage() {
   const runAll = useMutation({
     mutationFn: async () => {
       setRunAllLog([]);
+      // Reihenfolge nach Abhängigkeiten: Katalog → Werks-Loadouts (brauchen
+      // Komponenten) → Blueprints → Material-Fundorte (brauchen Blueprint-Zutaten).
       const order: CardKey[] = [
         "wikiItems",
-        "wiki",
-        "sccrafter",
         "components",
         "ships",
         "shipPrices",
+        "stockLoadoutsWiki",
+        "bespoke",
+        "wiki",
+        "sccrafter",
+        "materials",
         "fleet",
       ];
       for (const key of order) {
@@ -335,6 +353,15 @@ function SyncPage() {
           )}
 
           <div className="mt-8 grid gap-4 md:grid-cols-2">
+            <Card
+              icon={Pickaxe}
+              title="Material-Fundorte & Shops"
+              desc="Abbauorte mit Wahrscheinlichkeit, Abbau-Methode und Shops für alle Blueprint-Zutaten und abbaubaren Rohstoffe (Wiki). Grundlage für Planer und Mining-Tool. Läuft täglich nach den Blueprints."
+              count={data?.materialSources?.count}
+              last={data?.materialSources?.last_synced_at ?? null}
+              busy={busy === "materials" || (runAll.isPending && runAllStep === "materials")}
+              onRun={() => one.mutate("materials")}
+            />
             <Card
               icon={Wrench}
               title="Wiki Blueprints & Missionen"
@@ -466,6 +493,7 @@ const labels: Record<CardKey, string> = {
   stockLoadouts: "Standard-Loadouts",
   stockLoadoutsWiki: "Standard-Loadouts (Wiki)",
   bespoke: "Bespoke-Flags",
+  materials: "Material-Fundorte",
 };
 
 function Card(props: {
