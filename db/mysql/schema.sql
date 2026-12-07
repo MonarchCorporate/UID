@@ -1584,6 +1584,7 @@ CREATE TABLE IF NOT EXISTS `component_game_info` (
   `required_tags` JSON NULL,
   `npc_only` TINYINT(1) NOT NULL DEFAULT 0,
   `res` JSON NULL,
+  `obtain` VARCHAR(16) NULL,
   `synced_at` DATETIME(6) NOT NULL,
   PRIMARY KEY (`item_ref`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;

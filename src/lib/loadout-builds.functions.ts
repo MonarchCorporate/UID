@@ -270,47 +270,73 @@ export const listCompatibleComponents = createServerFn({ method: "POST" })
     //  - RequiredTags: Teil passt nur, wenn alle Tags am Port verfügbar sind
     //    (z. B. die „Slayer“-Kanone nur an der Nova).
     //  - npc_only: nur auf NPC-Fahrzeugen verbaut und nirgends zu kaufen.
+    //  - obtain: Bezugsquelle laut Spieldaten (craft / stock / none). „none“
+    //    heißt: weder herstellbar noch als ausbaubares Werksteil zu bekommen –
+    //    solche Teile bleiben nur drin, wenn ein Shop sie führt.
     const refs = filtered.map((r) => r.item_ref as string);
     if (refs.length > 0) {
-      const info = new Map<string, { required: string[]; npcOnly: boolean; res: unknown }>();
+      const info = new Map<string, { required: string[]; npcOnly: boolean; res: unknown; obtain: string | null }>();
       for (let i = 0; i < refs.length; i += 500) {
         const chunk = refs.slice(i, i + 500);
         const { getPool } = await import("@/lib/db/pool.server");
-        let ir: Array<{ item_ref: string; required_tags: unknown; npc_only: unknown; res: unknown }> = [];
+        let ir: Array<{ item_ref: string; required_tags: unknown; npc_only: unknown; res: unknown; obtain?: unknown }> = [];
+        const where = `WHERE item_ref IN (${chunk.map(() => "?").join(",")})`;
         try {
           const [rows] = await getPool().query(
-            `SELECT item_ref, required_tags, npc_only, res FROM component_game_info WHERE item_ref IN (${chunk.map(() => "?").join(",")})`,
+            `SELECT item_ref, required_tags, npc_only, res, obtain FROM component_game_info ${where}`,
             chunk,
           );
           ir = rows as typeof ir;
         } catch {
-          ir = []; // Tabelle fehlt noch (vor dem ersten Spieldaten-Abgleich)
+          try {
+            // Spalte `obtain` fehlt noch (vor dem nächsten Spieldaten-Abgleich)
+            const [rows] = await getPool().query(
+              `SELECT item_ref, required_tags, npc_only, res FROM component_game_info ${where}`,
+              chunk,
+            );
+            ir = rows as typeof ir;
+          } catch {
+            ir = []; // Tabelle fehlt noch (vor dem ersten Spieldaten-Abgleich)
+          }
         }
         for (const r of ir) {
           const req = typeof r.required_tags === "string" ? JSON.parse(r.required_tags) : r.required_tags;
           const res = typeof r.res === "string" ? JSON.parse(r.res) : r.res;
-          info.set(r.item_ref as string, { required: Array.isArray(req) ? req : [], npcOnly: !!Number(r.npc_only), res });
+          info.set(r.item_ref as string, {
+            required: Array.isArray(req) ? req : [],
+            npcOnly: !!Number(r.npc_only),
+            res,
+            obtain: typeof r.obtain === "string" ? r.obtain : null,
+          });
         }
       }
       const tagSet = data.fitTags ? new Set(data.fitTags.map((t) => t.toLowerCase())) : null;
+      const soldRefs = new Set<string>();
+      for (const r of filtered) {
+        const shops = typeof r.shops === "string" ? (() => { try { return JSON.parse(r.shops as string); } catch { return null; } })() : r.shops;
+        if (Array.isArray(shops) && shops.length > 0) soldRefs.add(r.item_ref as string);
+      }
       filtered = filtered.filter((r) => {
         const ref = r.item_ref as string;
         if (ref === data.currentItemRef || thisShipRefs.has(ref)) return true;
         const gi = info.get(ref);
         if (!gi) return true;
         if (tagSet && gi.required.length && !gi.required.every((t) => tagSet.has(t))) return false;
-        const shops = r.shops as unknown;
-        const sold = Array.isArray(shops) ? shops.length > 0 : typeof shops === "string" ? shops.length > 2 : false;
+        const sold = soldRefs.has(ref);
         if (gi.npcOnly && !sold) return false;
+        if (gi.obtain === "none" && !sold) return false;
         return true;
       });
       // Ressourcen-Werte aus den Spieldaten (Energie, Kühlung, EM, IR) an die
       // Rohdaten hängen, damit Auswahl-Tabelle und Best in Slot sie nutzen.
+      // Bezugsquelle für die Anzeige: shop > craft > stock (> none).
       filtered = filtered.map((r) => {
-        const res = info.get(r.item_ref as string)?.res;
-        if (!res) return r;
+        const ref = r.item_ref as string;
+        const gi = info.get(ref);
+        const obtain = soldRefs.has(ref) ? "shop" : (gi?.obtain ?? null);
+        if (!gi?.res && !obtain) return r;
         const raw = typeof r.raw === "string" ? JSON.parse(r.raw as string) : (r.raw ?? {});
-        return { ...r, raw: { ...(raw as object), __res: res } };
+        return { ...r, raw: { ...(raw as object), ...(gi?.res ? { __res: gi.res } : {}), ...(obtain ? { __obtain: obtain } : {}) } };
       });
     }
     return filtered.map(({ shops: _s, ...r }) => r) as unknown as CompatComponent[];

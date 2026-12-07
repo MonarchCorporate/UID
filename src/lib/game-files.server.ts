@@ -50,9 +50,14 @@ export type GameFilesState = {
   fit_rules?: number;
   npc_only?: number;
   res_items?: number;
+  /** Teile ohne Bezugsquelle (nicht craftbar, kein ausbaubares Werksteil). */
+  not_obtainable?: number;
+  blueprints?: number;
 };
 
-const RULES_VERSION = 3;
+const RULES_VERSION = 4;
+/** Komponenten-Typen, für die Blueprints vorliegen: hier gilt die Bezugs-Prüfung. */
+const OBTAIN_TYPES = new Set(["WeaponGun", "Shield", "PowerPlant", "Cooler", "QuantumDrive", "Radar"]);
 /** Item-Typen, die der Editor anbietet (ship-items.json → type). */
 const EDITOR_TYPES = new Set([
   "WeaponGun",
@@ -113,11 +118,13 @@ async function ensureTable() {
     required_tags JSON NULL,
     npc_only TINYINT(1) NOT NULL DEFAULT 0,
     res JSON NULL,
+    obtain VARCHAR(16) NULL,
     synced_at DATETIME(6) NOT NULL
   ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin`);
   // Spalten nachrüsten (Tabellen aus älteren Versionen)
   for (const sql of [
     "ALTER TABLE component_game_info ADD COLUMN res JSON NULL",
+    "ALTER TABLE component_game_info ADD COLUMN obtain VARCHAR(16) NULL",
     "ALTER TABLE ship_game_files ADD COLUMN ship_power JSON NULL",
   ]) {
     try {
@@ -175,6 +182,29 @@ async function loadShips(): Promise<{ ships: ScShip[]; hash: string }> {
   return { ships, hash };
 }
 
+/**
+ * Craftbare Teile (blueprints.json → Output.Class, klein geschrieben).
+ * null, wenn die Datei nicht geladen werden konnte – dann wird nichts
+ * als „nicht erhältlich“ markiert.
+ */
+async function loadCraftable(): Promise<Set<string> | null> {
+  try {
+    const res = await fetch(`${RAW}/blueprints.json`, { signal: AbortSignal.timeout(120_000) });
+    if (!res.ok) return null;
+    const all = (await res.json()) as Array<{ Output?: { Class?: string; Type?: string } }>;
+    if (!Array.isArray(all)) return null;
+    const out = new Set<string>();
+    for (const b of all) {
+      const c = b?.Output?.Class;
+      if (c && OBTAIN_TYPES.has(b.Output?.Type ?? "")) out.add(c.toLowerCase());
+    }
+    // Plausibilität: es gibt Hunderte craftbare Schiffskomponenten.
+    return out.size >= 100 ? out : null;
+  } catch {
+    return null;
+  }
+}
+
 /** Item tags + required tags (ship-items.json, ~15 MB). */
 async function loadItems(): Promise<ScItem[]> {
   const res = await fetch(`${RAW}/ship-items.json`, { signal: AbortSignal.timeout(180_000) });
@@ -230,6 +260,7 @@ export async function runGameFilesSync(opts: { force?: boolean } = {}): Promise<
     }
     const match = makeShipMatcher(ships);
     const items = await loadItems();
+    const craftable = await loadCraftable();
     const itemByClass = new Map(items.filter((i) => i.className).map((i) => [i.className.toLowerCase(), i]));
     const tagsOf = (cls: string) => normTags(itemByClass.get(cls.toLowerCase())?.tags);
     const stdOf = (cls: string) => itemByClass.get(cls.toLowerCase())?.std;
@@ -350,11 +381,28 @@ export async function runGameFilesSync(opts: { force?: boolean } = {}): Promise<
     // Teile, die nur auf nicht spielbaren Fahrzeugen (Vanduul) stecken.
     const onPlayerVehicle = new Set<string>();
     const onNpcVehicle = new Set<string>();
+    // Teile, die als Werksausstattung in einem änderbaren Slot eines
+    // spielbaren Schiffs stecken: lassen sich ausbauen und weiterverwenden.
+    const removableStock = new Set<string>();
     for (const [cls, b] of built) {
-      const target = NPC_VEHICLE.test(cls) ? onNpcVehicle : onPlayerVehicle;
-      for (const e of b.stock) target.add(e.class_name.toLowerCase());
+      const npc = NPC_VEHICLE.test(cls);
+      const target = npc ? onNpcVehicle : onPlayerVehicle;
+      for (const e of b.stock) {
+        target.add(e.class_name.toLowerCase());
+        if (!npc && e.editable) removableStock.add(e.class_name.toLowerCase());
+      }
     }
-    const rules: Array<[string, string, string | null, number, string | null]> = [];
+    // Bezugsquelle laut Spieldaten (nur für Typen mit Blueprints):
+    //  craft = herstellbar, stock = ausbaubares Werksteil, none = weder noch
+    //  (z. B. Platzhalter, Vanduul-Waffen, nie veröffentlichte Hersteller).
+    // Shop-Daten aus dem Katalog werden erst bei der Auswahl berücksichtigt.
+    const obtainOf = (type: string | undefined, cls: string): string | null => {
+      if (!craftable || !OBTAIN_TYPES.has(type ?? "")) return null;
+      if (craftable.has(cls)) return "craft";
+      if (removableStock.has(cls)) return "stock";
+      return "none";
+    };
+    const rules: Array<[string, string, string | null, number, string | null, string | null]> = [];
     for (const i of items) {
       if (!i.reference || !EDITOR_TYPES.has(i.type ?? "")) continue;
       const cls = i.className.toLowerCase();
@@ -363,13 +411,15 @@ export async function runGameFilesSync(opts: { force?: boolean } = {}): Promise<
       const npcOnly =
         !playableClasses.has(cls) && !onPlayerVehicle.has(cls) && (internal || onNpcVehicle.has(cls)) ? 1 : 0;
       const res = resFromStdItem(i.std);
-      if (!req.length && !npcOnly && !res) continue;
+      const obtain = obtainOf(i.type, cls);
+      if (!req.length && !npcOnly && !res && !obtain) continue;
       rules.push([
         `wiki:${i.reference}`,
         i.className,
         req.length ? JSON.stringify(req) : null,
         npcOnly,
         res ? JSON.stringify(res) : null,
+        obtain,
       ]);
     }
     const rc = await getPool().getConnection();
@@ -379,10 +429,11 @@ export async function runGameFilesSync(opts: { force?: boolean } = {}): Promise<
       for (let k = 0; k < rules.length; k += 200) {
         const chunk = rules.slice(k, k + 200);
         await rc.query(
-          `INSERT INTO component_game_info (item_ref, class_name, required_tags, npc_only, res, synced_at) VALUES ${chunk
-            .map(() => "(?, ?, ?, ?, ?, UTC_TIMESTAMP(6))")
+          `INSERT INTO component_game_info (item_ref, class_name, required_tags, npc_only, res, obtain, synced_at) VALUES ${chunk
+            .map(() => "(?, ?, ?, ?, ?, ?, UTC_TIMESTAMP(6))")
             .join(",")}
-           ON DUPLICATE KEY UPDATE required_tags = VALUES(required_tags), npc_only = VALUES(npc_only), res = VALUES(res)`,
+           ON DUPLICATE KEY UPDATE required_tags = VALUES(required_tags), npc_only = VALUES(npc_only), res = VALUES(res),
+             obtain = VALUES(obtain)`,
           chunk.flat(),
         );
       }
@@ -409,6 +460,8 @@ export async function runGameFilesSync(opts: { force?: boolean } = {}): Promise<
       fit_rules: rules.filter((r) => r[2]).length,
       res_items: rules.filter((r) => r[4]).length,
       npc_only: rules.filter((r) => r[3]).length,
+      not_obtainable: rules.filter((r) => r[5] === "none").length,
+      blueprints: craftable?.size ?? 0,
     };
     await setSetting("game_files_state", state);
     return state;

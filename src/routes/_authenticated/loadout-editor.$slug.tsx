@@ -2741,6 +2741,26 @@ function storedGoal(expectedType: string | null | undefined): Goal | undefined {
   }
 }
 
+const OBTAIN: Record<string, { label: string; title: string; cls: string }> = {
+  shop: { label: "Shop", title: "Im Spiel in Shops erhältlich", cls: "border-emerald-400/40 text-emerald-300" },
+  craft: { label: "Crafting", title: "Laut Spieldaten herstellbar (Blueprint)", cls: "border-sky-400/40 text-sky-300" },
+  stock: {
+    label: "Werksteil",
+    title: "Werksausstattung eines spielbaren Schiffs – kann dort ausgebaut und weiterverwendet werden",
+    cls: "border-amber-300/40 text-amber-200",
+  },
+};
+
+function ObtainBadge({ raw }: { raw: Record<string, unknown> | null }) {
+  const o = OBTAIN[String(raw?.__obtain ?? "")];
+  if (!o) return <span className="font-mono text-[10px] text-muted-foreground">—</span>;
+  return (
+    <span title={o.title} className={`rounded border px-1 font-mono text-[9px] uppercase tracking-[0.12em] ${o.cls}`}>
+      {o.label}
+    </span>
+  );
+}
+
 function compListParams(slot: SlotDescriptor, shipSlug: string, currentItemRef: string | null) {
   const compCat = mapCategoryToComponentCategory(slot.category) ?? "weapons";
   const kindParam =
@@ -2907,6 +2927,7 @@ function ComponentPickerDialog({
                   <th className="px-3 py-2 text-left font-normal">Komponente</th>
                   <th className="px-2 py-2 text-center font-normal">Gr.</th>
                   <th className="px-2 py-2 text-center font-normal">Grade</th>
+                  <th className="px-2 py-2 text-left font-normal">Bezug</th>
                   {goals.map((g) => (
                     <th key={g.key} className="px-2 py-2 text-right font-normal">
                       <button
@@ -2952,6 +2973,9 @@ function ComponentPickerDialog({
                       </td>
                       <td className="px-2 py-2 text-center font-mono text-xs">{c.size ?? "—"}</td>
                       <td className="px-2 py-2 text-center font-mono text-xs">{c.grade ?? "—"}</td>
+                      <td className="px-2 py-2">
+                        <ObtainBadge raw={c.raw ?? null} />
+                      </td>
                       {goals.map((g) => {
                         const v = g.value(c.raw ?? null);
                         const sel = goal?.key === g.key;
