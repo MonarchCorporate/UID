@@ -519,7 +519,7 @@ export const analyzeOrder = createServerFn({ method: "POST" })
   .inputValidator((input) =>
     z
       .object({
-        org_id: z.string().uuid(),
+        org_id: z.string().guid(),
         item_ref: z.string().max(200).nullable().optional(),
         item_name: z.string().trim().min(1).max(200),
         qty: z.number().positive().max(1_000_000),
@@ -543,7 +543,7 @@ export const createOrder = createServerFn({ method: "POST" })
   .inputValidator((input) =>
     z
       .object({
-        org_id: z.string().uuid(),
+        org_id: z.string().guid(),
         item_ref: z.string().max(200).nullable().optional(),
         item_name: z.string().trim().min(1).max(200),
         item_kind: z.string().max(60).nullable().optional(),
@@ -721,7 +721,7 @@ export const listOrders = createServerFn({ method: "POST" })
   .inputValidator((input) =>
     z
       .object({
-        org_id: z.string().uuid(),
+        org_id: z.string().guid(),
         mine: z.boolean().default(false),
         status: z
           .enum(["pending", "in_progress", "fulfilled", "rejected", "cancelled"])
@@ -886,7 +886,7 @@ export const updateOrderStatus = createServerFn({ method: "POST" })
   .inputValidator((input) =>
     z
       .object({
-        order_id: z.string().uuid(),
+        order_id: z.string().guid(),
         status: z.enum(["in_progress", "fulfilled", "rejected"]),
         note: z.string().max(1000).nullable().optional(),
       })
@@ -1035,7 +1035,7 @@ export const updateOrderStatus = createServerFn({ method: "POST" })
 export const cancelOrder = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input) =>
-    z.object({ order_id: z.string().uuid() }).parse(input),
+    z.object({ order_id: z.string().guid() }).parse(input),
   )
   .handler(async ({ data, context }) => {
     const { supabaseAdmin } = await import(
@@ -1120,7 +1120,7 @@ async function allowedOrgBlueprintIds(
 
 export const getOrgBlueprintSettings = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input) => z.object({ org_id: z.string().uuid() }).parse(input))
+  .inputValidator((input) => z.object({ org_id: z.string().guid() }).parse(input))
   .handler(async ({ data, context }) => {
     await assertMember(context.userId, data.org_id);
     const { supabaseAdmin } = await import(
@@ -1147,10 +1147,10 @@ export const setOrgBlueprintSettings = createServerFn({ method: "POST" })
   .inputValidator((input) =>
     z
       .object({
-        org_id: z.string().uuid(),
+        org_id: z.string().guid(),
         source_mode: z.enum(["all", "roles"]),
         allowed_roles: z.array(z.string().max(40)).max(20).default([]),
-        allowed_custom_role_ids: z.array(z.string().uuid()).max(50).default([]),
+        allowed_custom_role_ids: z.array(z.string().guid()).max(50).default([]),
       })
       .parse(input),
   )
@@ -1182,7 +1182,7 @@ export const searchOrderableItems = createServerFn({ method: "POST" })
   .inputValidator((input) =>
     z
       .object({
-        org_id: z.string().uuid(),
+        org_id: z.string().guid(),
         search: z.string().trim().max(100).default(""),
       })
       .parse(input),

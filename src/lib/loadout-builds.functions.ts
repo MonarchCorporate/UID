@@ -49,7 +49,7 @@ export const listMyBuilds = createServerFn({ method: "GET" })
 /* ----- get one (auth, own) ----- */
 export const getBuild = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((i) => z.object({ id: z.string().uuid() }).parse(i))
+  .inputValidator((i) => z.object({ id: z.string().guid() }).parse(i))
   .handler(async ({ data, context }) => {
     const { data: b, error } = await supabaseAdmin
       .from("ship_loadout_builds")
@@ -82,11 +82,11 @@ export const saveBuild = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((i) =>
     z.object({
-      id: z.string().uuid().optional(),
+      id: z.string().guid().optional(),
       ship_slug: z.string().min(1).max(120),
       name: z.string().min(1).max(120),
       description: z.string().max(2000).nullable().optional(),
-      fleet_ship_id: z.string().uuid().nullable().optional(),
+      fleet_ship_id: z.string().guid().nullable().optional(),
       slots: z.array(SlotSchema).max(200),
       is_public: z.boolean().optional(),
     }).parse(i),
@@ -130,7 +130,7 @@ export const saveBuild = createServerFn({ method: "POST" })
 
 export const deleteBuild = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((i) => z.object({ id: z.string().uuid() }).parse(i))
+  .inputValidator((i) => z.object({ id: z.string().guid() }).parse(i))
   .handler(async ({ data, context }) => {
     const { error } = await supabaseAdmin
       .from("ship_loadout_builds")
@@ -143,7 +143,7 @@ export const deleteBuild = createServerFn({ method: "POST" })
 
 export const rotateShareToken = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((i) => z.object({ id: z.string().uuid() }).parse(i))
+  .inputValidator((i) => z.object({ id: z.string().guid() }).parse(i))
   .handler(async ({ data, context }) => {
     const newToken = Array.from(crypto.getRandomValues(new Uint8Array(12)))
       .map((b) => b.toString(16).padStart(2, "0"))

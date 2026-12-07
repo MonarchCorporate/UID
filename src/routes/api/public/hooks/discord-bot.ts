@@ -43,7 +43,7 @@ const bodySchema = z.discriminatedUnion("action", [
   }),
   z.object({
     action: z.literal("command_result"),
-    id: z.string().uuid(),
+    id: z.string().guid(),
     status: z.enum(["done", "error"]),
     result: z.string().max(2000).nullish(),
   }),

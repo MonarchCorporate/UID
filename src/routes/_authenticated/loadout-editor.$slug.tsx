@@ -80,7 +80,7 @@ const catalogQuery = queryOptions({
   staleTime: 10 * 60 * 1000,
 });
 
-const searchSchema = z.object({ id: z.string().uuid().optional() });
+const searchSchema = z.object({ id: z.string().guid().optional() });
 
 export const Route = createFileRoute("/_authenticated/loadout-editor/$slug")({
   validateSearch: (s) => searchSchema.parse(s),

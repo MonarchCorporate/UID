@@ -93,7 +93,7 @@ export const upsertDiscordMapping = createServerFn({ method: "POST" })
         discord_role_id: z.string().min(1),
         discord_role_name: z.string().min(1),
         discord_role_color: z.number().int().default(0),
-        org_id: z.string().uuid(),
+        org_id: z.string().guid(),
         enabled: z.boolean().default(true),
       })
       .parse(i),
@@ -110,7 +110,7 @@ export const upsertDiscordMapping = createServerFn({ method: "POST" })
 export const setDiscordMappingEnabled = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((i) =>
-    z.object({ id: z.string().uuid(), enabled: z.boolean() }).parse(i),
+    z.object({ id: z.string().guid(), enabled: z.boolean() }).parse(i),
   )
   .handler(async ({ data, context }) => {
     const supabaseAdmin = await assertAppAdmin(context.userId);
@@ -129,7 +129,7 @@ export const setDiscordMappingEnabled = createServerFn({ method: "POST" })
  */
 export const setDiscordMappingLead = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((i) => z.object({ id: z.string().uuid(), is_lead: z.boolean() }).parse(i))
+  .inputValidator((i) => z.object({ id: z.string().guid(), is_lead: z.boolean() }).parse(i))
   .handler(async ({ data, context }) => {
     const supabaseAdmin = await assertAppAdmin(context.userId);
     const { data: row } = await supabaseAdmin
@@ -197,7 +197,7 @@ async function syncLeadPermissions(supabaseAdmin: any, orgId: string): Promise<s
 
 export const deleteDiscordMapping = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((i) => z.object({ id: z.string().uuid() }).parse(i))
+  .inputValidator((i) => z.object({ id: z.string().guid() }).parse(i))
   .handler(async ({ data, context }) => {
     const supabaseAdmin = await assertAppAdmin(context.userId);
     const { error } = await supabaseAdmin
@@ -367,7 +367,7 @@ export const setOrgDiscordChannels = createServerFn({ method: "POST" })
   .inputValidator((i) =>
     z
       .object({
-        org_id: z.string().uuid(),
+        org_id: z.string().guid(),
         channels: z
           .array(
             z.object({
@@ -478,7 +478,7 @@ async function buildMention(
 /** Channels the org may post in + recent posts + announceable missions. */
 export const getOrgDiscordState = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((i) => z.object({ org_id: z.string().uuid() }).parse(i))
+  .inputValidator((i) => z.object({ org_id: z.string().guid() }).parse(i))
   .handler(async ({ data, context }) => {
     const supabaseAdmin = await assertOrgPoster(context.userId, data.org_id);
     const { syncOrgDiscordChannels } = await import("@/lib/discord-channel-sync.server");
@@ -530,7 +530,7 @@ export const postOrgDiscordMessage = createServerFn({ method: "POST" })
   .inputValidator((i) =>
     z
       .object({
-        org_id: z.string().uuid(),
+        org_id: z.string().guid(),
         channel_id: z.string().min(1),
         title: z.string().trim().min(1).max(256),
         body: z.string().trim().min(1).max(4000),
@@ -580,9 +580,9 @@ export const postOrgMissionAnnouncement = createServerFn({ method: "POST" })
   .inputValidator((i) =>
     z
       .object({
-        org_id: z.string().uuid(),
+        org_id: z.string().guid(),
         channel_id: z.string().min(1),
-        mission_id: z.string().uuid(),
+        mission_id: z.string().guid(),
         note: z.string().trim().max(1000).nullable().optional(),
         password: z.string().trim().max(100).nullable().optional(),
       })
@@ -684,7 +684,7 @@ export const postOrgMissionAnnouncement = createServerFn({ method: "POST" })
 export const deleteOrgDiscordPost = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((i) =>
-    z.object({ org_id: z.string().uuid(), id: z.string().uuid() }).parse(i),
+    z.object({ org_id: z.string().guid(), id: z.string().guid() }).parse(i),
   )
   .handler(async ({ data, context }) => {
     const supabaseAdmin = await assertOrgPoster(context.userId, data.org_id);
@@ -735,7 +735,7 @@ export const setOrgDiscordCategories = createServerFn({ method: "POST" })
   .inputValidator((i) =>
     z
       .object({
-        org_id: z.string().uuid(),
+        org_id: z.string().guid(),
         categories: z
           .array(
             z.object({
@@ -834,7 +834,7 @@ async function orgRoleIds(supabaseAdmin: any, orgId: string) {
 /** Everything the org-side channel management tab needs. */
 export const getOrgDiscordChannelAdmin = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((i) => z.object({ org_id: z.string().uuid() }).parse(i))
+  .inputValidator((i) => z.object({ org_id: z.string().guid() }).parse(i))
   .handler(async ({ data, context }): Promise<OrgChannelAdminState> => {
     const supabaseAdmin = await assertOrgPoster(context.userId, data.org_id);
     const [{ data: releases }, { data: managed }] = await Promise.all([
@@ -890,7 +890,7 @@ export const createOrgDiscordChannel = createServerFn({ method: "POST" })
   .inputValidator((i) =>
     z
       .object({
-        org_id: z.string().uuid(),
+        org_id: z.string().guid(),
         category_id: z.string().min(1),
         name: z.string().min(2).max(90),
         kind: z.enum(["text", "voice"]).default("text"),
@@ -979,7 +979,7 @@ export const setOrgDiscordChannelVisibility = createServerFn({ method: "POST" })
   .inputValidator((i) =>
     z
       .object({
-        org_id: z.string().uuid(),
+        org_id: z.string().guid(),
         channel_id: z.string().min(1),
         visibility: z.enum(["public", "private"]),
         role_ids: z.array(z.string().min(1)).max(50).optional(),
@@ -1052,7 +1052,7 @@ export const renameOrgDiscordChannel = createServerFn({ method: "POST" })
   .inputValidator((i) =>
     z
       .object({
-        org_id: z.string().uuid(),
+        org_id: z.string().guid(),
         channel_id: z.string().min(1),
         name: z.string().min(2).max(90),
       })
@@ -1100,7 +1100,7 @@ export const renameOrgDiscordChannel = createServerFn({ method: "POST" })
 export const deleteOrgDiscordChannel = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((i) =>
-    z.object({ org_id: z.string().uuid(), channel_id: z.string().min(1) }).parse(i),
+    z.object({ org_id: z.string().guid(), channel_id: z.string().min(1) }).parse(i),
   )
   .handler(async ({ data, context }) => {
     const supabaseAdmin = await assertOrgPoster(context.userId, data.org_id);
@@ -1268,7 +1268,7 @@ export const editAdminDiscordMessage = createServerFn({ method: "POST" })
   .inputValidator((i) =>
     z
       .object({
-        id: z.string().uuid(),
+        id: z.string().guid(),
         title: z.string().trim().min(1).max(256),
         body: z.string().trim().min(1).max(4000),
         image_url: z.string().url().max(1000).nullable().optional(),
@@ -1302,7 +1302,7 @@ export const editAdminDiscordMessage = createServerFn({ method: "POST" })
 /** Deletes an admin bot message from Discord and the log. */
 export const deleteAdminDiscordPost = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((i) => z.object({ id: z.string().uuid() }).parse(i))
+  .inputValidator((i) => z.object({ id: z.string().guid() }).parse(i))
   .handler(async ({ data, context }) => {
     const supabaseAdmin = await assertAppAdmin(context.userId);
     const { data: post } = await supabaseAdmin
@@ -1418,7 +1418,7 @@ export const createReactionRolePanel = createServerFn({ method: "POST" })
 /** Aktualisiert Text und Rollenzuordnung einer bestehenden Nachricht. */
 export const updateReactionRolePanel = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((i) => reactionPanelSchema.extend({ id: z.string().uuid() }).parse(i))
+  .inputValidator((i) => reactionPanelSchema.extend({ id: z.string().guid() }).parse(i))
   .handler(async ({ data, context }) => {
     const supabaseAdmin = await assertAppAdmin(context.userId);
     const { data: panel } = await supabaseAdmin
@@ -1447,7 +1447,7 @@ export const updateReactionRolePanel = createServerFn({ method: "POST" })
 /** Löscht die Nachricht in Discord und den Eintrag im Backoffice. */
 export const deleteReactionRolePanel = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((i) => z.object({ id: z.string().uuid() }).parse(i))
+  .inputValidator((i) => z.object({ id: z.string().guid() }).parse(i))
   .handler(async ({ data, context }) => {
     const supabaseAdmin = await assertAppAdmin(context.userId);
     const { data: panel } = await supabaseAdmin

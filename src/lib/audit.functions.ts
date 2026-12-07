@@ -9,7 +9,7 @@ export const listAuditLog = createServerFn({ method: "GET" })
       .object({
         search: z.string().trim().max(120).optional(),
         action: z.string().trim().max(80).optional(),
-        orgId: z.string().uuid().optional(),
+        orgId: z.string().guid().optional(),
         days: z.number().int().min(1).max(365).optional(),
         limit: z.number().int().min(1).max(500).optional(),
       })

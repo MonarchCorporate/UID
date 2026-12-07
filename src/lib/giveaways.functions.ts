@@ -21,7 +21,7 @@ const settings = {
   title: z.string().min(2).max(120),
   description: z.string().max(2000).nullish(),
   prize: z.string().max(200).default(""),
-  org_id: z.string().uuid().nullish(),
+  org_id: z.string().guid().nullish(),
   starts_at: z.string().min(1),
   ends_at: z.string().min(1),
   points_per_voice_minute: z.number().min(0).max(100),
@@ -75,7 +75,7 @@ export const listGiveaways = createServerFn({ method: "GET" })
 /** Live ticket standing of a giveaway (admins: everyone, members: only themselves). */
 export const getGiveawayStandings = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((i) => z.object({ id: z.string().uuid() }).parse(i))
+  .inputValidator((i) => z.object({ id: z.string().guid() }).parse(i))
   .handler(async ({ data, context }) => {
     const db = await admin();
     const { data: isAdmin } = await db.rpc("has_role", {
@@ -149,7 +149,7 @@ export const createGiveaway = createServerFn({ method: "POST" })
 
 export const updateGiveaway = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((i) => z.object({ id: z.string().uuid(), ...settings }).parse(i))
+  .inputValidator((i) => z.object({ id: z.string().guid(), ...settings }).parse(i))
   .handler(async ({ data, context }) => {
     const db = await assertAppAdmin(context.userId);
     const { id, ...rest } = data;
@@ -160,7 +160,7 @@ export const updateGiveaway = createServerFn({ method: "POST" })
 
 export const cancelGiveaway = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((i) => z.object({ id: z.string().uuid() }).parse(i))
+  .inputValidator((i) => z.object({ id: z.string().guid() }).parse(i))
   .handler(async ({ data, context }) => {
     const db = await assertAppAdmin(context.userId);
     const { error } = await db
@@ -173,7 +173,7 @@ export const cancelGiveaway = createServerFn({ method: "POST" })
 
 export const deleteGiveaway = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((i) => z.object({ id: z.string().uuid() }).parse(i))
+  .inputValidator((i) => z.object({ id: z.string().guid() }).parse(i))
   .handler(async ({ data, context }) => {
     const db = await assertAppAdmin(context.userId);
     const { error } = await db.from("giveaways").delete().eq("id", data.id);
@@ -184,7 +184,7 @@ export const deleteGiveaway = createServerFn({ method: "POST" })
 /** Publishes a draft giveaway and posts the Discord announcement embed. */
 export const startGiveaway = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((i) => z.object({ id: z.string().uuid() }).parse(i))
+  .inputValidator((i) => z.object({ id: z.string().guid() }).parse(i))
   .handler(async ({ data, context }) => {
     const db = await assertAppAdmin(context.userId);
     const { data: g } = await db.from("giveaways").select("*").eq("id", data.id).maybeSingle();
@@ -215,7 +215,7 @@ export const startGiveaway = createServerFn({ method: "POST" })
 
 export const drawGiveaway = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((i) => z.object({ id: z.string().uuid() }).parse(i))
+  .inputValidator((i) => z.object({ id: z.string().guid() }).parse(i))
   .handler(async ({ data, context }) => {
     const db = await assertAppAdmin(context.userId);
     const { data: g } = await db.from("giveaways").select("*").eq("id", data.id).maybeSingle();

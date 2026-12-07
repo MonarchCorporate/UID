@@ -665,7 +665,7 @@ export const syncShipComponents = createServerFn({ method: "POST" })
 export const refreshShipComponent = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input) =>
-    z.object({ wiki_uuid: z.string().uuid() }).parse(input),
+    z.object({ wiki_uuid: z.string().guid() }).parse(input),
   )
   .handler(async ({ context, data }) => {
     await assertAdmin(context.userId);

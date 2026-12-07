@@ -96,7 +96,7 @@ export const updateUserProfileAdmin = createServerFn({ method: "POST" })
   .inputValidator((input) =>
     z
       .object({
-        userId: z.string().uuid(),
+        userId: z.string().guid(),
         display_name: z.string().min(1).max(120).nullable().optional(),
         callsign: z.string().min(1).max(60),
         fleetyards_username: z.string().max(120).nullable().optional(),
@@ -128,7 +128,7 @@ export const updateUserProfileAdmin = createServerFn({ method: "POST" })
 export const setUserAdmin = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input) =>
-    z.object({ userId: z.string().uuid(), isAdmin: z.boolean() }).parse(input),
+    z.object({ userId: z.string().guid(), isAdmin: z.boolean() }).parse(input),
   )
   .handler(async ({ context, data }) => {
     await assertAdmin(context.userId);
@@ -211,7 +211,7 @@ export const createUserAdmin = createServerFn({ method: "POST" })
 export const updateUserEmailAdmin = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input) =>
-    z.object({ userId: z.string().uuid(), email: z.string().trim().email().max(255) }).parse(input),
+    z.object({ userId: z.string().guid(), email: z.string().trim().email().max(255) }).parse(input),
   )
   .handler(async ({ context, data }) => {
     await assertAdmin(context.userId);
@@ -233,7 +233,7 @@ export const updateUserEmailAdmin = createServerFn({ method: "POST" })
 export const updateUserPasswordAdmin = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input) =>
-    z.object({ userId: z.string().uuid(), password: z.string().min(8).max(128) }).parse(input),
+    z.object({ userId: z.string().guid(), password: z.string().min(8).max(128) }).parse(input),
   )
   .handler(async ({ context, data }) => {
     await assertAdmin(context.userId);
@@ -254,7 +254,7 @@ export const updateUserPasswordAdmin = createServerFn({ method: "POST" })
 export const setUserBannedAdmin = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input) =>
-    z.object({ userId: z.string().uuid(), banned: z.boolean() }).parse(input),
+    z.object({ userId: z.string().guid(), banned: z.boolean() }).parse(input),
   )
   .handler(async ({ context, data }) => {
     await assertAdmin(context.userId);

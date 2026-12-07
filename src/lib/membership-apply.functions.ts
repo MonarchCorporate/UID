@@ -206,7 +206,7 @@ export const upsertApplicationField = createServerFn({ method: "POST" })
   .inputValidator((i) =>
     z
       .object({
-        id: z.string().uuid().optional(),
+        id: z.string().guid().optional(),
         field_key: z
           .string()
           .min(1)
@@ -235,7 +235,7 @@ export const upsertApplicationField = createServerFn({ method: "POST" })
 
 export const deleteApplicationField = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((i) => z.object({ id: z.string().uuid() }).parse(i))
+  .inputValidator((i) => z.object({ id: z.string().guid() }).parse(i))
   .handler(async ({ data, context }) => {
     const supabaseAdmin = await assertAppAdmin(context.userId);
     const { error } = await supabaseAdmin
@@ -250,7 +250,7 @@ export const reorderApplicationFields = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((i) =>
     z
-      .object({ order: z.array(z.object({ id: z.string().uuid(), sort_order: z.number().int() })) })
+      .object({ order: z.array(z.object({ id: z.string().guid(), sort_order: z.number().int() })) })
       .parse(i),
   )
   .handler(async ({ data, context }) => {
@@ -269,7 +269,7 @@ export const setApplicationStatus = createServerFn({ method: "POST" })
   .inputValidator((i) =>
     z
       .object({
-        id: z.string().uuid(),
+        id: z.string().guid(),
         status: z.enum(["open", "accepted", "rejected"]),
         review_note: z.string().max(1000).nullable(),
       })

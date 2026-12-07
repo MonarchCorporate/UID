@@ -149,7 +149,7 @@ export const upsertLocation = createServerFn({ method: "POST" })
   .inputValidator((input) =>
     z
       .object({
-        id: z.string().uuid().optional(),
+        id: z.string().guid().optional(),
         name: z.string().trim().min(1).max(80),
         notes: z.string().trim().max(500).optional().nullable(),
         visibility: Visibility.default("private"),
@@ -235,7 +235,7 @@ export const ensurePresetLocation = createServerFn({ method: "POST" })
 
 export const deleteLocation = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input) => z.object({ id: z.string().uuid() }).parse(input))
+  .inputValidator((input) => z.object({ id: z.string().guid() }).parse(input))
   .handler(async ({ data, context }) => {
     const { error } = await supabaseAdmin
       .from("inventory_locations")
@@ -247,7 +247,7 @@ export const deleteLocation = createServerFn({ method: "POST" })
   });
 
 const StackSchema = z.object({
-  id: z.string().uuid().optional(),
+  id: z.string().guid().optional(),
   item_ref: z.string().max(120).optional().nullable(),
   item_name: z.string().trim().min(1).max(160),
   item_kind: z.string().trim().max(80).optional().nullable(),
@@ -255,7 +255,7 @@ const StackSchema = z.object({
   qty_reserved: z.number().min(0).max(1_000_000).optional(),
   unit: z.enum(["pcs", "scu"]).default("pcs"),
   quality: z.number().int().min(0).max(1000).optional().nullable(),
-  location_id: z.string().uuid().optional().nullable(),
+  location_id: z.string().guid().optional().nullable(),
   visibility: Visibility.default("private"),
   notes: z.string().max(500).optional().nullable(),
 });
@@ -328,7 +328,7 @@ export const upsertInventoryStack = createServerFn({ method: "POST" })
 
 export const deleteInventoryStack = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input) => z.object({ id: z.string().uuid() }).parse(input))
+  .inputValidator((input) => z.object({ id: z.string().guid() }).parse(input))
   .handler(async ({ data, context }) => {
     const { error } = await supabaseAdmin
       .from("inventory_items")
@@ -344,7 +344,7 @@ export const setReservation = createServerFn({ method: "POST" })
   .inputValidator((input) =>
     z
       .object({
-        id: z.string().uuid(),
+        id: z.string().guid(),
         qty_reserved: z.number().min(0).max(1_000_000),
       })
       .parse(input),

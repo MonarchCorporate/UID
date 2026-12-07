@@ -26,7 +26,7 @@ async function getCurrentOrgId(): Promise<string | null> {
 
 export const listCategories = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((i) => z.object({ org_id: z.string().uuid().optional() }).parse(i ?? {}))
+  .inputValidator((i) => z.object({ org_id: z.string().guid().optional() }).parse(i ?? {}))
   .handler(async ({ data, context }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: memberships } = await supabaseAdmin
@@ -50,7 +50,7 @@ export const createCategory = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input) =>
     z.object({
-      org_id: z.string().uuid().optional(),
+      org_id: z.string().guid().optional(),
       name: z.string().trim().min(1).max(60),
       color: colorSchema,
       sort_order: z.number().int().min(0).max(999).optional().default(0),
@@ -74,7 +74,7 @@ export const updateCategory = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input) =>
     z.object({
-      id: z.string().uuid(),
+      id: z.string().guid(),
       name: z.string().trim().min(1).max(60),
       color: colorSchema,
       sort_order: z.number().int().min(0).max(999).optional().default(0),
@@ -99,7 +99,7 @@ export const updateCategory = createServerFn({ method: "POST" })
 
 export const deleteCategory = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input) => z.object({ id: z.string().uuid() }).parse(input))
+  .inputValidator((input) => z.object({ id: z.string().guid() }).parse(input))
   .handler(async ({ data, context }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: existing } = await supabaseAdmin

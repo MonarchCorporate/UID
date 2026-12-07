@@ -99,7 +99,7 @@ export const listBlueprints = createServerFn({ method: "GET" })
 
 export const getBlueprint = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input) => z.object({ id: z.string().uuid() }).parse(input))
+  .inputValidator((input) => z.object({ id: z.string().guid() }).parse(input))
   .handler(async ({ data, context }) => {
     const { data: bp, error } = await supabaseAdmin
       .from("blueprints")
@@ -180,7 +180,7 @@ const ComponentSchema = z.object({
 });
 
 const BlueprintSchema = z.object({
-  id: z.string().uuid().optional(),
+  id: z.string().guid().optional(),
   item_name: z.string().trim().min(1).max(160),
   item_ref: z.string().max(120).optional().nullable(),
   output_qty: z.number().min(0.0001).max(1_000_000).default(1),
@@ -246,7 +246,7 @@ export const upsertBlueprint = createServerFn({ method: "POST" })
 
 export const deleteBlueprint = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input) => z.object({ id: z.string().uuid() }).parse(input))
+  .inputValidator((input) => z.object({ id: z.string().guid() }).parse(input))
   .handler(async ({ data, context }) => {
     const { error } = await supabaseAdmin
       .from("blueprints")

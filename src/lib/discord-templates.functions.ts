@@ -150,7 +150,7 @@ export const updateDiscordCategoryTemplate = createServerFn({ method: "POST" })
   .inputValidator((i) =>
     z
       .object({
-        id: z.string().uuid(),
+        id: z.string().guid(),
         name: z.string().trim().min(2).max(80),
         description: z.string().trim().max(300).nullable().optional(),
         channels: z.array(channelSchema).min(1).max(50),
@@ -173,7 +173,7 @@ export const updateDiscordCategoryTemplate = createServerFn({ method: "POST" })
 
 export const deleteDiscordCategoryTemplate = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((i) => z.object({ id: z.string().uuid() }).parse(i))
+  .inputValidator((i) => z.object({ id: z.string().guid() }).parse(i))
   .handler(async ({ data, context }) => {
     const supabaseAdmin = await assertAppAdmin(context.userId);
     await supabaseAdmin.from("discord_category_templates").delete().eq("id", data.id);
@@ -189,11 +189,11 @@ export const applyDiscordCategoryTemplate = createServerFn({ method: "POST" })
   .inputValidator((i) =>
     z
       .object({
-        template_id: z.string().uuid(),
+        template_id: z.string().guid(),
         category_name: z.string().trim().min(2).max(90),
         visibility: z.enum(["public", "private"]).default("public"),
         role_ids: z.array(z.string().min(1)).max(50).default([]),
-        org_id: z.string().uuid().optional(),
+        org_id: z.string().guid().optional(),
       })
       .parse(i),
   )

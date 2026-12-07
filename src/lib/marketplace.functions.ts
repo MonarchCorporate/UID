@@ -222,7 +222,7 @@ export const listListings = createServerFn({ method: "GET" })
 // ---------- get one ----------
 export const getListing = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input) => z.object({ id: z.string().uuid() }).parse(input))
+  .inputValidator((input) => z.object({ id: z.string().guid() }).parse(input))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
     const { data: row, error } = await supabase
@@ -266,7 +266,7 @@ export const getListing = createServerFn({ method: "GET" })
 const listingInput = z.object({
   type: ListingType,
   scope: ListingScope.optional().default("allianz"),
-  org_id: z.string().uuid().nullable().optional(),
+  org_id: z.string().guid().nullable().optional(),
   title: z.string().trim().min(1).max(140),
   description: z.string().max(4000).optional().default(""),
   category: z.string().max(64).nullable().optional(),
@@ -276,8 +276,8 @@ const listingInput = z.object({
   trade_offer: z.string().max(500).nullable().optional(),
   trade_want: z.string().max(500).nullable().optional(),
   location: z.string().max(120).nullable().optional(),
-  inventory_item_id: z.string().uuid().nullable().optional(),
-  org_warehouse_id: z.string().uuid().nullable().optional(),
+  inventory_item_id: z.string().guid().nullable().optional(),
+  org_warehouse_id: z.string().guid().nullable().optional(),
   image_urls: z.array(z.string()).max(6).optional().default([]),
   expires_at: z.string().datetime().nullable().optional(),
 });
@@ -323,7 +323,7 @@ export const createListing = createServerFn({ method: "POST" })
 export const updateListing = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input) =>
-    listingInput.extend({ id: z.string().uuid() }).parse(input),
+    listingInput.extend({ id: z.string().guid() }).parse(input),
   )
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
@@ -341,7 +341,7 @@ export const updateListing = createServerFn({ method: "POST" })
 
 export const deleteListing = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input) => z.object({ id: z.string().uuid() }).parse(input))
+  .inputValidator((input) => z.object({ id: z.string().guid() }).parse(input))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
     await ensureCanMutateListing(supabase, userId, data.id);
@@ -359,7 +359,7 @@ export const claimListing = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input) =>
     z
-      .object({ listing_id: z.string().uuid(), note: z.string().max(500).optional() })
+      .object({ listing_id: z.string().guid(), note: z.string().max(500).optional() })
       .parse(input),
   )
   .handler(async ({ data, context }) => {
@@ -391,7 +391,7 @@ export const updateClaimStatus = createServerFn({ method: "POST" })
   .inputValidator((input) =>
     z
       .object({
-        claim_id: z.string().uuid(),
+        claim_id: z.string().guid(),
         status: ClaimStatus,
         cancel_reason: z.string().max(500).nullable().optional(),
       })
@@ -437,7 +437,7 @@ export const updateClaimStatus = createServerFn({ method: "POST" })
 // ---------- messages ----------
 export const listMessages = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input) => z.object({ listing_id: z.string().uuid() }).parse(input))
+  .inputValidator((input) => z.object({ listing_id: z.string().guid() }).parse(input))
   .handler(async ({ data, context }) => {
     const { supabase } = context;
     const { data: rows, error } = await supabase
@@ -463,7 +463,7 @@ export const postMessage = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input) =>
     z
-      .object({ listing_id: z.string().uuid(), body: z.string().trim().min(1).max(2000) })
+      .object({ listing_id: z.string().guid(), body: z.string().trim().min(1).max(2000) })
       .parse(input),
   )
   .handler(async ({ data, context }) => {

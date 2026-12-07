@@ -34,7 +34,7 @@ async function assertCommander(sessionId: string, memberId: string) {
 
 export const listBoardVoiceChannels = createServerFn({ method: "POST" })
   .inputValidator((input) =>
-    z.object({ session_id: z.string().uuid(), token: z.string().min(1) }).parse(input),
+    z.object({ session_id: z.string().guid(), token: z.string().min(1) }).parse(input),
   )
   .handler(async ({ data }) => {
     await verifyBoardMember(data.session_id, data.token);
@@ -88,11 +88,11 @@ export const listBoardVoiceChannels = createServerFn({ method: "POST" })
 export const createBoardVoiceChannel = createServerFn({ method: "POST" })
   .inputValidator((input) =>
     z.object({
-      session_id: z.string().uuid(),
+      session_id: z.string().guid(),
       token: z.string().min(1),
       name: z.string().min(1).max(60),
       kind: z.enum(CHANNEL_KINDS).default("group"),
-      parent_id: z.string().uuid().optional().nullable(),
+      parent_id: z.string().guid().optional().nullable(),
       is_group_parent: z.boolean().optional().default(false),
       allow_broadcast: z.boolean().optional().default(true),
     }).parse(input),
@@ -120,9 +120,9 @@ export const createBoardVoiceChannel = createServerFn({ method: "POST" })
 export const updateBoardVoiceChannelSettings = createServerFn({ method: "POST" })
   .inputValidator((input) =>
     z.object({
-      session_id: z.string().uuid(),
+      session_id: z.string().guid(),
       token: z.string().min(1),
-      channel_id: z.string().uuid(),
+      channel_id: z.string().guid(),
       allow_broadcast: z.boolean(),
     }).parse(input),
   )
@@ -141,9 +141,9 @@ export const updateBoardVoiceChannelSettings = createServerFn({ method: "POST" }
 export const renameBoardVoiceChannel = createServerFn({ method: "POST" })
   .inputValidator((input) =>
     z.object({
-      session_id: z.string().uuid(),
+      session_id: z.string().guid(),
       token: z.string().min(1),
-      channel_id: z.string().uuid(),
+      channel_id: z.string().guid(),
       name: z.string().min(1).max(60),
     }).parse(input),
   )
@@ -162,9 +162,9 @@ export const renameBoardVoiceChannel = createServerFn({ method: "POST" })
 export const deleteBoardVoiceChannel = createServerFn({ method: "POST" })
   .inputValidator((input) =>
     z.object({
-      session_id: z.string().uuid(),
+      session_id: z.string().guid(),
       token: z.string().min(1),
-      channel_id: z.string().uuid(),
+      channel_id: z.string().guid(),
     }).parse(input),
   )
   .handler(async ({ data }) => {
@@ -182,9 +182,9 @@ export const deleteBoardVoiceChannel = createServerFn({ method: "POST" })
 export const joinBoardVoiceChannel = createServerFn({ method: "POST" })
   .inputValidator((input) =>
     z.object({
-      session_id: z.string().uuid(),
+      session_id: z.string().guid(),
       token: z.string().min(1),
-      channel_id: z.string().uuid(),
+      channel_id: z.string().guid(),
     }).parse(input),
   )
   .handler(async ({ data }) => {
@@ -292,7 +292,7 @@ export const joinBoardVoiceChannel = createServerFn({ method: "POST" })
 export const joinBoardScopeBroadcast = createServerFn({ method: "POST" })
   .inputValidator((input) =>
     z.object({
-      session_id: z.string().uuid(),
+      session_id: z.string().guid(),
       token: z.string().min(1),
       scope: z.enum(SCOPES),
     }).parse(input),
@@ -328,7 +328,7 @@ export const joinBoardScopeBroadcast = createServerFn({ method: "POST" })
 
 export const leaveBoardScopeBroadcast = createServerFn({ method: "POST" })
   .inputValidator((input) =>
-    z.object({ session_id: z.string().uuid(), token: z.string().min(1) }).parse(input),
+    z.object({ session_id: z.string().guid(), token: z.string().min(1) }).parse(input),
   )
   .handler(async ({ data }) => {
     const m = await verifyBoardMember(data.session_id, data.token);
@@ -343,9 +343,9 @@ export const leaveBoardScopeBroadcast = createServerFn({ method: "POST" })
 export const setBoardSquadLead = createServerFn({ method: "POST" })
   .inputValidator((input) =>
     z.object({
-      session_id: z.string().uuid(),
+      session_id: z.string().guid(),
       token: z.string().min(1),
-      target_member_id: z.string().uuid(),
+      target_member_id: z.string().guid(),
       on: z.boolean(),
     }).parse(input),
   )
@@ -364,7 +364,7 @@ export const setBoardSquadLead = createServerFn({ method: "POST" })
 export const getBoardSquadleadListenToken = createServerFn({ method: "POST" })
   .inputValidator((input) =>
     z.object({
-      session_id: z.string().uuid(),
+      session_id: z.string().guid(),
       token: z.string().min(1),
     }).parse(input),
   )
@@ -393,9 +393,9 @@ export const getBoardSquadleadListenToken = createServerFn({ method: "POST" })
 export const joinBoardBroadcastRoom = createServerFn({ method: "POST" })
   .inputValidator((input) =>
     z.object({
-      session_id: z.string().uuid(),
+      session_id: z.string().guid(),
       token: z.string().min(1),
-      parent_id: z.string().uuid(),
+      parent_id: z.string().guid(),
     }).parse(input),
   )
   .handler(async ({ data }) => {
@@ -437,7 +437,7 @@ export const joinBoardBroadcastRoom = createServerFn({ method: "POST" })
 
 export const leaveBoardBroadcastRoom = createServerFn({ method: "POST" })
   .inputValidator((input) =>
-    z.object({ session_id: z.string().uuid(), token: z.string().min(1) }).parse(input),
+    z.object({ session_id: z.string().guid(), token: z.string().min(1) }).parse(input),
   )
   .handler(async ({ data }) => {
     const m = await verifyBoardMember(data.session_id, data.token);
@@ -451,7 +451,7 @@ export const leaveBoardBroadcastRoom = createServerFn({ method: "POST" })
 
 export const leaveBoardVoiceChannel = createServerFn({ method: "POST" })
   .inputValidator((input) =>
-    z.object({ session_id: z.string().uuid(), token: z.string().min(1) }).parse(input),
+    z.object({ session_id: z.string().guid(), token: z.string().min(1) }).parse(input),
   )
   .handler(async ({ data }) => {
     const m = await verifyBoardMember(data.session_id, data.token);
@@ -466,7 +466,7 @@ export const leaveBoardVoiceChannel = createServerFn({ method: "POST" })
 export const updateBoardVoiceState = createServerFn({ method: "POST" })
   .inputValidator((input) =>
     z.object({
-      session_id: z.string().uuid(),
+      session_id: z.string().guid(),
       token: z.string().min(1),
       is_muted: z.boolean().optional(),
       is_deafened: z.boolean().optional(),
@@ -489,9 +489,9 @@ export const updateBoardVoiceState = createServerFn({ method: "POST" })
 export const setBoardMemberBroadcast = createServerFn({ method: "POST" })
   .inputValidator((input) =>
     z.object({
-      session_id: z.string().uuid(),
+      session_id: z.string().guid(),
       token: z.string().min(1),
-      target_member_id: z.string().uuid(),
+      target_member_id: z.string().guid(),
       on: z.boolean(),
     }).parse(input),
   )

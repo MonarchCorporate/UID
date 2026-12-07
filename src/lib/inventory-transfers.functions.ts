@@ -62,8 +62,8 @@ export const sendInventoryItem = createServerFn({ method: "POST" })
   .inputValidator((input) =>
     z
       .object({
-        item_id: z.string().uuid(),
-        to_user_id: z.string().uuid(),
+        item_id: z.string().guid(),
+        to_user_id: z.string().guid(),
         qty: z.number().positive().max(1_000_000),
         note: z.string().max(300).optional(),
       })
@@ -190,7 +190,7 @@ export const respondInventoryTransfer = createServerFn({ method: "POST" })
   .inputValidator((input) =>
     z
       .object({
-        id: z.string().uuid(),
+        id: z.string().guid(),
         action: z.enum(["accept", "decline", "cancel"]),
       })
       .parse(input),

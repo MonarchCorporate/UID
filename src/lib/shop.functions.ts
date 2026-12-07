@@ -243,7 +243,7 @@ export const createShopReservation = createServerFn({ method: "POST" })
   .inputValidator((input) =>
     z
       .object({
-        warehouse_id: z.string().uuid(),
+        warehouse_id: z.string().guid(),
         qty: z.number().positive().max(1_000_000),
         buyer_ingame_name: z.string().trim().min(2).max(40),
         buyer_discord_name: z.string().trim().min(2).max(60),
@@ -300,7 +300,7 @@ export const createShopReservationGroup = createServerFn({ method: "POST" })
   .inputValidator((input) =>
     z
       .object({
-        org_id: z.string().uuid(),
+        org_id: z.string().guid(),
         item_ref: z.string().max(200).nullable().optional(),
         item_name: z.string().trim().min(1).max(200),
         qty: z.number().positive().max(1_000_000),
@@ -354,7 +354,7 @@ export const setWarehouseItemForSale = createServerFn({ method: "POST" })
   .inputValidator((input) =>
     z
       .object({
-        warehouse_id: z.string().uuid(),
+        warehouse_id: z.string().guid(),
         for_sale: z.boolean(),
         unit_price: z.number().nonnegative().max(1e12).optional(),
         sale_qty: z.number().nonnegative().max(1e9).optional(),
@@ -421,7 +421,7 @@ export const setWarehouseItemForSale = createServerFn({ method: "POST" })
 export const listShopManageableItems = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input) =>
-    z.object({ orgId: z.string().uuid() }).parse(input),
+    z.object({ orgId: z.string().guid() }).parse(input),
   )
   .handler(async ({ data, context }) => {
     await assertWarehouseManager(context.userId, data.orgId);
@@ -491,7 +491,7 @@ export const listShopReservations = createServerFn({ method: "GET" })
   .inputValidator((input) =>
     z
       .object({
-        orgId: z.string().uuid(),
+        orgId: z.string().guid(),
         status: z
           .enum(["pending", "fulfilled", "cancelled", "all"])
           .default("pending"),
@@ -522,7 +522,7 @@ export const updateShopReservationStatus = createServerFn({ method: "POST" })
   .inputValidator((input) =>
     z
       .object({
-        reservation_id: z.string().uuid(),
+        reservation_id: z.string().guid(),
         to_status: z.enum([
           "pending",
           "reserved",
@@ -651,7 +651,7 @@ export const setShopReservationInternalNote = createServerFn({ method: "POST" })
   .inputValidator((input) =>
     z
       .object({
-        reservation_id: z.string().uuid(),
+        reservation_id: z.string().guid(),
         note: z.string().trim().max(2000),
       })
       .parse(input),
@@ -680,7 +680,7 @@ export const setShopReservationInternalNote = createServerFn({ method: "POST" })
 export const listShopReservationHistory = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input) =>
-    z.object({ reservation_id: z.string().uuid() }).parse(input),
+    z.object({ reservation_id: z.string().guid() }).parse(input),
   )
   .handler(async ({ data, context }) => {
     const { supabaseAdmin } = await import(
@@ -724,7 +724,7 @@ export const listShopReservationHistory = createServerFn({ method: "GET" })
 export const listShopReservationAllocations = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input) =>
-    z.object({ reservation_id: z.string().uuid() }).parse(input),
+    z.object({ reservation_id: z.string().guid() }).parse(input),
   )
   .handler(async ({ data, context }) => {
     const { supabaseAdmin } = await import(

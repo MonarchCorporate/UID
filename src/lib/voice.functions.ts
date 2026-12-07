@@ -38,7 +38,7 @@ async function assertLeader(missionId: string, participantId: string) {
 export const listVoiceChannels = createServerFn({ method: "POST" })
   .inputValidator((input) =>
     z.object({
-      mission_id: z.string().uuid(),
+      mission_id: z.string().guid(),
       token: z.string().min(1),
     }).parse(input),
   )
@@ -82,12 +82,12 @@ export const listVoiceChannels = createServerFn({ method: "POST" })
 export const createVoiceChannel = createServerFn({ method: "POST" })
   .inputValidator((input) =>
     z.object({
-      mission_id: z.string().uuid(),
+      mission_id: z.string().guid(),
       token: z.string().min(1),
       name: z.string().min(1).max(60),
       kind: z.enum(CHANNEL_KINDS).default("group"),
-      ship_id: z.string().uuid().optional().nullable(),
-      parent_id: z.string().uuid().optional().nullable(),
+      ship_id: z.string().guid().optional().nullable(),
+      parent_id: z.string().guid().optional().nullable(),
       is_group_parent: z.boolean().optional().default(false),
       allow_broadcast: z.boolean().optional().default(true),
     }).parse(input),
@@ -117,9 +117,9 @@ export const createVoiceChannel = createServerFn({ method: "POST" })
 export const updateVoiceChannelSettings = createServerFn({ method: "POST" })
   .inputValidator((input) =>
     z.object({
-      mission_id: z.string().uuid(),
+      mission_id: z.string().guid(),
       token: z.string().min(1),
-      channel_id: z.string().uuid(),
+      channel_id: z.string().guid(),
       allow_broadcast: z.boolean(),
     }).parse(input),
   )
@@ -139,9 +139,9 @@ export const updateVoiceChannelSettings = createServerFn({ method: "POST" })
 export const renameVoiceChannel = createServerFn({ method: "POST" })
   .inputValidator((input) =>
     z.object({
-      mission_id: z.string().uuid(),
+      mission_id: z.string().guid(),
       token: z.string().min(1),
-      channel_id: z.string().uuid(),
+      channel_id: z.string().guid(),
       name: z.string().min(1).max(60),
     }).parse(input),
   )
@@ -161,9 +161,9 @@ export const renameVoiceChannel = createServerFn({ method: "POST" })
 export const deleteVoiceChannel = createServerFn({ method: "POST" })
   .inputValidator((input) =>
     z.object({
-      mission_id: z.string().uuid(),
+      mission_id: z.string().guid(),
       token: z.string().min(1),
-      channel_id: z.string().uuid(),
+      channel_id: z.string().guid(),
     }).parse(input),
   )
   .handler(async ({ data }) => {
@@ -182,9 +182,9 @@ export const deleteVoiceChannel = createServerFn({ method: "POST" })
 export const joinVoiceChannel = createServerFn({ method: "POST" })
   .inputValidator((input) =>
     z.object({
-      mission_id: z.string().uuid(),
+      mission_id: z.string().guid(),
       token: z.string().min(1),
-      channel_id: z.string().uuid(),
+      channel_id: z.string().guid(),
     }).parse(input),
   )
   .handler(async ({ data }) => {
@@ -304,7 +304,7 @@ export const joinVoiceChannel = createServerFn({ method: "POST" })
 export const joinScopeBroadcast = createServerFn({ method: "POST" })
   .inputValidator((input) =>
     z.object({
-      mission_id: z.string().uuid(),
+      mission_id: z.string().guid(),
       token: z.string().min(1),
       scope: z.enum(SCOPES),
     }).parse(input),
@@ -359,7 +359,7 @@ export const joinScopeBroadcast = createServerFn({ method: "POST" })
 export const leaveScopeBroadcast = createServerFn({ method: "POST" })
   .inputValidator((input) =>
     z.object({
-      mission_id: z.string().uuid(),
+      mission_id: z.string().guid(),
       token: z.string().min(1),
     }).parse(input),
   )
@@ -377,9 +377,9 @@ export const leaveScopeBroadcast = createServerFn({ method: "POST" })
 export const setSquadLead = createServerFn({ method: "POST" })
   .inputValidator((input) =>
     z.object({
-      mission_id: z.string().uuid(),
+      mission_id: z.string().guid(),
       token: z.string().min(1),
-      target_participant_id: z.string().uuid(),
+      target_participant_id: z.string().guid(),
       on: z.boolean(),
     }).parse(input),
   )
@@ -399,7 +399,7 @@ export const setSquadLead = createServerFn({ method: "POST" })
 export const getSquadleadListenToken = createServerFn({ method: "POST" })
   .inputValidator((input) =>
     z.object({
-      mission_id: z.string().uuid(),
+      mission_id: z.string().guid(),
       token: z.string().min(1),
     }).parse(input),
   )
@@ -429,9 +429,9 @@ export const getSquadleadListenToken = createServerFn({ method: "POST" })
 export const joinBroadcastRoom = createServerFn({ method: "POST" })
   .inputValidator((input) =>
     z.object({
-      mission_id: z.string().uuid(),
+      mission_id: z.string().guid(),
       token: z.string().min(1),
-      parent_id: z.string().uuid(),
+      parent_id: z.string().guid(),
     }).parse(input),
   )
   .handler(async ({ data }) => {
@@ -482,7 +482,7 @@ export const joinBroadcastRoom = createServerFn({ method: "POST" })
 export const leaveBroadcastRoom = createServerFn({ method: "POST" })
   .inputValidator((input) =>
     z.object({
-      mission_id: z.string().uuid(),
+      mission_id: z.string().guid(),
       token: z.string().min(1),
     }).parse(input),
   )
@@ -500,7 +500,7 @@ export const leaveBroadcastRoom = createServerFn({ method: "POST" })
 export const leaveVoiceChannel = createServerFn({ method: "POST" })
   .inputValidator((input) =>
     z.object({
-      mission_id: z.string().uuid(),
+      mission_id: z.string().guid(),
       token: z.string().min(1),
     }).parse(input),
   )
@@ -518,7 +518,7 @@ export const leaveVoiceChannel = createServerFn({ method: "POST" })
 export const updateVoiceState = createServerFn({ method: "POST" })
   .inputValidator((input) =>
     z.object({
-      mission_id: z.string().uuid(),
+      mission_id: z.string().guid(),
       token: z.string().min(1),
       is_muted: z.boolean().optional(),
       is_deafened: z.boolean().optional(),
@@ -542,9 +542,9 @@ export const updateVoiceState = createServerFn({ method: "POST" })
 export const setParticipantBroadcast = createServerFn({ method: "POST" })
   .inputValidator((input) =>
     z.object({
-      mission_id: z.string().uuid(),
+      mission_id: z.string().guid(),
       token: z.string().min(1),
-      target_participant_id: z.string().uuid(),
+      target_participant_id: z.string().guid(),
       on: z.boolean(),
     }).parse(input),
   )

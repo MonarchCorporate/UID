@@ -41,7 +41,7 @@ export type OrgRoleState = {
 /** Alles für die Rollenverwaltung einer Orga in einem Aufruf. */
 export const getOrgRoleState = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((i) => z.object({ org_id: z.string().uuid() }).parse(i))
+  .inputValidator((i) => z.object({ org_id: z.string().guid() }).parse(i))
   .handler(async ({ data, context }): Promise<OrgRoleState> => {
     const supabaseAdmin = await assertRoleManager(context.userId, data.org_id);
 
@@ -126,7 +126,7 @@ export const getOrgRoleState = createServerFn({ method: "POST" })
   });
 
 const roleInput = z.object({
-  org_id: z.string().uuid(),
+  org_id: z.string().guid(),
   name: z.string().trim().min(2).max(90),
   color: z.number().int().min(0).max(0xffffff).default(0),
   hoist: z.boolean().default(false),
@@ -172,7 +172,7 @@ export const createOrgDiscordRole = createServerFn({ method: "POST" })
 /** Bearbeitet eine selbst angelegte Rolle. */
 export const updateOrgDiscordRole = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((i) => roleInput.extend({ id: z.string().uuid() }).parse(i))
+  .inputValidator((i) => roleInput.extend({ id: z.string().guid() }).parse(i))
   .handler(async ({ data, context }) => {
     const supabaseAdmin = await assertRoleManager(context.userId, data.org_id);
     const { data: row } = await supabaseAdmin
@@ -208,7 +208,7 @@ export const updateOrgDiscordRole = createServerFn({ method: "POST" })
 export const deleteOrgDiscordRole = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((i) =>
-    z.object({ org_id: z.string().uuid(), id: z.string().uuid() }).parse(i),
+    z.object({ org_id: z.string().guid(), id: z.string().guid() }).parse(i),
   )
   .handler(async ({ data, context }) => {
     const supabaseAdmin = await assertRoleManager(context.userId, data.org_id);
@@ -232,8 +232,8 @@ export const setOrgMemberDiscordRole = createServerFn({ method: "POST" })
   .inputValidator((i) =>
     z
       .object({
-        org_id: z.string().uuid(),
-        user_id: z.string().uuid(),
+        org_id: z.string().guid(),
+        user_id: z.string().guid(),
         discord_role_id: z.string().min(1).max(40),
         add: z.boolean(),
       })

@@ -196,12 +196,12 @@ export const createMission = createServerFn({ method: "POST" })
       description: z.string().max(2000).optional().default(""),
       password: z.string().max(100).optional().nullable(),
       starts_at: z.string().datetime().optional().nullable(),
-      category_id: z.string().uuid().optional().nullable(),
+      category_id: z.string().guid().optional().nullable(),
       show_in_calendar: z.boolean().optional().default(true),
       show_participant_count: z.boolean().optional().default(true),
       is_internal: z.boolean().optional().default(false),
       is_hidden: z.boolean().optional().default(false),
-      org_id: z.string().uuid().optional().nullable(),
+      org_id: z.string().guid().optional().nullable(),
       mode: z.enum(["instant", "planned"]).optional().default("planned"),
     }).parse(input),
   )
@@ -352,7 +352,7 @@ export const getMissionBySlug = createServerFn({ method: "POST" })
 
 export const getMissionBoard = createServerFn({ method: "POST" })
   .inputValidator((input) =>
-    z.object({ mission_id: z.string().uuid(), token: z.string().min(1) }).parse(input),
+    z.object({ mission_id: z.string().guid(), token: z.string().min(1) }).parse(input),
   )
   .handler(async ({ data }) => {
     await verifyParticipant(data.mission_id, data.token);
@@ -404,7 +404,7 @@ export const getMissionBoard = createServerFn({ method: "POST" })
 export const addMissionShip = createServerFn({ method: "POST" })
   .inputValidator((input) =>
     z.object({
-      mission_id: z.string().uuid(),
+      mission_id: z.string().guid(),
       token: z.string().min(1),
       ship_slug: z.string().max(120).optional().nullable(),
       ship_name: z.string().min(1).max(120),
@@ -532,9 +532,9 @@ export const addMissionShip = createServerFn({ method: "POST" })
 export const removeMissionShip = createServerFn({ method: "POST" })
   .inputValidator((input) =>
     z.object({
-      mission_id: z.string().uuid(),
+      mission_id: z.string().guid(),
       token: z.string().min(1),
-      ship_id: z.string().uuid(),
+      ship_id: z.string().guid(),
     }).parse(input),
   )
   .handler(async ({ data }) => {
@@ -556,9 +556,9 @@ export const removeMissionShip = createServerFn({ method: "POST" })
 export const setShipStatus = createServerFn({ method: "POST" })
   .inputValidator((input) =>
     z.object({
-      mission_id: z.string().uuid(),
+      mission_id: z.string().guid(),
       token: z.string().min(1),
-      ship_id: z.string().uuid(),
+      ship_id: z.string().guid(),
       status: z.enum(SHIP_STATUSES),
     }).parse(input),
   )
@@ -577,9 +577,9 @@ export const setShipStatus = createServerFn({ method: "POST" })
 export const setShipRole = createServerFn({ method: "POST" })
   .inputValidator((input) =>
     z.object({
-      mission_id: z.string().uuid(),
+      mission_id: z.string().guid(),
       token: z.string().min(1),
-      ship_id: z.string().uuid(),
+      ship_id: z.string().guid(),
       role_tag: z.string().max(80),
     }).parse(input),
   )
@@ -598,9 +598,9 @@ export const setShipRole = createServerFn({ method: "POST" })
 export const joinShipCrew = createServerFn({ method: "POST" })
   .inputValidator((input) =>
     z.object({
-      mission_id: z.string().uuid(),
+      mission_id: z.string().guid(),
       token: z.string().min(1),
-      ship_id: z.string().uuid(),
+      ship_id: z.string().guid(),
       seat_role: z.string().max(60).optional().nullable(),
     }).parse(input),
   )
@@ -629,7 +629,7 @@ export const joinShipCrew = createServerFn({ method: "POST" })
 export const leaveShipCrew = createServerFn({ method: "POST" })
   .inputValidator((input) =>
     z.object({
-      mission_id: z.string().uuid(),
+      mission_id: z.string().guid(),
       token: z.string().min(1),
     }).parse(input),
   )
@@ -644,10 +644,10 @@ export const leaveShipCrew = createServerFn({ method: "POST" })
 export const assignShipCrew = createServerFn({ method: "POST" })
   .inputValidator((input) =>
     z.object({
-      mission_id: z.string().uuid(),
+      mission_id: z.string().guid(),
       token: z.string().min(1),
-      ship_id: z.string().uuid(),
-      target_participant_id: z.string().uuid(),
+      ship_id: z.string().guid(),
+      target_participant_id: z.string().guid(),
       seat_role: z.string().max(60).optional().nullable(),
     }).parse(input),
   )
@@ -685,9 +685,9 @@ export const assignShipCrew = createServerFn({ method: "POST" })
 export const removeShipCrewMember = createServerFn({ method: "POST" })
   .inputValidator((input) =>
     z.object({
-      mission_id: z.string().uuid(),
+      mission_id: z.string().guid(),
       token: z.string().min(1),
-      crew_id: z.string().uuid(),
+      crew_id: z.string().guid(),
     }).parse(input),
   )
   .handler(async ({ data }) => {
@@ -714,7 +714,7 @@ export const updateMissionStatus = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input) =>
     z.object({
-      mission_id: z.string().uuid(),
+      mission_id: z.string().guid(),
       status: z.enum(MISSION_STATUSES),
     }).parse(input),
   )
@@ -740,7 +740,7 @@ export const updateMissionStatus = createServerFn({ method: "POST" })
 export const deleteMission = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input) =>
-    z.object({ mission_id: z.string().uuid() }).parse(input),
+    z.object({ mission_id: z.string().guid() }).parse(input),
   )
   .handler(async ({ data, context }) => {
     const admin = getAdmin();
@@ -832,13 +832,13 @@ export const updateMission = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input) =>
     z.object({
-      mission_id: z.string().uuid(),
+      mission_id: z.string().guid(),
       title: z.string().min(1).max(120),
       description: z.string().max(2000).optional().default(""),
       // undefined = don't touch password; null = make public; string = set new password
       password: z.union([z.string().max(100), z.null()]).optional(),
       starts_at: z.string().datetime().optional().nullable(),
-      category_id: z.string().uuid().optional().nullable(),
+      category_id: z.string().guid().optional().nullable(),
       show_in_calendar: z.boolean(),
       show_participant_count: z.boolean(),
       is_internal: z.boolean().optional(),
@@ -894,10 +894,10 @@ export const updateMission = createServerFn({ method: "POST" })
 export const assignMissionStation = createServerFn({ method: "POST" })
   .inputValidator((input) =>
     z.object({
-      mission_id: z.string().uuid(),
+      mission_id: z.string().guid(),
       token: z.string().min(1),
-      station_id: z.string().uuid(),
-      participant_id: z.string().uuid().nullable(),
+      station_id: z.string().guid(),
+      participant_id: z.string().guid().nullable(),
     }).parse(input),
   )
   .handler(async ({ data }) => {
@@ -956,9 +956,9 @@ export const assignMissionStation = createServerFn({ method: "POST" })
 export const addManualMissionStation = createServerFn({ method: "POST" })
   .inputValidator((input) =>
     z.object({
-      mission_id: z.string().uuid(),
+      mission_id: z.string().guid(),
       token: z.string().min(1),
-      ship_id: z.string().uuid(),
+      ship_id: z.string().guid(),
       label: z.string().min(1).max(80),
       category: z.enum(["seat", "turret"]),
     }).parse(input),
@@ -994,9 +994,9 @@ export const addManualMissionStation = createServerFn({ method: "POST" })
 export const removeMissionStation = createServerFn({ method: "POST" })
   .inputValidator((input) =>
     z.object({
-      mission_id: z.string().uuid(),
+      mission_id: z.string().guid(),
       token: z.string().min(1),
-      station_id: z.string().uuid(),
+      station_id: z.string().guid(),
     }).parse(input),
   )
   .handler(async ({ data }) => {
@@ -1040,7 +1040,7 @@ export const adminListAllMissions = createServerFn({ method: "POST" })
 
 export const adminDeleteMission = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input) => z.object({ mission_id: z.string().uuid() }).parse(input))
+  .inputValidator((input) => z.object({ mission_id: z.string().guid() }).parse(input))
   .handler(async ({ data, context }) => {
     const { data: isAdmin } = await context.supabase.rpc("has_role", { _user_id: context.userId, _role: "admin" });
     if (!isAdmin) throw new Error("Forbidden");

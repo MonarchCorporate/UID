@@ -156,7 +156,7 @@ export const updateMyShip = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((i) =>
     z.object({
-      id: z.string().uuid(),
+      id: z.string().guid(),
       custom_name: z.string().max(80).nullable().optional(),
       location: z.string().max(120).nullable().optional(),
       notes: z.string().max(500).nullable().optional(),
@@ -184,7 +184,7 @@ export const updateMyShip = createServerFn({ method: "POST" })
 
 export const removeMyShip = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((i) => z.object({ id: z.string().uuid() }).parse(i))
+  .inputValidator((i) => z.object({ id: z.string().guid() }).parse(i))
   .handler(async ({ data, context }) => {
     const { supabase } = context;
     const { error } = await supabase.from("user_ships").delete().eq("id", data.id);

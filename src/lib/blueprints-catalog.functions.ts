@@ -305,7 +305,7 @@ export const toggleBlueprintOwned = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input) =>
     z
-      .object({ blueprint_id: z.string().uuid(), owned: z.boolean() })
+      .object({ blueprint_id: z.string().guid(), owned: z.boolean() })
       .parse(input),
   )
   .handler(async ({ data, context }) => {

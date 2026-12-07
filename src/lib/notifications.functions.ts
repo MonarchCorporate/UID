@@ -47,7 +47,7 @@ export const markNotificationsRead = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input) =>
     z
-      .object({ ids: z.array(z.string().uuid()).optional() })
+      .object({ ids: z.array(z.string().guid()).optional() })
       .parse(input ?? {}),
   )
   .handler(async ({ data, context }) => {
@@ -149,7 +149,7 @@ export const PRESET_ROLE_KEYS: { key: string; label: string }[] = [
 export const listRoleNotificationSettings = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input) =>
-    z.object({ orgId: z.string().uuid() }).parse(input),
+    z.object({ orgId: z.string().guid() }).parse(input),
   )
   .handler(async ({ data, context }) => {
     // RLS enforces org membership for read.
@@ -195,7 +195,7 @@ export const setRoleNotificationSetting = createServerFn({ method: "POST" })
   .inputValidator((input) =>
     z
       .object({
-        orgId: z.string().uuid(),
+        orgId: z.string().guid(),
         roleKey: z.string().min(1),
         kind: z.string().min(1),
         enabled: z.boolean(),

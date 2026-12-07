@@ -205,7 +205,7 @@ export const ensureTemplate = createServerFn({ method: "POST" })
 // Seed (or reseed) stations on a template from Fleetyards.
 export const seedTemplateFromFleetyards = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((i) => z.object({ template_id: z.string().uuid() }).parse(i))
+  .inputValidator((i) => z.object({ template_id: z.string().guid() }).parse(i))
   .handler(async ({ data, context }) => {
     const { userId } = context;
     const { data: tpl } = await supabaseAdmin
@@ -253,7 +253,7 @@ export const addTemplateStation = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((i) =>
     z.object({
-      template_id: z.string().uuid(),
+      template_id: z.string().guid(),
       label: z.string().min(1).max(120),
       category: z.string().min(1).max(40).default("seat"),
       slot_key: z.string().min(1).max(80).optional(),
@@ -287,7 +287,7 @@ export const updateTemplateStation = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((i) =>
     z.object({
-      station_id: z.string().uuid(),
+      station_id: z.string().guid(),
       label: z.string().min(1).max(120).optional(),
       category: z.string().min(1).max(40).optional(),
       slot_key: z.string().min(1).max(80).optional(),
@@ -323,7 +323,7 @@ export const updateTemplateStation = createServerFn({ method: "POST" })
 
 export const removeTemplateStation = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((i) => z.object({ station_id: z.string().uuid() }).parse(i))
+  .inputValidator((i) => z.object({ station_id: z.string().guid() }).parse(i))
   .handler(async ({ data, context }) => {
     const { data: st } = await supabaseAdmin
       .from("ship_loadout_stations")
@@ -344,8 +344,8 @@ export const reorderTemplateStations = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((i) =>
     z.object({
-      template_id: z.string().uuid(),
-      ordered_ids: z.array(z.string().uuid()).min(1).max(200),
+      template_id: z.string().guid(),
+      ordered_ids: z.array(z.string().guid()).min(1).max(200),
     }).parse(i),
   )
   .handler(async ({ data, context }) => {
@@ -363,7 +363,7 @@ export const reorderTemplateStations = createServerFn({ method: "POST" })
 
 export const deleteLoadoutTemplate = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((i) => z.object({ template_id: z.string().uuid() }).parse(i))
+  .inputValidator((i) => z.object({ template_id: z.string().guid() }).parse(i))
   .handler(async ({ data, context }) => {
     await assertCanWriteByTemplate(context.userId, data.template_id);
     await supabaseAdmin.from("ship_loadout_stations").delete().eq("template_id", data.template_id);

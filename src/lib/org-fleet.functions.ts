@@ -12,7 +12,7 @@ export type OrgFleetSettings = {
 /** Reads the fleet configuration of one org (members only). */
 export const getOrgFleetSettings = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((i) => z.object({ org_id: z.string().uuid() }).parse(i))
+  .inputValidator((i) => z.object({ org_id: z.string().guid() }).parse(i))
   .handler(async ({ data, context }): Promise<OrgFleetSettings> => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: me } = await supabaseAdmin
@@ -58,7 +58,7 @@ export const setOrgFleetSettings = createServerFn({ method: "POST" })
   .inputValidator((i) =>
     z
       .object({
-        org_id: z.string().uuid(),
+        org_id: z.string().guid(),
         fleet_source: z.enum(["members", "fleetyards"]),
         fleetyards_slug: z
           .string()
@@ -89,7 +89,7 @@ export const setOrgFleetSettings = createServerFn({ method: "POST" })
 /** Triggers a Fleetyards sync for one org (`fleet.manage`). */
 export const syncOrgFleetyardsNow = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((i) => z.object({ org_id: z.string().uuid() }).parse(i))
+  .inputValidator((i) => z.object({ org_id: z.string().guid() }).parse(i))
   .handler(async ({ data, context }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { userHasOrgPerm } = await import("@/lib/org-perms.server");

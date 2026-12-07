@@ -353,7 +353,7 @@ export const listFarmLists = createServerFn({ method: "GET" })
 
 export const getFarmList = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((i) => z.object({ id: z.string().uuid() }).parse(i))
+  .inputValidator((i) => z.object({ id: z.string().guid() }).parse(i))
   .handler(async ({ data, context }): Promise<FarmListDetail> => {
     const uid = context.userId;
     const { list, isOwner, role, canEdit, canManage } = await loadAccess(data.id, uid);
@@ -614,7 +614,7 @@ export const updateFarmList = createServerFn({ method: "POST" })
   .inputValidator((i) =>
     z
       .object({
-        id: z.string().uuid(),
+        id: z.string().guid(),
         name: z.string().min(1).max(120).optional(),
         description: z.string().max(2000).nullable().optional(),
         status: z.enum(["active", "completed", "archived"]).optional(),
@@ -642,7 +642,7 @@ export const updateFarmList = createServerFn({ method: "POST" })
 
 export const deleteFarmList = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((i) => z.object({ id: z.string().uuid() }).parse(i))
+  .inputValidator((i) => z.object({ id: z.string().guid() }).parse(i))
   .handler(async ({ data, context }) => {
     const { canManage } = await loadAccess(data.id, context.userId);
     if (!canManage) throw new Error("Nur der Ersteller oder ein Admin darf löschen");
@@ -660,8 +660,8 @@ export const addBlueprintToList = createServerFn({ method: "POST" })
   .inputValidator((i) =>
     z
       .object({
-        list_id: z.string().uuid(),
-        blueprint_id: z.string().uuid(),
+        list_id: z.string().guid(),
+        blueprint_id: z.string().guid(),
         quantity: z.number().positive().max(10000).default(1),
       })
       .parse(i),
@@ -688,7 +688,7 @@ export const updateBlueprintQty = createServerFn({ method: "POST" })
   .inputValidator((i) =>
     z
       .object({
-        id: z.string().uuid(),
+        id: z.string().guid(),
         quantity: z.number().positive().max(10000),
       })
       .parse(i),
@@ -716,11 +716,11 @@ export const addBlueprintsToList = createServerFn({ method: "POST" })
   .inputValidator((i) =>
     z
       .object({
-        list_id: z.string().uuid(),
+        list_id: z.string().guid(),
         items: z
           .array(
             z.object({
-              blueprint_id: z.string().uuid(),
+              blueprint_id: z.string().guid(),
               quantity: z.number().positive().max(10000).default(1),
             }),
           )
@@ -746,7 +746,7 @@ export const addBlueprintsToList = createServerFn({ method: "POST" })
 
 export const removeBlueprintFromList = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((i) => z.object({ id: z.string().uuid() }).parse(i))
+  .inputValidator((i) => z.object({ id: z.string().guid() }).parse(i))
   .handler(async ({ data, context }) => {
     const { data: row } = await supabaseAdmin
       .from("farm_list_blueprints")
@@ -770,7 +770,7 @@ export const addContribution = createServerFn({ method: "POST" })
   .inputValidator((i) =>
     z
       .object({
-        list_id: z.string().uuid(),
+        list_id: z.string().guid(),
         material_ref: z.string().min(1).max(200),
         material_name: z.string().min(1).max(200),
         qty: z.number().positive().max(10_000_000),
@@ -798,7 +798,7 @@ export const addContribution = createServerFn({ method: "POST" })
 
 export const deleteContribution = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((i) => z.object({ id: z.string().uuid() }).parse(i))
+  .inputValidator((i) => z.object({ id: z.string().guid() }).parse(i))
   .handler(async ({ data, context }) => {
     const { data: row } = await supabaseAdmin
       .from("farm_list_contributions")
@@ -827,7 +827,7 @@ export const resetMaterialProgress = createServerFn({ method: "POST" })
   .inputValidator((i) =>
     z
       .object({
-        list_id: z.string().uuid(),
+        list_id: z.string().guid(),
         material_ref: z.string().min(1).max(200),
         scope: z.enum(["mine", "all"]).default("all"),
       })
@@ -857,7 +857,7 @@ export const inviteFarmListMember = createServerFn({ method: "POST" })
   .inputValidator((i) =>
     z
       .object({
-        list_id: z.string().uuid(),
+        list_id: z.string().guid(),
         callsign: z.string().min(1).max(60),
         role: z.enum(["viewer", "editor"]).default("editor"),
       })
@@ -914,7 +914,7 @@ export const respondFarmListInvite = createServerFn({ method: "POST" })
   .inputValidator((i) =>
     z
       .object({
-        list_id: z.string().uuid(),
+        list_id: z.string().guid(),
         accept: z.boolean(),
       })
       .parse(i),
@@ -954,8 +954,8 @@ export const updateMemberRole = createServerFn({ method: "POST" })
   .inputValidator((i) =>
     z
       .object({
-        list_id: z.string().uuid(),
-        user_id: z.string().uuid(),
+        list_id: z.string().guid(),
+        user_id: z.string().guid(),
         role: z.enum(["viewer", "editor"]),
       })
       .parse(i),
@@ -977,8 +977,8 @@ export const removeFarmListMember = createServerFn({ method: "POST" })
   .inputValidator((i) =>
     z
       .object({
-        list_id: z.string().uuid(),
-        user_id: z.string().uuid(),
+        list_id: z.string().guid(),
+        user_id: z.string().guid(),
       })
       .parse(i),
   )
@@ -1043,7 +1043,7 @@ export const rotateFarmListInvite = createServerFn({ method: "POST" })
   .inputValidator((i) =>
     z
       .object({
-        list_id: z.string().uuid(),
+        list_id: z.string().guid(),
         role: z.enum(["viewer", "editor"]).optional(),
       })
       .parse(i),
@@ -1062,7 +1062,7 @@ export const rotateFarmListInvite = createServerFn({ method: "POST" })
 
 export const disableFarmListInvite = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((i) => z.object({ list_id: z.string().uuid() }).parse(i))
+  .inputValidator((i) => z.object({ list_id: z.string().guid() }).parse(i))
   .handler(async ({ data, context }) => {
     const { list } = await loadAccess(data.list_id, context.userId);
     if (list.owner_id !== context.userId) throw new Error("Nur der Ersteller");
@@ -1079,7 +1079,7 @@ export const setFarmListInviteRole = createServerFn({ method: "POST" })
   .inputValidator((i) =>
     z
       .object({
-        list_id: z.string().uuid(),
+        list_id: z.string().guid(),
         role: z.enum(["viewer", "editor"]),
       })
       .parse(i),

@@ -96,7 +96,7 @@ export const createBoardSession = createServerFn({ method: "POST" })
 
 export const deleteBoardSession = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((i) => z.object({ session_id: z.string().uuid() }).parse(i))
+  .inputValidator((i) => z.object({ session_id: z.string().guid() }).parse(i))
   .handler(async ({ data, context }) => {
     const { userId } = context;
     const { data: s } = await supabaseAdmin
@@ -109,7 +109,7 @@ export const deleteBoardSession = createServerFn({ method: "POST" })
 
 export const reseedStations = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((i) => z.object({ session_id: z.string().uuid() }).parse(i))
+  .inputValidator((i) => z.object({ session_id: z.string().guid() }).parse(i))
   .handler(async ({ data, context }) => {
     const { userId } = context;
     const { data: s } = await supabaseAdmin
@@ -147,7 +147,7 @@ export const addStation = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((i) =>
     z.object({
-      session_id: z.string().uuid(),
+      session_id: z.string().guid(),
       label: z.string().min(1).max(80),
       category: z.enum(["seat", "turret"]),
     }).parse(i),
@@ -182,8 +182,8 @@ export const removeStation = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((i) =>
     z.object({
-      session_id: z.string().uuid(),
-      station_id: z.string().uuid(),
+      session_id: z.string().guid(),
+      station_id: z.string().guid(),
     }).parse(i),
   )
   .handler(async ({ data, context }) => {
@@ -293,7 +293,7 @@ export const joinBoardSession = createServerFn({ method: "POST" })
 export const getBoardState = createServerFn({ method: "POST" })
   .inputValidator((i) =>
     z.object({
-      session_id: z.string().uuid(),
+      session_id: z.string().guid(),
       token: z.string().min(1),
     }).parse(i),
   )
@@ -335,10 +335,10 @@ export const getBoardState = createServerFn({ method: "POST" })
 export const assignStation = createServerFn({ method: "POST" })
   .inputValidator((i) =>
     z.object({
-      session_id: z.string().uuid(),
+      session_id: z.string().guid(),
       token: z.string().min(1),
-      station_id: z.string().uuid(),
-      member_id: z.string().uuid().nullable(),
+      station_id: z.string().guid(),
+      member_id: z.string().guid().nullable(),
     }).parse(i),
   )
   .handler(async ({ data }) => {
@@ -355,7 +355,7 @@ export const assignStation = createServerFn({ method: "POST" })
 export const setSessionStatus = createServerFn({ method: "POST" })
   .inputValidator((i) =>
     z.object({
-      session_id: z.string().uuid(),
+      session_id: z.string().guid(),
       token: z.string().min(1),
       status: z.enum(SESSION_STATUSES),
     }).parse(i),
@@ -373,7 +373,7 @@ export const setSessionStatus = createServerFn({ method: "POST" })
 export const leaveBoardSession = createServerFn({ method: "POST" })
   .inputValidator((i) =>
     z.object({
-      session_id: z.string().uuid(),
+      session_id: z.string().guid(),
       token: z.string().min(1),
     }).parse(i),
   )
@@ -388,7 +388,7 @@ export const leaveBoardSession = createServerFn({ method: "POST" })
 export const addCargo = createServerFn({ method: "POST" })
   .inputValidator((i) =>
     z.object({
-      session_id: z.string().uuid(),
+      session_id: z.string().guid(),
       token: z.string().min(1),
       commodity: z.string().min(1).max(120).optional(),
       item_ref: z.string().max(160).nullable().optional(),
@@ -430,9 +430,9 @@ export const addCargo = createServerFn({ method: "POST" })
 export const updateCargo = createServerFn({ method: "POST" })
   .inputValidator((i) =>
     z.object({
-      session_id: z.string().uuid(),
+      session_id: z.string().guid(),
       token: z.string().min(1),
-      cargo_id: z.string().uuid(),
+      cargo_id: z.string().guid(),
       scu: z.number().min(0).max(1000000).optional(),
       qty: z.number().min(0).max(1000000).optional(),
       unit: z.enum(CARGO_UNITS).optional(),
@@ -474,9 +474,9 @@ export const updateCargo = createServerFn({ method: "POST" })
 export const removeCargo = createServerFn({ method: "POST" })
   .inputValidator((i) =>
     z.object({
-      session_id: z.string().uuid(),
+      session_id: z.string().guid(),
       token: z.string().min(1),
-      cargo_id: z.string().uuid(),
+      cargo_id: z.string().guid(),
     }).parse(i),
   )
   .handler(async ({ data }) => {
@@ -495,9 +495,9 @@ export const removeCargo = createServerFn({ method: "POST" })
 export const setMemberTransferPermission = createServerFn({ method: "POST" })
   .inputValidator((i) =>
     z.object({
-      session_id: z.string().uuid(),
+      session_id: z.string().guid(),
       token: z.string().min(1),
-      member_id: z.string().uuid(),
+      member_id: z.string().guid(),
       can_transfer: z.boolean(),
     }).parse(i),
   )
@@ -518,12 +518,12 @@ export const setMemberTransferPermission = createServerFn({ method: "POST" })
 export const transferCargoToMember = createServerFn({ method: "POST" })
   .inputValidator((i) =>
     z.object({
-      session_id: z.string().uuid(),
+      session_id: z.string().guid(),
       token: z.string().min(1),
-      cargo_id: z.string().uuid(),
-      target_member_id: z.string().uuid(),
+      cargo_id: z.string().guid(),
+      target_member_id: z.string().guid(),
       qty: z.number().positive().max(1000000),
-      location_id: z.string().uuid().nullable().optional(),
+      location_id: z.string().guid().nullable().optional(),
       location_label: z.string().max(160).nullable().optional(),
     }).parse(i),
   )

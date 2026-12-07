@@ -253,7 +253,7 @@ export const createOrg = createServerFn({ method: "POST" })
         name: z.string().trim().min(2).max(80),
         tag: z.string().trim().max(10).optional().nullable(),
         rsi_sid: z.string().trim().max(20).optional().nullable(),
-        owner_id: z.string().uuid().optional(),
+        owner_id: z.string().guid().optional(),
       })
       .parse(input),
   )
@@ -363,14 +363,14 @@ export const adminUpdateOrg = createServerFn({ method: "POST" })
   .inputValidator((input) =>
     z
       .object({
-        id: z.string().uuid(),
+        id: z.string().guid(),
         slug: slugSchema.optional(),
         name: z.string().trim().min(2).max(80).optional(),
         tag: z.string().trim().max(10).nullable().optional(),
         rsi_sid: z.string().trim().max(20).nullable().optional(),
         is_active: z.boolean().optional(),
         branding: brandingSchema.optional(),
-        owner_id: z.string().uuid().optional(),
+        owner_id: z.string().guid().optional(),
       })
       .parse(input),
   )
@@ -450,7 +450,7 @@ export const adminUpdateOrg = createServerFn({ method: "POST" })
 export const checkOrgSlugAvailable = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input) =>
-    z.object({ slug: z.string(), excludeOrgId: z.string().uuid().optional() }).parse(input),
+    z.object({ slug: z.string(), excludeOrgId: z.string().guid().optional() }).parse(input),
   )
   .handler(async ({ data }) => {
     const parsed = slugSchema.safeParse(data.slug);
@@ -500,7 +500,7 @@ export const getOrgBySlug = createServerFn({ method: "GET" })
 export const updateOrgBranding = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input) =>
-    z.object({ org_id: z.string().uuid(), branding: brandingSchema }).parse(input),
+    z.object({ org_id: z.string().guid(), branding: brandingSchema }).parse(input),
   )
   .handler(async ({ data, context }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -546,7 +546,7 @@ export const uploadOrgLogo = createServerFn({ method: "POST" })
   .inputValidator((input) =>
     z
       .object({
-        org_id: z.string().uuid(),
+        org_id: z.string().guid(),
         filename: z.string().trim().min(1).max(120),
         content_type: z
           .string()
@@ -639,7 +639,7 @@ export const uploadOrgImage = createServerFn({ method: "POST" })
   .inputValidator((input) =>
     z
       .object({
-        org_id: z.string().uuid(),
+        org_id: z.string().guid(),
         filename: z.string().trim().min(1).max(120),
         content_type: z
           .string()
@@ -703,7 +703,7 @@ export const updateOrg = createServerFn({ method: "POST" })
   .inputValidator((input) =>
     z
       .object({
-        org_id: z.string().uuid(),
+        org_id: z.string().guid(),
         name: z.string().trim().min(2).max(80),
         tag: z
           .string()
@@ -755,7 +755,7 @@ export const updateOrg = createServerFn({ method: "POST" })
 /** Lists members of an org (caller must be a member). */
 export const listOrgMembers = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input) => z.object({ org_id: z.string().uuid() }).parse(input))
+  .inputValidator((input) => z.object({ org_id: z.string().guid() }).parse(input))
   .handler(async ({ data, context }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: meRow } = await supabaseAdmin
@@ -818,8 +818,8 @@ export const setMemberRole = createServerFn({ method: "POST" })
   .inputValidator((input) =>
     z
       .object({
-        org_id: z.string().uuid(),
-        user_id: z.string().uuid(),
+        org_id: z.string().guid(),
+        user_id: z.string().guid(),
         role: z.enum(["member", "quartermaster", "treasurer", "officer", "owner"]),
       })
       .parse(input),
@@ -864,8 +864,8 @@ export const setMemberPermissions = createServerFn({ method: "POST" })
   .inputValidator((input) =>
     z
       .object({
-        org_id: z.string().uuid(),
-        user_id: z.string().uuid(),
+        org_id: z.string().guid(),
+        user_id: z.string().guid(),
         permissions: z.array(z.enum(ORG_PERM_KEYS as [OrgPerm, ...OrgPerm[]])),
       })
       .parse(input),
@@ -921,7 +921,7 @@ export const addMemberByCallsign = createServerFn({ method: "POST" })
   .inputValidator((input) =>
     z
       .object({
-        org_id: z.string().uuid(),
+        org_id: z.string().guid(),
         callsign: z.string().trim().min(1).max(80),
         role: z.enum(["member", "quartermaster", "treasurer", "officer"]).default("member"),
       })
@@ -975,7 +975,7 @@ export const addMemberByCallsign = createServerFn({ method: "POST" })
 export const removeMember = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input) =>
-    z.object({ org_id: z.string().uuid(), user_id: z.string().uuid() }).parse(input),
+    z.object({ org_id: z.string().guid(), user_id: z.string().guid() }).parse(input),
   )
   .handler(async ({ data, context }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -1048,7 +1048,7 @@ async function assertCanManageRoles(userId: string, orgId: string) {
 /** Lists all custom roles of an org (member-only). */
 export const listOrgCustomRoles = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input) => z.object({ org_id: z.string().uuid() }).parse(input))
+  .inputValidator((input) => z.object({ org_id: z.string().guid() }).parse(input))
   .handler(async ({ data, context }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: me } = await supabaseAdmin
@@ -1083,8 +1083,8 @@ export const upsertOrgCustomRole = createServerFn({ method: "POST" })
   .inputValidator((input) =>
     z
       .object({
-        id: z.string().uuid().optional(),
-        org_id: z.string().uuid(),
+        id: z.string().guid().optional(),
+        org_id: z.string().guid(),
         name: z.string().trim().min(1).max(60),
         color: z
           .string()
@@ -1127,7 +1127,7 @@ export const upsertOrgCustomRole = createServerFn({ method: "POST" })
 export const deleteOrgCustomRole = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input) =>
-    z.object({ org_id: z.string().uuid(), id: z.string().uuid() }).parse(input),
+    z.object({ org_id: z.string().guid(), id: z.string().guid() }).parse(input),
   )
   .handler(async ({ data, context }) => {
     await assertCanManageRoles(context.userId, data.org_id);
@@ -1147,9 +1147,9 @@ export const setMemberCustomRole = createServerFn({ method: "POST" })
   .inputValidator((input) =>
     z
       .object({
-        org_id: z.string().uuid(),
-        user_id: z.string().uuid(),
-        custom_role_id: z.string().uuid().nullable(),
+        org_id: z.string().guid(),
+        user_id: z.string().guid(),
+        custom_role_id: z.string().guid().nullable(),
       })
       .parse(input),
   )

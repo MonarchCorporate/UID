@@ -620,9 +620,9 @@ export const getCraftPreview = createServerFn({ method: "POST" })
   .inputValidator((input) =>
     z
       .object({
-        blueprint_id: z.string().uuid(),
+        blueprint_id: z.string().guid(),
         multiplier: z.number().int().min(1).max(100),
-        output_location_id: z.string().uuid().optional().nullable(),
+        output_location_id: z.string().guid().optional().nullable(),
         slot_qualities: z.record(z.string(), z.number().min(0).max(1000)).optional(),
       })
       .parse(input),
@@ -665,9 +665,9 @@ export const craft = createServerFn({ method: "POST" })
   .inputValidator((input) =>
     z
       .object({
-        blueprint_id: z.string().uuid(),
+        blueprint_id: z.string().guid(),
         multiplier: z.number().int().min(1).max(100),
-        output_location_id: z.string().uuid().optional().nullable(),
+        output_location_id: z.string().guid().optional().nullable(),
         slot_qualities: z.record(z.string(), z.number().min(0).max(1000)).optional(),
       })
       .parse(input),

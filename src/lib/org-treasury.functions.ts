@@ -95,7 +95,7 @@ export type TreasuryCategory = {
 /** Lists the org's defined treasury categories (all members). */
 export const listTreasuryCategories = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input) => z.object({ org_id: z.string().uuid() }).parse(input))
+  .inputValidator((input) => z.object({ org_id: z.string().guid() }).parse(input))
   .handler(async ({ data, context }) => {
     const { supabaseAdmin } = await import(
       "@/integrations/supabase/client.server"
@@ -128,8 +128,8 @@ export const upsertTreasuryCategory = createServerFn({ method: "POST" })
   .inputValidator((input) =>
     z
       .object({
-        org_id: z.string().uuid(),
-        id: z.string().uuid().optional().nullable(),
+        org_id: z.string().guid(),
+        id: z.string().guid().optional().nullable(),
         name: z.string().trim().min(1).max(60),
         kind: z.enum(["deposit", "expense", "both"]).default("both"),
         color: z
@@ -196,7 +196,7 @@ export const upsertTreasuryCategory = createServerFn({ method: "POST" })
 /** Deletes a treasury category (bookings keep their text label). */
 export const deleteTreasuryCategory = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input) => z.object({ id: z.string().uuid() }).parse(input))
+  .inputValidator((input) => z.object({ id: z.string().guid() }).parse(input))
   .handler(async ({ data, context }) => {
     const { supabaseAdmin } = await import(
       "@/integrations/supabase/client.server"
@@ -224,7 +224,7 @@ export const deleteTreasuryCategory = createServerFn({ method: "POST" })
 /** Lists treasury entries with computed summary. */
 export const listTreasuryEntries = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input) => z.object({ org_id: z.string().uuid() }).parse(input))
+  .inputValidator((input) => z.object({ org_id: z.string().guid() }).parse(input))
   .handler(async ({ data, context }) => {
     const { supabaseAdmin } = await import(
       "@/integrations/supabase/client.server"
@@ -397,10 +397,10 @@ export const createTreasuryEntry = createServerFn({ method: "POST" })
   .inputValidator((input) =>
     z
       .object({
-        org_id: z.string().uuid(),
+        org_id: z.string().guid(),
         kind: z.enum(["deposit", "withdraw", "expense", "adjust"]),
         amount_auec: z.number(),
-        player_id: z.string().uuid().optional().nullable(),
+        player_id: z.string().guid().optional().nullable(),
         description: z.string().trim().max(500).optional().nullable(),
         category: z.string().trim().max(60).optional().nullable(),
         booked_at: z.string().datetime().optional(),
@@ -443,10 +443,10 @@ export const updateTreasuryEntry = createServerFn({ method: "POST" })
   .inputValidator((input) =>
     z
       .object({
-        id: z.string().uuid(),
+        id: z.string().guid(),
         kind: z.enum(["deposit", "withdraw", "expense", "adjust"]),
         amount_auec: z.number(),
-        player_id: z.string().uuid().optional().nullable(),
+        player_id: z.string().guid().optional().nullable(),
         description: z.string().trim().max(500).optional().nullable(),
         category: z.string().trim().max(60).optional().nullable(),
         booked_at: z.string().datetime().optional(),
@@ -492,7 +492,7 @@ export const updateTreasuryEntry = createServerFn({ method: "POST" })
 /** Treasurer deletes a booking. */
 export const deleteTreasuryEntry = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input) => z.object({ id: z.string().uuid() }).parse(input))
+  .inputValidator((input) => z.object({ id: z.string().guid() }).parse(input))
   .handler(async ({ data, context }) => {
     const { supabaseAdmin } = await import(
       "@/integrations/supabase/client.server"
@@ -537,7 +537,7 @@ export const createTreasuryRequest = createServerFn({ method: "POST" })
   .inputValidator((input) =>
     z
       .object({
-        org_id: z.string().uuid(),
+        org_id: z.string().guid(),
         kind: z.enum(["deposit", "withdraw"]),
         amount_auec: z.number().positive(),
         reason: z.string().trim().max(500).optional().nullable(),
@@ -588,7 +588,7 @@ export const createTreasuryRequest = createServerFn({ method: "POST" })
 /** List requests visible to the user in the org. */
 export const listTreasuryRequests = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input) => z.object({ org_id: z.string().uuid() }).parse(input))
+  .inputValidator((input) => z.object({ org_id: z.string().guid() }).parse(input))
   .handler(async ({ data, context }) => {
     const { supabaseAdmin } = await import(
       "@/integrations/supabase/client.server"
@@ -647,7 +647,7 @@ export const reviewTreasuryRequest = createServerFn({ method: "POST" })
   .inputValidator((input) =>
     z
       .object({
-        id: z.string().uuid(),
+        id: z.string().guid(),
         action: z.enum(["approve", "reject"]),
         note: z.string().trim().max(500).optional().nullable(),
       })
@@ -723,7 +723,7 @@ export const reviewTreasuryRequest = createServerFn({ method: "POST" })
 /** Author cancels their own pending request. */
 export const cancelTreasuryRequest = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input) => z.object({ id: z.string().uuid() }).parse(input))
+  .inputValidator((input) => z.object({ id: z.string().guid() }).parse(input))
   .handler(async ({ data, context }) => {
     const { supabaseAdmin } = await import(
       "@/integrations/supabase/client.server"
@@ -767,7 +767,7 @@ async function assertTreasuryDiscord(userId: string, orgId: string) {
 /** Settings + released Discord channels for the treasury bot tab. */
 export const getTreasuryDiscordSettings = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input) => z.object({ org_id: z.string().uuid() }).parse(input))
+  .inputValidator((input) => z.object({ org_id: z.string().guid() }).parse(input))
   .handler(async ({ data, context }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { role, permissions } = await assertMember(context.userId, data.org_id);
@@ -806,7 +806,7 @@ export const saveTreasuryDiscordSettings = createServerFn({ method: "POST" })
   .inputValidator((input) =>
     z
       .object({
-        org_id: z.string().uuid(),
+        org_id: z.string().guid(),
         channel_id: z.string().max(32).nullable(),
         channel_name: z.string().max(120).nullable(),
         post_deposits: z.boolean(),
@@ -844,7 +844,7 @@ export const sendTreasuryDiscordPreview = createServerFn({ method: "POST" })
   .inputValidator((input) =>
     z
       .object({
-        org_id: z.string().uuid(),
+        org_id: z.string().guid(),
         type: z.enum(["deposit", "withdraw", "monthly"]),
       })
       .parse(input),

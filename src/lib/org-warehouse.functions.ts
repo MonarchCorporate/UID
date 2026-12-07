@@ -141,7 +141,7 @@ async function resolveInventoryLocation(
 /** Lists the org warehouse stock (member-only). */
 export const listOrgWarehouse = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input) => z.object({ org_id: z.string().uuid() }).parse(input))
+  .inputValidator((input) => z.object({ org_id: z.string().guid() }).parse(input))
   .handler(async ({ data, context }) => {
     const { supabaseAdmin } = await import(
       "@/integrations/supabase/client.server"
@@ -310,7 +310,7 @@ export const listOrgOffers = createServerFn({ method: "GET" })
   .inputValidator((input) =>
     z
       .object({
-        org_id: z.string().uuid(),
+        org_id: z.string().guid(),
         status: z.enum(["pending", "claimed", "cancelled", "all"]).default("pending"),
       })
       .parse(input),
@@ -372,8 +372,8 @@ export const offerInventoryItem = createServerFn({ method: "POST" })
   .inputValidator((input) =>
     z
       .object({
-        inventory_item_id: z.string().uuid(),
-        org_id: z.string().uuid(),
+        inventory_item_id: z.string().guid(),
+        org_id: z.string().guid(),
         qty: z.number().positive(),
         notes: z.string().trim().max(500).optional(),
       })
@@ -453,8 +453,8 @@ export const depositInventoryDirect = createServerFn({ method: "POST" })
   .inputValidator((input) =>
     z
       .object({
-        inventory_item_id: z.string().uuid(),
-        org_id: z.string().uuid(),
+        inventory_item_id: z.string().guid(),
+        org_id: z.string().guid(),
         qty: z.number().positive(),
         notes: z.string().trim().max(500).optional(),
       })
@@ -580,7 +580,7 @@ export const depositInventoryDirect = createServerFn({ method: "POST" })
 export const cancelOffer = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input) =>
-    z.object({ claim_id: z.string().uuid() }).parse(input),
+    z.object({ claim_id: z.string().guid() }).parse(input),
   )
   .handler(async ({ data, context }) => {
     const { supabaseAdmin } = await import(
@@ -631,9 +631,9 @@ export const claimOffer = createServerFn({ method: "POST" })
   .inputValidator((input) =>
     z
       .object({
-        claim_id: z.string().uuid(),
-        held_by: z.string().uuid().nullable().optional(),
-        location_id: z.string().uuid().nullable().optional(),
+        claim_id: z.string().guid(),
+        held_by: z.string().guid().nullable().optional(),
+        location_id: z.string().guid().nullable().optional(),
         location_label: z.string().trim().min(1).max(200).nullable().optional(),
       })
       .parse(input),
@@ -800,7 +800,7 @@ export const adjustWarehouseStock = createServerFn({ method: "POST" })
   .inputValidator((input) =>
     z
       .object({
-        warehouse_id: z.string().uuid(),
+        warehouse_id: z.string().guid(),
         new_qty: z.number().min(0),
         notes: z.string().trim().max(500).optional(),
       })
@@ -841,8 +841,8 @@ export const issueWarehouseToMember = createServerFn({ method: "POST" })
   .inputValidator((input) =>
     z
       .object({
-        warehouse_id: z.string().uuid(),
-        recipient_user_id: z.string().uuid(),
+        warehouse_id: z.string().guid(),
+        recipient_user_id: z.string().guid(),
         qty: z.number().positive(),
         notes: z.string().trim().max(500).optional(),
       })
@@ -928,7 +928,7 @@ export const releaseWarehouseStock = createServerFn({ method: "POST" })
   .inputValidator((input) =>
     z
       .object({
-        warehouse_id: z.string().uuid(),
+        warehouse_id: z.string().guid(),
         qty: z.number().positive(),
         notes: z.string().trim().max(500).optional(),
       })
@@ -987,7 +987,7 @@ export const addWarehouseItem = createServerFn({ method: "POST" })
   .inputValidator((input) =>
     z
       .object({
-        org_id: z.string().uuid(),
+        org_id: z.string().guid(),
         item_ref: z.string().max(120).optional().nullable(),
         item_name: z.string().trim().min(1).max(160),
         item_kind: z.string().trim().max(80).optional().nullable(),
@@ -996,9 +996,9 @@ export const addWarehouseItem = createServerFn({ method: "POST" })
         quality: z.number().int().min(0).max(1000).optional().nullable(),
         notes: z.string().trim().max(500).optional().nullable(),
         category: z.string().trim().max(80).optional().nullable(),
-        location_id: z.string().uuid().optional().nullable(),
+        location_id: z.string().guid().optional().nullable(),
         location_label: z.string().trim().max(160).optional().nullable(),
-        held_by: z.string().uuid().optional().nullable(),
+        held_by: z.string().guid().optional().nullable(),
       })
       .parse(input),
   )
@@ -1140,9 +1140,9 @@ export const addWarehouseItemsBulk = createServerFn({ method: "POST" })
   .inputValidator((input) =>
     z
       .object({
-        org_id: z.string().uuid(),
-        held_by: z.string().uuid().nullable().optional(),
-        location_id: z.string().uuid().nullable().optional(),
+        org_id: z.string().guid(),
+        held_by: z.string().guid().nullable().optional(),
+        location_id: z.string().guid().nullable().optional(),
         location_label: z.string().trim().max(160).nullable().optional(),
         items: z
           .array(
@@ -1207,7 +1207,7 @@ export const setWarehouseItemCategory = createServerFn({ method: "POST" })
   .inputValidator((input) =>
     z
       .object({
-        warehouse_id: z.string().uuid(),
+        warehouse_id: z.string().guid(),
         category: z.string().trim().max(80).nullable(),
       })
       .parse(input),
@@ -1239,7 +1239,7 @@ export const setWarehouseItemCategory = createServerFn({ method: "POST" })
 export const listOrgWarehouseCategories = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input) =>
-    z.object({ org_id: z.string().uuid() }).parse(input),
+    z.object({ org_id: z.string().guid() }).parse(input),
   )
   .handler(async ({ data, context }) => {
     const { supabaseAdmin } = await import(
@@ -1267,7 +1267,7 @@ export const listOrgReleases = createServerFn({ method: "GET" })
   .inputValidator((input) =>
     z
       .object({
-        org_id: z.string().uuid(),
+        org_id: z.string().guid(),
         status: z.enum(["open", "closed", "cancelled", "all"]).default("open"),
       })
       .parse(input),
@@ -1318,7 +1318,7 @@ export const listOrgReleases = createServerFn({ method: "GET" })
 export const cancelRelease = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input) =>
-    z.object({ release_id: z.string().uuid() }).parse(input),
+    z.object({ release_id: z.string().guid() }).parse(input),
   )
   .handler(async ({ data, context }) => {
     const { supabaseAdmin } = await import(
@@ -1397,7 +1397,7 @@ export const requestRelease = createServerFn({ method: "POST" })
   .inputValidator((input) =>
     z
       .object({
-        release_id: z.string().uuid(),
+        release_id: z.string().guid(),
         qty: z.number().positive(),
         notes: z.string().trim().max(500).optional(),
       })
@@ -1455,7 +1455,7 @@ export const listReleaseRequests = createServerFn({ method: "GET" })
   .inputValidator((input) =>
     z
       .object({
-        org_id: z.string().uuid(),
+        org_id: z.string().guid(),
         status: z
           .enum(["pending", "approved", "rejected", "cancelled", "all"])
           .default("pending"),
@@ -1523,7 +1523,7 @@ export const listReleaseRequests = createServerFn({ method: "GET" })
 export const cancelReleaseRequest = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input) =>
-    z.object({ request_id: z.string().uuid() }).parse(input),
+    z.object({ request_id: z.string().guid() }).parse(input),
   )
   .handler(async ({ data, context }) => {
     const { supabaseAdmin } = await import(
@@ -1552,7 +1552,7 @@ export const decideReleaseRequest = createServerFn({ method: "POST" })
   .inputValidator((input) =>
     z
       .object({
-        request_id: z.string().uuid(),
+        request_id: z.string().guid(),
         approve: z.boolean(),
       })
       .parse(input),
@@ -1700,7 +1700,7 @@ export const setWarehouseLock = createServerFn({ method: "POST" })
   .inputValidator((input) =>
     z
       .object({
-        warehouse_id: z.string().uuid(),
+        warehouse_id: z.string().guid(),
         locked: z.boolean(),
         reason: z.string().trim().max(500).optional(),
       })
@@ -1746,7 +1746,7 @@ export const requestWarehouseItem = createServerFn({ method: "POST" })
   .inputValidator((input) =>
     z
       .object({
-        warehouse_id: z.string().uuid(),
+        warehouse_id: z.string().guid(),
         qty: z.number().positive(),
         notes: z.string().trim().max(500).optional(),
       })
@@ -1819,8 +1819,8 @@ export const setWarehouseItemHolder = createServerFn({ method: "POST" })
   .inputValidator((input) =>
     z
       .object({
-        warehouse_id: z.string().uuid(),
-        holder_user_id: z.string().uuid().nullable(),
+        warehouse_id: z.string().guid(),
+        holder_user_id: z.string().guid().nullable(),
       })
       .parse(input),
   )
@@ -1939,8 +1939,8 @@ export const setWarehouseItemLocation = createServerFn({ method: "POST" })
   .inputValidator((input) =>
     z
       .object({
-        warehouse_id: z.string().uuid(),
-        location_id: z.string().uuid().nullable(),
+        warehouse_id: z.string().guid(),
+        location_id: z.string().guid().nullable(),
         location_label: z.string().trim().max(160).nullable(),
       })
       .parse(input),

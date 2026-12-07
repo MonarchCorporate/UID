@@ -9,171 +9,150 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as ShopRouteImport } from './routes/shop'
-import { Route as SchiffskatalogRouteImport } from './routes/schiffskatalog'
-import { Route as LoginRouteImport } from './routes/login'
-import { Route as KalenderRouteImport } from './routes/kalender'
-import { Route as Home2RouteImport } from './routes/home2'
-import { Route as HandbuchRouteImport } from './routes/handbuch'
-import { Route as BewerbungRouteImport } from './routes/bewerbung'
-import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as Home2IndexRouteImport } from './routes/home2.index'
-import { Route as FlotteIndexRouteImport } from './routes/flotte.index'
-import { Route as OpsSlugRouteImport } from './routes/ops.$slug'
-import { Route as OSlugRouteImport } from './routes/o/$slug'
-import { Route as LoadoutTokenRouteImport } from './routes/loadout.$token'
-import { Route as LDataRouteImport } from './routes/l.$data'
-import { Route as Home2StrukturRouteImport } from './routes/home2.struktur'
-import { Route as Home2OrgasRouteImport } from './routes/home2.orgas'
-import { Route as Home2OperationenRouteImport } from './routes/home2.operationen'
-import { Route as Home2MitgliedschaftRouteImport } from './routes/home2.mitgliedschaft'
-import { Route as Home2EinsatzbereicheRouteImport } from './routes/home2.einsatzbereiche'
-import { Route as Home2CommunityRouteImport } from './routes/home2.community'
-import { Route as Home2AllianzRouteImport } from './routes/home2.allianz'
-import { Route as FlotteSlugRouteImport } from './routes/flotte.$slug'
-import { Route as BoardCodeRouteImport } from './routes/board.$code'
-import { Route as AuthDiscordRouteImport } from './routes/auth.discord'
-import { Route as AuthenticatedSchiffeRouteImport } from './routes/_authenticated/schiffe'
-import { Route as AuthenticatedProfilRouteImport } from './routes/_authenticated/profil'
-import { Route as AuthenticatedPlanerRouteImport } from './routes/_authenticated/planer'
-import { Route as AuthenticatedOrgaRouteImport } from './routes/_authenticated/orga'
-import { Route as AuthenticatedOnboardingRouteImport } from './routes/_authenticated/onboarding'
-import { Route as AuthenticatedMeineFlotteRouteImport } from './routes/_authenticated/meine-flotte'
-import { Route as AuthenticatedLoadoutsRouteImport } from './routes/_authenticated/loadouts'
-import { Route as AuthenticatedInventarRouteImport } from './routes/_authenticated/inventar'
-import { Route as AuthenticatedGewinnspieleRouteImport } from './routes/_authenticated/gewinnspiele'
-import { Route as AuthenticatedEinkaufRouteImport } from './routes/_authenticated/einkauf'
-import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
-import { Route as AuthenticatedCompanionRouteImport } from './routes/_authenticated/companion'
+import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
+import { Route as BewerbungRouteImport } from './routes/bewerbung'
+import { Route as HandbuchRouteImport } from './routes/handbuch'
+import { Route as Home2RouteImport } from './routes/home2'
+import { Route as KalenderRouteImport } from './routes/kalender'
+import { Route as LoginRouteImport } from './routes/login'
+import { Route as SchiffskatalogRouteImport } from './routes/schiffskatalog'
+import { Route as ShopRouteImport } from './routes/shop'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
-import { Route as OSlugIndexRouteImport } from './routes/o/$slug.index'
-import { Route as AuthenticatedSchiffskomponentenIndexRouteImport } from './routes/_authenticated/schiffskomponenten.index'
-import { Route as AuthenticatedOrgaIndexRouteImport } from './routes/_authenticated/orga.index'
-import { Route as AuthenticatedOpsIndexRouteImport } from './routes/_authenticated/ops.index'
-import { Route as AuthenticatedMissionsIndexRouteImport } from './routes/_authenticated/missions.index'
-import { Route as AuthenticatedMaterialienIndexRouteImport } from './routes/_authenticated/materialien.index'
-import { Route as AuthenticatedMarketplaceIndexRouteImport } from './routes/_authenticated/marketplace.index'
-import { Route as AuthenticatedLoadoutEditorIndexRouteImport } from './routes/_authenticated/loadout-editor.index'
-import { Route as AuthenticatedItemsIndexRouteImport } from './routes/_authenticated/items.index'
-import { Route as AuthenticatedHandelIndexRouteImport } from './routes/_authenticated/handel.index'
-import { Route as AuthenticatedFarmListsIndexRouteImport } from './routes/_authenticated/farm-lists.index'
-import { Route as AuthenticatedCraftingIndexRouteImport } from './routes/_authenticated/crafting.index'
-import { Route as AuthenticatedBoardIndexRouteImport } from './routes/_authenticated/board.index'
-import { Route as AuthenticatedBlueprintsIndexRouteImport } from './routes/_authenticated/blueprints.index'
+import { Route as AuthenticatedCompanionRouteImport } from './routes/_authenticated/companion'
+import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
+import { Route as AuthenticatedEinkaufRouteImport } from './routes/_authenticated/einkauf'
+import { Route as AuthenticatedGewinnspieleRouteImport } from './routes/_authenticated/gewinnspiele'
+import { Route as AuthenticatedInventarRouteImport } from './routes/_authenticated/inventar'
+import { Route as AuthenticatedLoadoutsRouteImport } from './routes/_authenticated/loadouts'
+import { Route as AuthenticatedMeineFlotteRouteImport } from './routes/_authenticated/meine-flotte'
+import { Route as AuthenticatedOnboardingRouteImport } from './routes/_authenticated/onboarding'
+import { Route as AuthenticatedOrgaRouteImport } from './routes/_authenticated/orga'
+import { Route as AuthenticatedPlanerRouteImport } from './routes/_authenticated/planer'
+import { Route as AuthenticatedProfilRouteImport } from './routes/_authenticated/profil'
+import { Route as AuthenticatedSchiffeRouteImport } from './routes/_authenticated/schiffe'
+import { Route as AuthDiscordRouteImport } from './routes/auth.discord'
+import { Route as BoardCodeRouteImport } from './routes/board.$code'
+import { Route as FlotteIndexRouteImport } from './routes/flotte.index'
+import { Route as FlotteSlugRouteImport } from './routes/flotte.$slug'
+import { Route as Home2IndexRouteImport } from './routes/home2.index'
+import { Route as Home2AllianzRouteImport } from './routes/home2.allianz'
+import { Route as Home2CommunityRouteImport } from './routes/home2.community'
+import { Route as Home2EinsatzbereicheRouteImport } from './routes/home2.einsatzbereiche'
+import { Route as Home2MitgliedschaftRouteImport } from './routes/home2.mitgliedschaft'
+import { Route as Home2OperationenRouteImport } from './routes/home2.operationen'
+import { Route as Home2OrgasRouteImport } from './routes/home2.orgas'
+import { Route as Home2StrukturRouteImport } from './routes/home2.struktur'
+import { Route as LDataRouteImport } from './routes/l.$data'
+import { Route as LoadoutTokenRouteImport } from './routes/loadout.$token'
+import { Route as OSlugRouteImport } from './routes/o/$slug'
+import { Route as OpsSlugRouteImport } from './routes/ops.$slug'
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin.index'
-import { Route as OSlugShopRouteImport } from './routes/o/$slug.shop'
-import { Route as OSlugKalenderRouteImport } from './routes/o/$slug.kalender'
-import { Route as OSlugFlotteRouteImport } from './routes/o/$slug.flotte'
-import { Route as CompanionPairCodeRouteImport } from './routes/companion.pair.$code'
-import { Route as ApiPublicTreasuryChartRouteImport } from './routes/api/public/treasury-chart'
-import { Route as ApiPublicStorageUploadRouteImport } from './routes/api/public/storage-upload'
-import { Route as ApiPublicRsiDiagRouteImport } from './routes/api/public/rsi-diag'
-import { Route as ApiPublicRestRouteImport } from './routes/api/public/rest'
-import { Route as ApiPublicRealtimeRouteImport } from './routes/api/public/realtime'
-import { Route as ApiPublicImgRouteImport } from './routes/api/public/img'
-import { Route as AuthenticatedSchiffskomponentenRefRouteImport } from './routes/_authenticated/schiffskomponenten.$ref'
-import { Route as AuthenticatedSchiffSlugRouteImport } from './routes/_authenticated/schiff.$slug'
-import { Route as AuthenticatedOrgaShopRouteImport } from './routes/_authenticated/orga.shop'
-import { Route as AuthenticatedOrgaSeiteRouteImport } from './routes/_authenticated/orga.seite'
-import { Route as AuthenticatedOrgaRollenRouteImport } from './routes/_authenticated/orga.rollen'
-import { Route as AuthenticatedOrgaMitgliederRouteImport } from './routes/_authenticated/orga.mitglieder'
-import { Route as AuthenticatedOrgaLagerRouteImport } from './routes/_authenticated/orga.lager'
-import { Route as AuthenticatedOrgaKasseRouteImport } from './routes/_authenticated/orga.kasse'
-import { Route as AuthenticatedOrgaFlotteRouteImport } from './routes/_authenticated/orga.flotte'
-import { Route as AuthenticatedOrgaEinstellungenRouteImport } from './routes/_authenticated/orga.einstellungen'
-import { Route as AuthenticatedOrgaDiscordRollenRouteImport } from './routes/_authenticated/orga.discord-rollen'
-import { Route as AuthenticatedOrgaDiscordRouteImport } from './routes/_authenticated/orga.discord'
-import { Route as AuthenticatedOrgaBestellungenRouteImport } from './routes/_authenticated/orga.bestellungen'
-import { Route as AuthenticatedOrgaBestellenRouteImport } from './routes/_authenticated/orga.bestellen'
-import { Route as AuthenticatedOpsNewRouteImport } from './routes/_authenticated/ops.new'
-import { Route as AuthenticatedOpsMineRouteImport } from './routes/_authenticated/ops.mine'
-import { Route as AuthenticatedOpsListeRouteImport } from './routes/_authenticated/ops.liste'
-import { Route as AuthenticatedOpsKalenderRouteImport } from './routes/_authenticated/ops.kalender'
-import { Route as AuthenticatedMissionsUuidRouteImport } from './routes/_authenticated/missions.$uuid'
-import { Route as AuthenticatedMaterialienRefRouteImport } from './routes/_authenticated/materialien.$ref'
-import { Route as AuthenticatedMarketplaceNewRouteImport } from './routes/_authenticated/marketplace.new'
-import { Route as AuthenticatedMarketplaceMineRouteImport } from './routes/_authenticated/marketplace.mine'
-import { Route as AuthenticatedMarketplaceIdRouteImport } from './routes/_authenticated/marketplace.$id'
-import { Route as AuthenticatedLoadoutEditorCompareRouteImport } from './routes/_authenticated/loadout-editor.compare'
-import { Route as AuthenticatedLoadoutEditorSlugRouteImport } from './routes/_authenticated/loadout-editor.$slug'
-import { Route as AuthenticatedItemsRefRouteImport } from './routes/_authenticated/items.$ref'
-import { Route as AuthenticatedHandelVerkaufRouteImport } from './routes/_authenticated/handel.verkauf'
-import { Route as AuthenticatedHandelRoutenplanerRouteImport } from './routes/_authenticated/handel.routenplaner'
-import { Route as AuthenticatedFarmListsNewRouteImport } from './routes/_authenticated/farm-lists.new'
-import { Route as AuthenticatedFarmListsIdRouteImport } from './routes/_authenticated/farm-lists.$id'
-import { Route as AuthenticatedCraftingHistorieRouteImport } from './routes/_authenticated/crafting.historie'
-import { Route as AuthenticatedBoardNewRouteImport } from './routes/_authenticated/board.new'
-import { Route as AuthenticatedBlueprintsIdRouteImport } from './routes/_authenticated/blueprints.$id'
-import { Route as AuthenticatedAdminUsersRouteImport } from './routes/_authenticated/admin.users'
-import { Route as AuthenticatedAdminSyncRouteImport } from './routes/_authenticated/admin.sync'
-import { Route as AuthenticatedAdminShipCatalogRouteImport } from './routes/_authenticated/admin.ship-catalog'
-import { Route as AuthenticatedAdminOrgsRouteImport } from './routes/_authenticated/admin.orgs'
-import { Route as AuthenticatedAdminMissionsRouteImport } from './routes/_authenticated/admin.missions'
-import { Route as AuthenticatedAdminGlobalLoadoutsRouteImport } from './routes/_authenticated/admin.global-loadouts'
-import { Route as AuthenticatedAdminGewinnspieleRouteImport } from './routes/_authenticated/admin.gewinnspiele'
-import { Route as AuthenticatedAdminDiscordAktivitaetRouteImport } from './routes/_authenticated/admin.discord-aktivitaet'
-import { Route as AuthenticatedAdminDiscordRouteImport } from './routes/_authenticated/admin.discord'
 import { Route as AuthenticatedAdminAuditRouteImport } from './routes/_authenticated/admin.audit'
-import { Route as AuthenticatedMarketplaceIdIndexRouteImport } from './routes/_authenticated/marketplace.$id.index'
-import { Route as ApiPublicHooksTreasuryMonthlyRouteImport } from './routes/api/public/hooks/treasury-monthly'
-import { Route as ApiPublicHooksSyncWikiItemsRouteImport } from './routes/api/public/hooks/sync-wiki-items'
-import { Route as ApiPublicHooksSyncWikiBlueprintsRouteImport } from './routes/api/public/hooks/sync-wiki-blueprints'
-import { Route as ApiPublicHooksSyncUserFleetyardsRouteImport } from './routes/api/public/hooks/sync-user-fleetyards'
-import { Route as ApiPublicHooksSyncStockLoadoutsWikiRouteImport } from './routes/api/public/hooks/sync-stock-loadouts-wiki'
-import { Route as ApiPublicHooksSyncShipPricesRouteImport } from './routes/api/public/hooks/sync-ship-prices'
-import { Route as ApiPublicHooksSyncShipComponentsRouteImport } from './routes/api/public/hooks/sync-ship-components'
-import { Route as ApiPublicHooksSyncShipCatalogRouteImport } from './routes/api/public/hooks/sync-ship-catalog'
-import { Route as ApiPublicHooksSyncSccrafterRouteImport } from './routes/api/public/hooks/sync-sccrafter'
-import { Route as ApiPublicHooksSyncMaterialSourcesRouteImport } from './routes/api/public/hooks/sync-material-sources'
-import { Route as ApiPublicHooksSyncFleetRouteImport } from './routes/api/public/hooks/sync-fleet'
-import { Route as ApiPublicHooksGiveawaysTickRouteImport } from './routes/api/public/hooks/giveaways-tick'
-import { Route as ApiPublicHooksDiscordBotRouteImport } from './routes/api/public/hooks/discord-bot'
-import { Route as ApiPublicCompanionSplatRouteImport } from './routes/api/public/companion/$'
-import { Route as ApiPublicAuthVerifyRouteImport } from './routes/api/public/auth/verify'
-import { Route as ApiPublicAuthUserRouteImport } from './routes/api/public/auth/user'
-import { Route as ApiPublicAuthRefreshRouteImport } from './routes/api/public/auth/refresh'
-import { Route as ApiPublicAuthLogoutRouteImport } from './routes/api/public/auth/logout'
-import { Route as ApiPublicAuthBetaLoginRouteImport } from './routes/api/public/auth/beta-login'
-import { Route as ApiPublicAdminImportRouteImport } from './routes/api/public/admin/import'
-import { Route as AuthenticatedOpsSlugEditRouteImport } from './routes/_authenticated/ops.$slug.edit'
-import { Route as AuthenticatedMarketplaceIdEditRouteImport } from './routes/_authenticated/marketplace.$id.edit'
-import { Route as AuthenticatedHandelCommoditySlugRouteImport } from './routes/_authenticated/handel.commodity.$slug'
+import { Route as AuthenticatedAdminDiscordRouteImport } from './routes/_authenticated/admin.discord'
+import { Route as AuthenticatedAdminDiscordAktivitaetRouteImport } from './routes/_authenticated/admin.discord-aktivitaet'
+import { Route as AuthenticatedAdminGewinnspieleRouteImport } from './routes/_authenticated/admin.gewinnspiele'
+import { Route as AuthenticatedAdminGlobalLoadoutsRouteImport } from './routes/_authenticated/admin.global-loadouts'
+import { Route as AuthenticatedAdminMissionsRouteImport } from './routes/_authenticated/admin.missions'
+import { Route as AuthenticatedAdminOrgsRouteImport } from './routes/_authenticated/admin.orgs'
+import { Route as AuthenticatedAdminShipCatalogRouteImport } from './routes/_authenticated/admin.ship-catalog'
+import { Route as AuthenticatedAdminSyncRouteImport } from './routes/_authenticated/admin.sync'
+import { Route as AuthenticatedAdminUsersRouteImport } from './routes/_authenticated/admin.users'
+import { Route as AuthenticatedBlueprintsIndexRouteImport } from './routes/_authenticated/blueprints.index'
+import { Route as AuthenticatedBlueprintsIdRouteImport } from './routes/_authenticated/blueprints.$id'
+import { Route as AuthenticatedBoardIndexRouteImport } from './routes/_authenticated/board.index'
+import { Route as AuthenticatedBoardNewRouteImport } from './routes/_authenticated/board.new'
+import { Route as AuthenticatedCraftingIndexRouteImport } from './routes/_authenticated/crafting.index'
+import { Route as AuthenticatedCraftingHistorieRouteImport } from './routes/_authenticated/crafting.historie'
+import { Route as AuthenticatedFarmListsIndexRouteImport } from './routes/_authenticated/farm-lists.index'
+import { Route as AuthenticatedFarmListsIdRouteImport } from './routes/_authenticated/farm-lists.$id'
+import { Route as AuthenticatedFarmListsNewRouteImport } from './routes/_authenticated/farm-lists.new'
+import { Route as AuthenticatedHandelIndexRouteImport } from './routes/_authenticated/handel.index'
+import { Route as AuthenticatedHandelRoutenplanerRouteImport } from './routes/_authenticated/handel.routenplaner'
+import { Route as AuthenticatedHandelVerkaufRouteImport } from './routes/_authenticated/handel.verkauf'
+import { Route as AuthenticatedItemsIndexRouteImport } from './routes/_authenticated/items.index'
+import { Route as AuthenticatedItemsRefRouteImport } from './routes/_authenticated/items.$ref'
+import { Route as AuthenticatedLoadoutEditorIndexRouteImport } from './routes/_authenticated/loadout-editor.index'
+import { Route as AuthenticatedLoadoutEditorSlugRouteImport } from './routes/_authenticated/loadout-editor.$slug'
+import { Route as AuthenticatedLoadoutEditorCompareRouteImport } from './routes/_authenticated/loadout-editor.compare'
+import { Route as AuthenticatedMarketplaceIndexRouteImport } from './routes/_authenticated/marketplace.index'
+import { Route as AuthenticatedMarketplaceIdRouteImport } from './routes/_authenticated/marketplace.$id'
+import { Route as AuthenticatedMarketplaceMineRouteImport } from './routes/_authenticated/marketplace.mine'
+import { Route as AuthenticatedMarketplaceNewRouteImport } from './routes/_authenticated/marketplace.new'
+import { Route as AuthenticatedMaterialienIndexRouteImport } from './routes/_authenticated/materialien.index'
+import { Route as AuthenticatedMaterialienRefRouteImport } from './routes/_authenticated/materialien.$ref'
+import { Route as AuthenticatedMissionsIndexRouteImport } from './routes/_authenticated/missions.index'
+import { Route as AuthenticatedMissionsUuidRouteImport } from './routes/_authenticated/missions.$uuid'
+import { Route as AuthenticatedOpsIndexRouteImport } from './routes/_authenticated/ops.index'
+import { Route as AuthenticatedOpsKalenderRouteImport } from './routes/_authenticated/ops.kalender'
+import { Route as AuthenticatedOpsListeRouteImport } from './routes/_authenticated/ops.liste'
+import { Route as AuthenticatedOpsMineRouteImport } from './routes/_authenticated/ops.mine'
+import { Route as AuthenticatedOpsNewRouteImport } from './routes/_authenticated/ops.new'
+import { Route as AuthenticatedOrgaIndexRouteImport } from './routes/_authenticated/orga.index'
+import { Route as AuthenticatedOrgaBestellenRouteImport } from './routes/_authenticated/orga.bestellen'
+import { Route as AuthenticatedOrgaBestellungenRouteImport } from './routes/_authenticated/orga.bestellungen'
+import { Route as AuthenticatedOrgaDiscordRouteImport } from './routes/_authenticated/orga.discord'
+import { Route as AuthenticatedOrgaDiscordRollenRouteImport } from './routes/_authenticated/orga.discord-rollen'
+import { Route as AuthenticatedOrgaEinstellungenRouteImport } from './routes/_authenticated/orga.einstellungen'
+import { Route as AuthenticatedOrgaFlotteRouteImport } from './routes/_authenticated/orga.flotte'
+import { Route as AuthenticatedOrgaKasseRouteImport } from './routes/_authenticated/orga.kasse'
+import { Route as AuthenticatedOrgaLagerRouteImport } from './routes/_authenticated/orga.lager'
+import { Route as AuthenticatedOrgaMitgliederRouteImport } from './routes/_authenticated/orga.mitglieder'
+import { Route as AuthenticatedOrgaRollenRouteImport } from './routes/_authenticated/orga.rollen'
+import { Route as AuthenticatedOrgaSeiteRouteImport } from './routes/_authenticated/orga.seite'
+import { Route as AuthenticatedOrgaShopRouteImport } from './routes/_authenticated/orga.shop'
+import { Route as AuthenticatedSchiffSlugRouteImport } from './routes/_authenticated/schiff.$slug'
+import { Route as AuthenticatedSchiffskomponentenIndexRouteImport } from './routes/_authenticated/schiffskomponenten.index'
+import { Route as AuthenticatedSchiffskomponentenRefRouteImport } from './routes/_authenticated/schiffskomponenten.$ref'
+import { Route as ApiPublicImgRouteImport } from './routes/api/public/img'
+import { Route as ApiPublicRealtimeRouteImport } from './routes/api/public/realtime'
+import { Route as ApiPublicRestRouteImport } from './routes/api/public/rest'
+import { Route as ApiPublicRsiDiagRouteImport } from './routes/api/public/rsi-diag'
+import { Route as ApiPublicStorageUploadRouteImport } from './routes/api/public/storage-upload'
+import { Route as ApiPublicTreasuryChartRouteImport } from './routes/api/public/treasury-chart'
+import { Route as CompanionPairCodeRouteImport } from './routes/companion.pair.$code'
+import { Route as OSlugIndexRouteImport } from './routes/o/$slug.index'
+import { Route as OSlugFlotteRouteImport } from './routes/o/$slug.flotte'
+import { Route as OSlugKalenderRouteImport } from './routes/o/$slug.kalender'
+import { Route as OSlugShopRouteImport } from './routes/o/$slug.shop'
 import { Route as AuthenticatedFarmListsJoinTokenRouteImport } from './routes/_authenticated/farm-lists.join.$token'
-import { Route as ApiPublicStorageBucketSplatRouteImport } from './routes/api/public/storage.$bucket.$'
-import { Route as ApiPublicOrgLogoOrgIdFilenameRouteImport } from './routes/api/public/org-logo.$orgId.$filename'
-import { Route as ApiPublicAvatarUserIdFilenameRouteImport } from './routes/api/public/avatar.$userId.$filename'
-import { Route as ApiPublicAuthDiscordStartRouteImport } from './routes/api/public/auth/discord/start'
+import { Route as AuthenticatedHandelCommoditySlugRouteImport } from './routes/_authenticated/handel.commodity.$slug'
+import { Route as AuthenticatedMarketplaceIdIndexRouteImport } from './routes/_authenticated/marketplace.$id.index'
+import { Route as AuthenticatedMarketplaceIdEditRouteImport } from './routes/_authenticated/marketplace.$id.edit'
+import { Route as AuthenticatedOpsSlugEditRouteImport } from './routes/_authenticated/ops.$slug.edit'
+import { Route as ApiPublicAdminImportRouteImport } from './routes/api/public/admin/import'
+import { Route as ApiPublicAuthBetaLoginRouteImport } from './routes/api/public/auth/beta-login'
+import { Route as ApiPublicAuthLogoutRouteImport } from './routes/api/public/auth/logout'
+import { Route as ApiPublicAuthRefreshRouteImport } from './routes/api/public/auth/refresh'
+import { Route as ApiPublicAuthUserRouteImport } from './routes/api/public/auth/user'
+import { Route as ApiPublicAuthVerifyRouteImport } from './routes/api/public/auth/verify'
+import { Route as ApiPublicCompanionSplatRouteImport } from './routes/api/public/companion/$'
+import { Route as ApiPublicHooksDiscordBotRouteImport } from './routes/api/public/hooks/discord-bot'
+import { Route as ApiPublicHooksGiveawaysTickRouteImport } from './routes/api/public/hooks/giveaways-tick'
+import { Route as ApiPublicHooksSyncFleetRouteImport } from './routes/api/public/hooks/sync-fleet'
+import { Route as ApiPublicHooksSyncMaterialSourcesRouteImport } from './routes/api/public/hooks/sync-material-sources'
+import { Route as ApiPublicHooksSyncSccrafterRouteImport } from './routes/api/public/hooks/sync-sccrafter'
+import { Route as ApiPublicHooksSyncShipCatalogRouteImport } from './routes/api/public/hooks/sync-ship-catalog'
+import { Route as ApiPublicHooksSyncShipComponentsRouteImport } from './routes/api/public/hooks/sync-ship-components'
+import { Route as ApiPublicHooksSyncShipPricesRouteImport } from './routes/api/public/hooks/sync-ship-prices'
+import { Route as ApiPublicHooksSyncStockLoadoutsWikiRouteImport } from './routes/api/public/hooks/sync-stock-loadouts-wiki'
+import { Route as ApiPublicHooksSyncUserFleetyardsRouteImport } from './routes/api/public/hooks/sync-user-fleetyards'
+import { Route as ApiPublicHooksSyncWikiBlueprintsRouteImport } from './routes/api/public/hooks/sync-wiki-blueprints'
+import { Route as ApiPublicHooksSyncWikiItemsRouteImport } from './routes/api/public/hooks/sync-wiki-items'
+import { Route as ApiPublicHooksTreasuryMonthlyRouteImport } from './routes/api/public/hooks/treasury-monthly'
 import { Route as ApiPublicAuthDiscordCallbackRouteImport } from './routes/api/public/auth/discord/callback'
+import { Route as ApiPublicAuthDiscordStartRouteImport } from './routes/api/public/auth/discord/start'
+import { Route as ApiPublicAvatarUserIdFilenameRouteImport } from './routes/api/public/avatar.$userId.$filename'
+import { Route as ApiPublicOrgLogoOrgIdFilenameRouteImport } from './routes/api/public/org-logo.$orgId.$filename'
+import { Route as ApiPublicStorageBucketSplatRouteImport } from './routes/api/public/storage.$bucket.$'
 
-const ShopRoute = ShopRouteImport.update({
-  id: '/shop',
-  path: '/shop',
+const IndexRoute = IndexRouteImport.update({
+  id: '/',
+  path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const SchiffskatalogRoute = SchiffskatalogRouteImport.update({
-  id: '/schiffskatalog',
-  path: '/schiffskatalog',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const LoginRoute = LoginRouteImport.update({
-  id: '/login',
-  path: '/login',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const KalenderRoute = KalenderRouteImport.update({
-  id: '/kalender',
-  path: '/kalender',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const Home2Route = Home2RouteImport.update({
-  id: '/home2',
-  path: '/home2',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const HandbuchRoute = HandbuchRouteImport.update({
-  id: '/handbuch',
-  path: '/handbuch',
+const AuthenticatedRoute = AuthenticatedRouteImport.update({
+  id: '/_authenticated',
   getParentRoute: () => rootRouteImport,
 } as any)
 const BewerbungRoute = BewerbungRouteImport.update({
@@ -181,134 +160,54 @@ const BewerbungRoute = BewerbungRouteImport.update({
   path: '/bewerbung',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AuthenticatedRoute = AuthenticatedRouteImport.update({
-  id: '/_authenticated',
+const HandbuchRoute = HandbuchRouteImport.update({
+  id: '/handbuch',
+  path: '/handbuch',
   getParentRoute: () => rootRouteImport,
 } as any)
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
+const Home2Route = Home2RouteImport.update({
+  id: '/home2',
+  path: '/home2',
   getParentRoute: () => rootRouteImport,
 } as any)
-const Home2IndexRoute = Home2IndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => Home2Route,
-} as any)
-const FlotteIndexRoute = FlotteIndexRouteImport.update({
-  id: '/flotte/',
-  path: '/flotte/',
+const KalenderRoute = KalenderRouteImport.update({
+  id: '/kalender',
+  path: '/kalender',
   getParentRoute: () => rootRouteImport,
 } as any)
-const OpsSlugRoute = OpsSlugRouteImport.update({
-  id: '/ops/$slug',
-  path: '/ops/$slug',
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
   getParentRoute: () => rootRouteImport,
 } as any)
-const OSlugRoute = OSlugRouteImport.update({
-  id: '/o/$slug',
-  path: '/o/$slug',
+const SchiffskatalogRoute = SchiffskatalogRouteImport.update({
+  id: '/schiffskatalog',
+  path: '/schiffskatalog',
   getParentRoute: () => rootRouteImport,
 } as any)
-const LoadoutTokenRoute = LoadoutTokenRouteImport.update({
-  id: '/loadout/$token',
-  path: '/loadout/$token',
+const ShopRoute = ShopRouteImport.update({
+  id: '/shop',
+  path: '/shop',
   getParentRoute: () => rootRouteImport,
 } as any)
-const LDataRoute = LDataRouteImport.update({
-  id: '/l/$data',
-  path: '/l/$data',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const Home2StrukturRoute = Home2StrukturRouteImport.update({
-  id: '/struktur',
-  path: '/struktur',
-  getParentRoute: () => Home2Route,
-} as any)
-const Home2OrgasRoute = Home2OrgasRouteImport.update({
-  id: '/orgas',
-  path: '/orgas',
-  getParentRoute: () => Home2Route,
-} as any)
-const Home2OperationenRoute = Home2OperationenRouteImport.update({
-  id: '/operationen',
-  path: '/operationen',
-  getParentRoute: () => Home2Route,
-} as any)
-const Home2MitgliedschaftRoute = Home2MitgliedschaftRouteImport.update({
-  id: '/mitgliedschaft',
-  path: '/mitgliedschaft',
-  getParentRoute: () => Home2Route,
-} as any)
-const Home2EinsatzbereicheRoute = Home2EinsatzbereicheRouteImport.update({
-  id: '/einsatzbereiche',
-  path: '/einsatzbereiche',
-  getParentRoute: () => Home2Route,
-} as any)
-const Home2CommunityRoute = Home2CommunityRouteImport.update({
-  id: '/community',
-  path: '/community',
-  getParentRoute: () => Home2Route,
-} as any)
-const Home2AllianzRoute = Home2AllianzRouteImport.update({
-  id: '/allianz',
-  path: '/allianz',
-  getParentRoute: () => Home2Route,
-} as any)
-const FlotteSlugRoute = FlotteSlugRouteImport.update({
-  id: '/flotte/$slug',
-  path: '/flotte/$slug',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const BoardCodeRoute = BoardCodeRouteImport.update({
-  id: '/board/$code',
-  path: '/board/$code',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AuthDiscordRoute = AuthDiscordRouteImport.update({
-  id: '/auth/discord',
-  path: '/auth/discord',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AuthenticatedSchiffeRoute = AuthenticatedSchiffeRouteImport.update({
-  id: '/schiffe',
-  path: '/schiffe',
+const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
-const AuthenticatedProfilRoute = AuthenticatedProfilRouteImport.update({
-  id: '/profil',
-  path: '/profil',
+const AuthenticatedCompanionRoute = AuthenticatedCompanionRouteImport.update({
+  id: '/companion',
+  path: '/companion',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
-const AuthenticatedPlanerRoute = AuthenticatedPlanerRouteImport.update({
-  id: '/planer',
-  path: '/planer',
+const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
+  id: '/dashboard',
+  path: '/dashboard',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
-const AuthenticatedOrgaRoute = AuthenticatedOrgaRouteImport.update({
-  id: '/orga',
-  path: '/orga',
-  getParentRoute: () => AuthenticatedRoute,
-} as any)
-const AuthenticatedOnboardingRoute = AuthenticatedOnboardingRouteImport.update({
-  id: '/onboarding',
-  path: '/onboarding',
-  getParentRoute: () => AuthenticatedRoute,
-} as any)
-const AuthenticatedMeineFlotteRoute =
-  AuthenticatedMeineFlotteRouteImport.update({
-    id: '/meine-flotte',
-    path: '/meine-flotte',
-    getParentRoute: () => AuthenticatedRoute,
-  } as any)
-const AuthenticatedLoadoutsRoute = AuthenticatedLoadoutsRouteImport.update({
-  id: '/loadouts',
-  path: '/loadouts',
-  getParentRoute: () => AuthenticatedRoute,
-} as any)
-const AuthenticatedInventarRoute = AuthenticatedInventarRouteImport.update({
-  id: '/inventar',
-  path: '/inventar',
+const AuthenticatedEinkaufRoute = AuthenticatedEinkaufRouteImport.update({
+  id: '/einkauf',
+  path: '/einkauf',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
 const AuthenticatedGewinnspieleRoute =
@@ -317,383 +216,141 @@ const AuthenticatedGewinnspieleRoute =
     path: '/gewinnspiele',
     getParentRoute: () => AuthenticatedRoute,
   } as any)
-const AuthenticatedEinkaufRoute = AuthenticatedEinkaufRouteImport.update({
-  id: '/einkauf',
-  path: '/einkauf',
+const AuthenticatedInventarRoute = AuthenticatedInventarRouteImport.update({
+  id: '/inventar',
+  path: '/inventar',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
-const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
-  id: '/dashboard',
-  path: '/dashboard',
+const AuthenticatedLoadoutsRoute = AuthenticatedLoadoutsRouteImport.update({
+  id: '/loadouts',
+  path: '/loadouts',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
-const AuthenticatedCompanionRoute = AuthenticatedCompanionRouteImport.update({
-  id: '/companion',
-  path: '/companion',
+const AuthenticatedMeineFlotteRoute =
+  AuthenticatedMeineFlotteRouteImport.update({
+    id: '/meine-flotte',
+    path: '/meine-flotte',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
+const AuthenticatedOnboardingRoute = AuthenticatedOnboardingRouteImport.update({
+  id: '/onboarding',
+  path: '/onboarding',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
-const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
-  id: '/admin',
-  path: '/admin',
+const AuthenticatedOrgaRoute = AuthenticatedOrgaRouteImport.update({
+  id: '/orga',
+  path: '/orga',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
-const OSlugIndexRoute = OSlugIndexRouteImport.update({
+const AuthenticatedPlanerRoute = AuthenticatedPlanerRouteImport.update({
+  id: '/planer',
+  path: '/planer',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
+const AuthenticatedProfilRoute = AuthenticatedProfilRouteImport.update({
+  id: '/profil',
+  path: '/profil',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
+const AuthenticatedSchiffeRoute = AuthenticatedSchiffeRouteImport.update({
+  id: '/schiffe',
+  path: '/schiffe',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
+const AuthDiscordRoute = AuthDiscordRouteImport.update({
+  id: '/auth/discord',
+  path: '/auth/discord',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BoardCodeRoute = BoardCodeRouteImport.update({
+  id: '/board/$code',
+  path: '/board/$code',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FlotteIndexRoute = FlotteIndexRouteImport.update({
+  id: '/flotte/',
+  path: '/flotte/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FlotteSlugRoute = FlotteSlugRouteImport.update({
+  id: '/flotte/$slug',
+  path: '/flotte/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const Home2IndexRoute = Home2IndexRouteImport.update({
   id: '/',
   path: '/',
-  getParentRoute: () => OSlugRoute,
+  getParentRoute: () => Home2Route,
 } as any)
-const AuthenticatedSchiffskomponentenIndexRoute =
-  AuthenticatedSchiffskomponentenIndexRouteImport.update({
-    id: '/schiffskomponenten/',
-    path: '/schiffskomponenten/',
-    getParentRoute: () => AuthenticatedRoute,
-  } as any)
-const AuthenticatedOrgaIndexRoute = AuthenticatedOrgaIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => AuthenticatedOrgaRoute,
+const Home2AllianzRoute = Home2AllianzRouteImport.update({
+  id: '/allianz',
+  path: '/allianz',
+  getParentRoute: () => Home2Route,
 } as any)
-const AuthenticatedOpsIndexRoute = AuthenticatedOpsIndexRouteImport.update({
-  id: '/ops/',
-  path: '/ops/',
-  getParentRoute: () => AuthenticatedRoute,
+const Home2CommunityRoute = Home2CommunityRouteImport.update({
+  id: '/community',
+  path: '/community',
+  getParentRoute: () => Home2Route,
 } as any)
-const AuthenticatedMissionsIndexRoute =
-  AuthenticatedMissionsIndexRouteImport.update({
-    id: '/missions/',
-    path: '/missions/',
-    getParentRoute: () => AuthenticatedRoute,
-  } as any)
-const AuthenticatedMaterialienIndexRoute =
-  AuthenticatedMaterialienIndexRouteImport.update({
-    id: '/materialien/',
-    path: '/materialien/',
-    getParentRoute: () => AuthenticatedRoute,
-  } as any)
-const AuthenticatedMarketplaceIndexRoute =
-  AuthenticatedMarketplaceIndexRouteImport.update({
-    id: '/marketplace/',
-    path: '/marketplace/',
-    getParentRoute: () => AuthenticatedRoute,
-  } as any)
-const AuthenticatedLoadoutEditorIndexRoute =
-  AuthenticatedLoadoutEditorIndexRouteImport.update({
-    id: '/loadout-editor/',
-    path: '/loadout-editor/',
-    getParentRoute: () => AuthenticatedRoute,
-  } as any)
-const AuthenticatedItemsIndexRoute = AuthenticatedItemsIndexRouteImport.update({
-  id: '/items/',
-  path: '/items/',
-  getParentRoute: () => AuthenticatedRoute,
+const Home2EinsatzbereicheRoute = Home2EinsatzbereicheRouteImport.update({
+  id: '/einsatzbereiche',
+  path: '/einsatzbereiche',
+  getParentRoute: () => Home2Route,
 } as any)
-const AuthenticatedHandelIndexRoute =
-  AuthenticatedHandelIndexRouteImport.update({
-    id: '/handel/',
-    path: '/handel/',
-    getParentRoute: () => AuthenticatedRoute,
-  } as any)
-const AuthenticatedFarmListsIndexRoute =
-  AuthenticatedFarmListsIndexRouteImport.update({
-    id: '/farm-lists/',
-    path: '/farm-lists/',
-    getParentRoute: () => AuthenticatedRoute,
-  } as any)
-const AuthenticatedCraftingIndexRoute =
-  AuthenticatedCraftingIndexRouteImport.update({
-    id: '/crafting/',
-    path: '/crafting/',
-    getParentRoute: () => AuthenticatedRoute,
-  } as any)
-const AuthenticatedBoardIndexRoute = AuthenticatedBoardIndexRouteImport.update({
-  id: '/board/',
-  path: '/board/',
-  getParentRoute: () => AuthenticatedRoute,
+const Home2MitgliedschaftRoute = Home2MitgliedschaftRouteImport.update({
+  id: '/mitgliedschaft',
+  path: '/mitgliedschaft',
+  getParentRoute: () => Home2Route,
 } as any)
-const AuthenticatedBlueprintsIndexRoute =
-  AuthenticatedBlueprintsIndexRouteImport.update({
-    id: '/blueprints/',
-    path: '/blueprints/',
-    getParentRoute: () => AuthenticatedRoute,
-  } as any)
+const Home2OperationenRoute = Home2OperationenRouteImport.update({
+  id: '/operationen',
+  path: '/operationen',
+  getParentRoute: () => Home2Route,
+} as any)
+const Home2OrgasRoute = Home2OrgasRouteImport.update({
+  id: '/orgas',
+  path: '/orgas',
+  getParentRoute: () => Home2Route,
+} as any)
+const Home2StrukturRoute = Home2StrukturRouteImport.update({
+  id: '/struktur',
+  path: '/struktur',
+  getParentRoute: () => Home2Route,
+} as any)
+const LDataRoute = LDataRouteImport.update({
+  id: '/l/$data',
+  path: '/l/$data',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LoadoutTokenRoute = LoadoutTokenRouteImport.update({
+  id: '/loadout/$token',
+  path: '/loadout/$token',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OSlugRoute = OSlugRouteImport.update({
+  id: '/o/$slug',
+  path: '/o/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OpsSlugRoute = OpsSlugRouteImport.update({
+  id: '/ops/$slug',
+  path: '/ops/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthenticatedAdminIndexRoute = AuthenticatedAdminIndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => AuthenticatedAdminRoute,
 } as any)
-const OSlugShopRoute = OSlugShopRouteImport.update({
-  id: '/shop',
-  path: '/shop',
-  getParentRoute: () => OSlugRoute,
+const AuthenticatedAdminAuditRoute = AuthenticatedAdminAuditRouteImport.update({
+  id: '/audit',
+  path: '/audit',
+  getParentRoute: () => AuthenticatedAdminRoute,
 } as any)
-const OSlugKalenderRoute = OSlugKalenderRouteImport.update({
-  id: '/kalender',
-  path: '/kalender',
-  getParentRoute: () => OSlugRoute,
-} as any)
-const OSlugFlotteRoute = OSlugFlotteRouteImport.update({
-  id: '/flotte',
-  path: '/flotte',
-  getParentRoute: () => OSlugRoute,
-} as any)
-const CompanionPairCodeRoute = CompanionPairCodeRouteImport.update({
-  id: '/companion/pair/$code',
-  path: '/companion/pair/$code',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiPublicTreasuryChartRoute = ApiPublicTreasuryChartRouteImport.update({
-  id: '/api/public/treasury-chart',
-  path: '/api/public/treasury-chart',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiPublicStorageUploadRoute = ApiPublicStorageUploadRouteImport.update({
-  id: '/api/public/storage-upload',
-  path: '/api/public/storage-upload',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiPublicRsiDiagRoute = ApiPublicRsiDiagRouteImport.update({
-  id: '/api/public/rsi-diag',
-  path: '/api/public/rsi-diag',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiPublicRestRoute = ApiPublicRestRouteImport.update({
-  id: '/api/public/rest',
-  path: '/api/public/rest',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiPublicRealtimeRoute = ApiPublicRealtimeRouteImport.update({
-  id: '/api/public/realtime',
-  path: '/api/public/realtime',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiPublicImgRoute = ApiPublicImgRouteImport.update({
-  id: '/api/public/img',
-  path: '/api/public/img',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AuthenticatedSchiffskomponentenRefRoute =
-  AuthenticatedSchiffskomponentenRefRouteImport.update({
-    id: '/schiffskomponenten/$ref',
-    path: '/schiffskomponenten/$ref',
-    getParentRoute: () => AuthenticatedRoute,
-  } as any)
-const AuthenticatedSchiffSlugRoute = AuthenticatedSchiffSlugRouteImport.update({
-  id: '/schiff/$slug',
-  path: '/schiff/$slug',
-  getParentRoute: () => AuthenticatedRoute,
-} as any)
-const AuthenticatedOrgaShopRoute = AuthenticatedOrgaShopRouteImport.update({
-  id: '/shop',
-  path: '/shop',
-  getParentRoute: () => AuthenticatedOrgaRoute,
-} as any)
-const AuthenticatedOrgaSeiteRoute = AuthenticatedOrgaSeiteRouteImport.update({
-  id: '/seite',
-  path: '/seite',
-  getParentRoute: () => AuthenticatedOrgaRoute,
-} as any)
-const AuthenticatedOrgaRollenRoute = AuthenticatedOrgaRollenRouteImport.update({
-  id: '/rollen',
-  path: '/rollen',
-  getParentRoute: () => AuthenticatedOrgaRoute,
-} as any)
-const AuthenticatedOrgaMitgliederRoute =
-  AuthenticatedOrgaMitgliederRouteImport.update({
-    id: '/mitglieder',
-    path: '/mitglieder',
-    getParentRoute: () => AuthenticatedOrgaRoute,
-  } as any)
-const AuthenticatedOrgaLagerRoute = AuthenticatedOrgaLagerRouteImport.update({
-  id: '/lager',
-  path: '/lager',
-  getParentRoute: () => AuthenticatedOrgaRoute,
-} as any)
-const AuthenticatedOrgaKasseRoute = AuthenticatedOrgaKasseRouteImport.update({
-  id: '/kasse',
-  path: '/kasse',
-  getParentRoute: () => AuthenticatedOrgaRoute,
-} as any)
-const AuthenticatedOrgaFlotteRoute = AuthenticatedOrgaFlotteRouteImport.update({
-  id: '/flotte',
-  path: '/flotte',
-  getParentRoute: () => AuthenticatedOrgaRoute,
-} as any)
-const AuthenticatedOrgaEinstellungenRoute =
-  AuthenticatedOrgaEinstellungenRouteImport.update({
-    id: '/einstellungen',
-    path: '/einstellungen',
-    getParentRoute: () => AuthenticatedOrgaRoute,
-  } as any)
-const AuthenticatedOrgaDiscordRollenRoute =
-  AuthenticatedOrgaDiscordRollenRouteImport.update({
-    id: '/discord-rollen',
-    path: '/discord-rollen',
-    getParentRoute: () => AuthenticatedOrgaRoute,
-  } as any)
-const AuthenticatedOrgaDiscordRoute =
-  AuthenticatedOrgaDiscordRouteImport.update({
+const AuthenticatedAdminDiscordRoute =
+  AuthenticatedAdminDiscordRouteImport.update({
     id: '/discord',
     path: '/discord',
-    getParentRoute: () => AuthenticatedOrgaRoute,
-  } as any)
-const AuthenticatedOrgaBestellungenRoute =
-  AuthenticatedOrgaBestellungenRouteImport.update({
-    id: '/bestellungen',
-    path: '/bestellungen',
-    getParentRoute: () => AuthenticatedOrgaRoute,
-  } as any)
-const AuthenticatedOrgaBestellenRoute =
-  AuthenticatedOrgaBestellenRouteImport.update({
-    id: '/bestellen',
-    path: '/bestellen',
-    getParentRoute: () => AuthenticatedOrgaRoute,
-  } as any)
-const AuthenticatedOpsNewRoute = AuthenticatedOpsNewRouteImport.update({
-  id: '/ops/new',
-  path: '/ops/new',
-  getParentRoute: () => AuthenticatedRoute,
-} as any)
-const AuthenticatedOpsMineRoute = AuthenticatedOpsMineRouteImport.update({
-  id: '/ops/mine',
-  path: '/ops/mine',
-  getParentRoute: () => AuthenticatedRoute,
-} as any)
-const AuthenticatedOpsListeRoute = AuthenticatedOpsListeRouteImport.update({
-  id: '/ops/liste',
-  path: '/ops/liste',
-  getParentRoute: () => AuthenticatedRoute,
-} as any)
-const AuthenticatedOpsKalenderRoute =
-  AuthenticatedOpsKalenderRouteImport.update({
-    id: '/ops/kalender',
-    path: '/ops/kalender',
-    getParentRoute: () => AuthenticatedRoute,
-  } as any)
-const AuthenticatedMissionsUuidRoute =
-  AuthenticatedMissionsUuidRouteImport.update({
-    id: '/missions/$uuid',
-    path: '/missions/$uuid',
-    getParentRoute: () => AuthenticatedRoute,
-  } as any)
-const AuthenticatedMaterialienRefRoute =
-  AuthenticatedMaterialienRefRouteImport.update({
-    id: '/materialien/$ref',
-    path: '/materialien/$ref',
-    getParentRoute: () => AuthenticatedRoute,
-  } as any)
-const AuthenticatedMarketplaceNewRoute =
-  AuthenticatedMarketplaceNewRouteImport.update({
-    id: '/marketplace/new',
-    path: '/marketplace/new',
-    getParentRoute: () => AuthenticatedRoute,
-  } as any)
-const AuthenticatedMarketplaceMineRoute =
-  AuthenticatedMarketplaceMineRouteImport.update({
-    id: '/marketplace/mine',
-    path: '/marketplace/mine',
-    getParentRoute: () => AuthenticatedRoute,
-  } as any)
-const AuthenticatedMarketplaceIdRoute =
-  AuthenticatedMarketplaceIdRouteImport.update({
-    id: '/marketplace/$id',
-    path: '/marketplace/$id',
-    getParentRoute: () => AuthenticatedRoute,
-  } as any)
-const AuthenticatedLoadoutEditorCompareRoute =
-  AuthenticatedLoadoutEditorCompareRouteImport.update({
-    id: '/loadout-editor/compare',
-    path: '/loadout-editor/compare',
-    getParentRoute: () => AuthenticatedRoute,
-  } as any)
-const AuthenticatedLoadoutEditorSlugRoute =
-  AuthenticatedLoadoutEditorSlugRouteImport.update({
-    id: '/loadout-editor/$slug',
-    path: '/loadout-editor/$slug',
-    getParentRoute: () => AuthenticatedRoute,
-  } as any)
-const AuthenticatedItemsRefRoute = AuthenticatedItemsRefRouteImport.update({
-  id: '/items/$ref',
-  path: '/items/$ref',
-  getParentRoute: () => AuthenticatedRoute,
-} as any)
-const AuthenticatedHandelVerkaufRoute =
-  AuthenticatedHandelVerkaufRouteImport.update({
-    id: '/handel/verkauf',
-    path: '/handel/verkauf',
-    getParentRoute: () => AuthenticatedRoute,
-  } as any)
-const AuthenticatedHandelRoutenplanerRoute =
-  AuthenticatedHandelRoutenplanerRouteImport.update({
-    id: '/handel/routenplaner',
-    path: '/handel/routenplaner',
-    getParentRoute: () => AuthenticatedRoute,
-  } as any)
-const AuthenticatedFarmListsNewRoute =
-  AuthenticatedFarmListsNewRouteImport.update({
-    id: '/farm-lists/new',
-    path: '/farm-lists/new',
-    getParentRoute: () => AuthenticatedRoute,
-  } as any)
-const AuthenticatedFarmListsIdRoute =
-  AuthenticatedFarmListsIdRouteImport.update({
-    id: '/farm-lists/$id',
-    path: '/farm-lists/$id',
-    getParentRoute: () => AuthenticatedRoute,
-  } as any)
-const AuthenticatedCraftingHistorieRoute =
-  AuthenticatedCraftingHistorieRouteImport.update({
-    id: '/crafting/historie',
-    path: '/crafting/historie',
-    getParentRoute: () => AuthenticatedRoute,
-  } as any)
-const AuthenticatedBoardNewRoute = AuthenticatedBoardNewRouteImport.update({
-  id: '/board/new',
-  path: '/board/new',
-  getParentRoute: () => AuthenticatedRoute,
-} as any)
-const AuthenticatedBlueprintsIdRoute =
-  AuthenticatedBlueprintsIdRouteImport.update({
-    id: '/blueprints/$id',
-    path: '/blueprints/$id',
-    getParentRoute: () => AuthenticatedRoute,
-  } as any)
-const AuthenticatedAdminUsersRoute = AuthenticatedAdminUsersRouteImport.update({
-  id: '/users',
-  path: '/users',
-  getParentRoute: () => AuthenticatedAdminRoute,
-} as any)
-const AuthenticatedAdminSyncRoute = AuthenticatedAdminSyncRouteImport.update({
-  id: '/sync',
-  path: '/sync',
-  getParentRoute: () => AuthenticatedAdminRoute,
-} as any)
-const AuthenticatedAdminShipCatalogRoute =
-  AuthenticatedAdminShipCatalogRouteImport.update({
-    id: '/ship-catalog',
-    path: '/ship-catalog',
-    getParentRoute: () => AuthenticatedAdminRoute,
-  } as any)
-const AuthenticatedAdminOrgsRoute = AuthenticatedAdminOrgsRouteImport.update({
-  id: '/orgs',
-  path: '/orgs',
-  getParentRoute: () => AuthenticatedAdminRoute,
-} as any)
-const AuthenticatedAdminMissionsRoute =
-  AuthenticatedAdminMissionsRouteImport.update({
-    id: '/missions',
-    path: '/missions',
-    getParentRoute: () => AuthenticatedAdminRoute,
-  } as any)
-const AuthenticatedAdminGlobalLoadoutsRoute =
-  AuthenticatedAdminGlobalLoadoutsRouteImport.update({
-    id: '/global-loadouts',
-    path: '/global-loadouts',
-    getParentRoute: () => AuthenticatedAdminRoute,
-  } as any)
-const AuthenticatedAdminGewinnspieleRoute =
-  AuthenticatedAdminGewinnspieleRouteImport.update({
-    id: '/gewinnspiele',
-    path: '/gewinnspiele',
     getParentRoute: () => AuthenticatedAdminRoute,
   } as any)
 const AuthenticatedAdminDiscordAktivitaetRoute =
@@ -702,69 +359,446 @@ const AuthenticatedAdminDiscordAktivitaetRoute =
     path: '/discord-aktivitaet',
     getParentRoute: () => AuthenticatedAdminRoute,
   } as any)
-const AuthenticatedAdminDiscordRoute =
-  AuthenticatedAdminDiscordRouteImport.update({
-    id: '/discord',
-    path: '/discord',
+const AuthenticatedAdminGewinnspieleRoute =
+  AuthenticatedAdminGewinnspieleRouteImport.update({
+    id: '/gewinnspiele',
+    path: '/gewinnspiele',
     getParentRoute: () => AuthenticatedAdminRoute,
   } as any)
-const AuthenticatedAdminAuditRoute = AuthenticatedAdminAuditRouteImport.update({
-  id: '/audit',
-  path: '/audit',
+const AuthenticatedAdminGlobalLoadoutsRoute =
+  AuthenticatedAdminGlobalLoadoutsRouteImport.update({
+    id: '/global-loadouts',
+    path: '/global-loadouts',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
+const AuthenticatedAdminMissionsRoute =
+  AuthenticatedAdminMissionsRouteImport.update({
+    id: '/missions',
+    path: '/missions',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
+const AuthenticatedAdminOrgsRoute = AuthenticatedAdminOrgsRouteImport.update({
+  id: '/orgs',
+  path: '/orgs',
   getParentRoute: () => AuthenticatedAdminRoute,
 } as any)
+const AuthenticatedAdminShipCatalogRoute =
+  AuthenticatedAdminShipCatalogRouteImport.update({
+    id: '/ship-catalog',
+    path: '/ship-catalog',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
+const AuthenticatedAdminSyncRoute = AuthenticatedAdminSyncRouteImport.update({
+  id: '/sync',
+  path: '/sync',
+  getParentRoute: () => AuthenticatedAdminRoute,
+} as any)
+const AuthenticatedAdminUsersRoute = AuthenticatedAdminUsersRouteImport.update({
+  id: '/users',
+  path: '/users',
+  getParentRoute: () => AuthenticatedAdminRoute,
+} as any)
+const AuthenticatedBlueprintsIndexRoute =
+  AuthenticatedBlueprintsIndexRouteImport.update({
+    id: '/blueprints/',
+    path: '/blueprints/',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
+const AuthenticatedBlueprintsIdRoute =
+  AuthenticatedBlueprintsIdRouteImport.update({
+    id: '/blueprints/$id',
+    path: '/blueprints/$id',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
+const AuthenticatedBoardIndexRoute = AuthenticatedBoardIndexRouteImport.update({
+  id: '/board/',
+  path: '/board/',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
+const AuthenticatedBoardNewRoute = AuthenticatedBoardNewRouteImport.update({
+  id: '/board/new',
+  path: '/board/new',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
+const AuthenticatedCraftingIndexRoute =
+  AuthenticatedCraftingIndexRouteImport.update({
+    id: '/crafting/',
+    path: '/crafting/',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
+const AuthenticatedCraftingHistorieRoute =
+  AuthenticatedCraftingHistorieRouteImport.update({
+    id: '/crafting/historie',
+    path: '/crafting/historie',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
+const AuthenticatedFarmListsIndexRoute =
+  AuthenticatedFarmListsIndexRouteImport.update({
+    id: '/farm-lists/',
+    path: '/farm-lists/',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
+const AuthenticatedFarmListsIdRoute =
+  AuthenticatedFarmListsIdRouteImport.update({
+    id: '/farm-lists/$id',
+    path: '/farm-lists/$id',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
+const AuthenticatedFarmListsNewRoute =
+  AuthenticatedFarmListsNewRouteImport.update({
+    id: '/farm-lists/new',
+    path: '/farm-lists/new',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
+const AuthenticatedHandelIndexRoute =
+  AuthenticatedHandelIndexRouteImport.update({
+    id: '/handel/',
+    path: '/handel/',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
+const AuthenticatedHandelRoutenplanerRoute =
+  AuthenticatedHandelRoutenplanerRouteImport.update({
+    id: '/handel/routenplaner',
+    path: '/handel/routenplaner',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
+const AuthenticatedHandelVerkaufRoute =
+  AuthenticatedHandelVerkaufRouteImport.update({
+    id: '/handel/verkauf',
+    path: '/handel/verkauf',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
+const AuthenticatedItemsIndexRoute = AuthenticatedItemsIndexRouteImport.update({
+  id: '/items/',
+  path: '/items/',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
+const AuthenticatedItemsRefRoute = AuthenticatedItemsRefRouteImport.update({
+  id: '/items/$ref',
+  path: '/items/$ref',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
+const AuthenticatedLoadoutEditorIndexRoute =
+  AuthenticatedLoadoutEditorIndexRouteImport.update({
+    id: '/loadout-editor/',
+    path: '/loadout-editor/',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
+const AuthenticatedLoadoutEditorSlugRoute =
+  AuthenticatedLoadoutEditorSlugRouteImport.update({
+    id: '/loadout-editor/$slug',
+    path: '/loadout-editor/$slug',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
+const AuthenticatedLoadoutEditorCompareRoute =
+  AuthenticatedLoadoutEditorCompareRouteImport.update({
+    id: '/loadout-editor/compare',
+    path: '/loadout-editor/compare',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
+const AuthenticatedMarketplaceIndexRoute =
+  AuthenticatedMarketplaceIndexRouteImport.update({
+    id: '/marketplace/',
+    path: '/marketplace/',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
+const AuthenticatedMarketplaceIdRoute =
+  AuthenticatedMarketplaceIdRouteImport.update({
+    id: '/marketplace/$id',
+    path: '/marketplace/$id',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
+const AuthenticatedMarketplaceMineRoute =
+  AuthenticatedMarketplaceMineRouteImport.update({
+    id: '/marketplace/mine',
+    path: '/marketplace/mine',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
+const AuthenticatedMarketplaceNewRoute =
+  AuthenticatedMarketplaceNewRouteImport.update({
+    id: '/marketplace/new',
+    path: '/marketplace/new',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
+const AuthenticatedMaterialienIndexRoute =
+  AuthenticatedMaterialienIndexRouteImport.update({
+    id: '/materialien/',
+    path: '/materialien/',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
+const AuthenticatedMaterialienRefRoute =
+  AuthenticatedMaterialienRefRouteImport.update({
+    id: '/materialien/$ref',
+    path: '/materialien/$ref',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
+const AuthenticatedMissionsIndexRoute =
+  AuthenticatedMissionsIndexRouteImport.update({
+    id: '/missions/',
+    path: '/missions/',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
+const AuthenticatedMissionsUuidRoute =
+  AuthenticatedMissionsUuidRouteImport.update({
+    id: '/missions/$uuid',
+    path: '/missions/$uuid',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
+const AuthenticatedOpsIndexRoute = AuthenticatedOpsIndexRouteImport.update({
+  id: '/ops/',
+  path: '/ops/',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
+const AuthenticatedOpsKalenderRoute =
+  AuthenticatedOpsKalenderRouteImport.update({
+    id: '/ops/kalender',
+    path: '/ops/kalender',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
+const AuthenticatedOpsListeRoute = AuthenticatedOpsListeRouteImport.update({
+  id: '/ops/liste',
+  path: '/ops/liste',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
+const AuthenticatedOpsMineRoute = AuthenticatedOpsMineRouteImport.update({
+  id: '/ops/mine',
+  path: '/ops/mine',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
+const AuthenticatedOpsNewRoute = AuthenticatedOpsNewRouteImport.update({
+  id: '/ops/new',
+  path: '/ops/new',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
+const AuthenticatedOrgaIndexRoute = AuthenticatedOrgaIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AuthenticatedOrgaRoute,
+} as any)
+const AuthenticatedOrgaBestellenRoute =
+  AuthenticatedOrgaBestellenRouteImport.update({
+    id: '/bestellen',
+    path: '/bestellen',
+    getParentRoute: () => AuthenticatedOrgaRoute,
+  } as any)
+const AuthenticatedOrgaBestellungenRoute =
+  AuthenticatedOrgaBestellungenRouteImport.update({
+    id: '/bestellungen',
+    path: '/bestellungen',
+    getParentRoute: () => AuthenticatedOrgaRoute,
+  } as any)
+const AuthenticatedOrgaDiscordRoute =
+  AuthenticatedOrgaDiscordRouteImport.update({
+    id: '/discord',
+    path: '/discord',
+    getParentRoute: () => AuthenticatedOrgaRoute,
+  } as any)
+const AuthenticatedOrgaDiscordRollenRoute =
+  AuthenticatedOrgaDiscordRollenRouteImport.update({
+    id: '/discord-rollen',
+    path: '/discord-rollen',
+    getParentRoute: () => AuthenticatedOrgaRoute,
+  } as any)
+const AuthenticatedOrgaEinstellungenRoute =
+  AuthenticatedOrgaEinstellungenRouteImport.update({
+    id: '/einstellungen',
+    path: '/einstellungen',
+    getParentRoute: () => AuthenticatedOrgaRoute,
+  } as any)
+const AuthenticatedOrgaFlotteRoute = AuthenticatedOrgaFlotteRouteImport.update({
+  id: '/flotte',
+  path: '/flotte',
+  getParentRoute: () => AuthenticatedOrgaRoute,
+} as any)
+const AuthenticatedOrgaKasseRoute = AuthenticatedOrgaKasseRouteImport.update({
+  id: '/kasse',
+  path: '/kasse',
+  getParentRoute: () => AuthenticatedOrgaRoute,
+} as any)
+const AuthenticatedOrgaLagerRoute = AuthenticatedOrgaLagerRouteImport.update({
+  id: '/lager',
+  path: '/lager',
+  getParentRoute: () => AuthenticatedOrgaRoute,
+} as any)
+const AuthenticatedOrgaMitgliederRoute =
+  AuthenticatedOrgaMitgliederRouteImport.update({
+    id: '/mitglieder',
+    path: '/mitglieder',
+    getParentRoute: () => AuthenticatedOrgaRoute,
+  } as any)
+const AuthenticatedOrgaRollenRoute = AuthenticatedOrgaRollenRouteImport.update({
+  id: '/rollen',
+  path: '/rollen',
+  getParentRoute: () => AuthenticatedOrgaRoute,
+} as any)
+const AuthenticatedOrgaSeiteRoute = AuthenticatedOrgaSeiteRouteImport.update({
+  id: '/seite',
+  path: '/seite',
+  getParentRoute: () => AuthenticatedOrgaRoute,
+} as any)
+const AuthenticatedOrgaShopRoute = AuthenticatedOrgaShopRouteImport.update({
+  id: '/shop',
+  path: '/shop',
+  getParentRoute: () => AuthenticatedOrgaRoute,
+} as any)
+const AuthenticatedSchiffSlugRoute = AuthenticatedSchiffSlugRouteImport.update({
+  id: '/schiff/$slug',
+  path: '/schiff/$slug',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
+const AuthenticatedSchiffskomponentenIndexRoute =
+  AuthenticatedSchiffskomponentenIndexRouteImport.update({
+    id: '/schiffskomponenten/',
+    path: '/schiffskomponenten/',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
+const AuthenticatedSchiffskomponentenRefRoute =
+  AuthenticatedSchiffskomponentenRefRouteImport.update({
+    id: '/schiffskomponenten/$ref',
+    path: '/schiffskomponenten/$ref',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
+const ApiPublicImgRoute = ApiPublicImgRouteImport.update({
+  id: '/api/public/img',
+  path: '/api/public/img',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicRealtimeRoute = ApiPublicRealtimeRouteImport.update({
+  id: '/api/public/realtime',
+  path: '/api/public/realtime',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicRestRoute = ApiPublicRestRouteImport.update({
+  id: '/api/public/rest',
+  path: '/api/public/rest',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicRsiDiagRoute = ApiPublicRsiDiagRouteImport.update({
+  id: '/api/public/rsi-diag',
+  path: '/api/public/rsi-diag',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicStorageUploadRoute = ApiPublicStorageUploadRouteImport.update({
+  id: '/api/public/storage-upload',
+  path: '/api/public/storage-upload',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicTreasuryChartRoute = ApiPublicTreasuryChartRouteImport.update({
+  id: '/api/public/treasury-chart',
+  path: '/api/public/treasury-chart',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CompanionPairCodeRoute = CompanionPairCodeRouteImport.update({
+  id: '/companion/pair/$code',
+  path: '/companion/pair/$code',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OSlugIndexRoute = OSlugIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => OSlugRoute,
+} as any)
+const OSlugFlotteRoute = OSlugFlotteRouteImport.update({
+  id: '/flotte',
+  path: '/flotte',
+  getParentRoute: () => OSlugRoute,
+} as any)
+const OSlugKalenderRoute = OSlugKalenderRouteImport.update({
+  id: '/kalender',
+  path: '/kalender',
+  getParentRoute: () => OSlugRoute,
+} as any)
+const OSlugShopRoute = OSlugShopRouteImport.update({
+  id: '/shop',
+  path: '/shop',
+  getParentRoute: () => OSlugRoute,
+} as any)
+const AuthenticatedFarmListsJoinTokenRoute =
+  AuthenticatedFarmListsJoinTokenRouteImport.update({
+    id: '/farm-lists/join/$token',
+    path: '/farm-lists/join/$token',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
+const AuthenticatedHandelCommoditySlugRoute =
+  AuthenticatedHandelCommoditySlugRouteImport.update({
+    id: '/handel/commodity/$slug',
+    path: '/handel/commodity/$slug',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
 const AuthenticatedMarketplaceIdIndexRoute =
   AuthenticatedMarketplaceIdIndexRouteImport.update({
     id: '/',
     path: '/',
     getParentRoute: () => AuthenticatedMarketplaceIdRoute,
   } as any)
-const ApiPublicHooksTreasuryMonthlyRoute =
-  ApiPublicHooksTreasuryMonthlyRouteImport.update({
-    id: '/api/public/hooks/treasury-monthly',
-    path: '/api/public/hooks/treasury-monthly',
+const AuthenticatedMarketplaceIdEditRoute =
+  AuthenticatedMarketplaceIdEditRouteImport.update({
+    id: '/edit',
+    path: '/edit',
+    getParentRoute: () => AuthenticatedMarketplaceIdRoute,
+  } as any)
+const AuthenticatedOpsSlugEditRoute =
+  AuthenticatedOpsSlugEditRouteImport.update({
+    id: '/ops/$slug/edit',
+    path: '/ops/$slug/edit',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
+const ApiPublicAdminImportRoute = ApiPublicAdminImportRouteImport.update({
+  id: '/api/public/admin/import',
+  path: '/api/public/admin/import',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicAuthBetaLoginRoute = ApiPublicAuthBetaLoginRouteImport.update({
+  id: '/api/public/auth/beta-login',
+  path: '/api/public/auth/beta-login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicAuthLogoutRoute = ApiPublicAuthLogoutRouteImport.update({
+  id: '/api/public/auth/logout',
+  path: '/api/public/auth/logout',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicAuthRefreshRoute = ApiPublicAuthRefreshRouteImport.update({
+  id: '/api/public/auth/refresh',
+  path: '/api/public/auth/refresh',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicAuthUserRoute = ApiPublicAuthUserRouteImport.update({
+  id: '/api/public/auth/user',
+  path: '/api/public/auth/user',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicAuthVerifyRoute = ApiPublicAuthVerifyRouteImport.update({
+  id: '/api/public/auth/verify',
+  path: '/api/public/auth/verify',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicCompanionSplatRoute = ApiPublicCompanionSplatRouteImport.update({
+  id: '/api/public/companion/$',
+  path: '/api/public/companion/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicHooksDiscordBotRoute =
+  ApiPublicHooksDiscordBotRouteImport.update({
+    id: '/api/public/hooks/discord-bot',
+    path: '/api/public/hooks/discord-bot',
     getParentRoute: () => rootRouteImport,
   } as any)
-const ApiPublicHooksSyncWikiItemsRoute =
-  ApiPublicHooksSyncWikiItemsRouteImport.update({
-    id: '/api/public/hooks/sync-wiki-items',
-    path: '/api/public/hooks/sync-wiki-items',
+const ApiPublicHooksGiveawaysTickRoute =
+  ApiPublicHooksGiveawaysTickRouteImport.update({
+    id: '/api/public/hooks/giveaways-tick',
+    path: '/api/public/hooks/giveaways-tick',
     getParentRoute: () => rootRouteImport,
   } as any)
-const ApiPublicHooksSyncWikiBlueprintsRoute =
-  ApiPublicHooksSyncWikiBlueprintsRouteImport.update({
-    id: '/api/public/hooks/sync-wiki-blueprints',
-    path: '/api/public/hooks/sync-wiki-blueprints',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const ApiPublicHooksSyncUserFleetyardsRoute =
-  ApiPublicHooksSyncUserFleetyardsRouteImport.update({
-    id: '/api/public/hooks/sync-user-fleetyards',
-    path: '/api/public/hooks/sync-user-fleetyards',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const ApiPublicHooksSyncStockLoadoutsWikiRoute =
-  ApiPublicHooksSyncStockLoadoutsWikiRouteImport.update({
-    id: '/api/public/hooks/sync-stock-loadouts-wiki',
-    path: '/api/public/hooks/sync-stock-loadouts-wiki',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const ApiPublicHooksSyncShipPricesRoute =
-  ApiPublicHooksSyncShipPricesRouteImport.update({
-    id: '/api/public/hooks/sync-ship-prices',
-    path: '/api/public/hooks/sync-ship-prices',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const ApiPublicHooksSyncShipComponentsRoute =
-  ApiPublicHooksSyncShipComponentsRouteImport.update({
-    id: '/api/public/hooks/sync-ship-components',
-    path: '/api/public/hooks/sync-ship-components',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const ApiPublicHooksSyncShipCatalogRoute =
-  ApiPublicHooksSyncShipCatalogRouteImport.update({
-    id: '/api/public/hooks/sync-ship-catalog',
-    path: '/api/public/hooks/sync-ship-catalog',
+const ApiPublicHooksSyncFleetRoute = ApiPublicHooksSyncFleetRouteImport.update({
+  id: '/api/public/hooks/sync-fleet',
+  path: '/api/public/hooks/sync-fleet',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicHooksSyncMaterialSourcesRoute =
+  ApiPublicHooksSyncMaterialSourcesRouteImport.update({
+    id: '/api/public/hooks/sync-material-sources',
+    path: '/api/public/hooks/sync-material-sources',
     getParentRoute: () => rootRouteImport,
   } as any)
 const ApiPublicHooksSyncSccrafterRoute =
@@ -773,104 +807,58 @@ const ApiPublicHooksSyncSccrafterRoute =
     path: '/api/public/hooks/sync-sccrafter',
     getParentRoute: () => rootRouteImport,
   } as any)
-const ApiPublicHooksSyncMaterialSourcesRoute =
-  ApiPublicHooksSyncMaterialSourcesRouteImport.update({
-    id: '/api/public/hooks/sync-material-sources',
-    path: '/api/public/hooks/sync-material-sources',
+const ApiPublicHooksSyncShipCatalogRoute =
+  ApiPublicHooksSyncShipCatalogRouteImport.update({
+    id: '/api/public/hooks/sync-ship-catalog',
+    path: '/api/public/hooks/sync-ship-catalog',
     getParentRoute: () => rootRouteImport,
   } as any)
-const ApiPublicHooksSyncFleetRoute = ApiPublicHooksSyncFleetRouteImport.update({
-  id: '/api/public/hooks/sync-fleet',
-  path: '/api/public/hooks/sync-fleet',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiPublicHooksGiveawaysTickRoute =
-  ApiPublicHooksGiveawaysTickRouteImport.update({
-    id: '/api/public/hooks/giveaways-tick',
-    path: '/api/public/hooks/giveaways-tick',
+const ApiPublicHooksSyncShipComponentsRoute =
+  ApiPublicHooksSyncShipComponentsRouteImport.update({
+    id: '/api/public/hooks/sync-ship-components',
+    path: '/api/public/hooks/sync-ship-components',
     getParentRoute: () => rootRouteImport,
   } as any)
-const ApiPublicHooksDiscordBotRoute =
-  ApiPublicHooksDiscordBotRouteImport.update({
-    id: '/api/public/hooks/discord-bot',
-    path: '/api/public/hooks/discord-bot',
+const ApiPublicHooksSyncShipPricesRoute =
+  ApiPublicHooksSyncShipPricesRouteImport.update({
+    id: '/api/public/hooks/sync-ship-prices',
+    path: '/api/public/hooks/sync-ship-prices',
     getParentRoute: () => rootRouteImport,
   } as any)
-const ApiPublicCompanionSplatRoute = ApiPublicCompanionSplatRouteImport.update({
-  id: '/api/public/companion/$',
-  path: '/api/public/companion/$',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiPublicAuthVerifyRoute = ApiPublicAuthVerifyRouteImport.update({
-  id: '/api/public/auth/verify',
-  path: '/api/public/auth/verify',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiPublicAuthUserRoute = ApiPublicAuthUserRouteImport.update({
-  id: '/api/public/auth/user',
-  path: '/api/public/auth/user',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiPublicAuthRefreshRoute = ApiPublicAuthRefreshRouteImport.update({
-  id: '/api/public/auth/refresh',
-  path: '/api/public/auth/refresh',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiPublicAuthLogoutRoute = ApiPublicAuthLogoutRouteImport.update({
-  id: '/api/public/auth/logout',
-  path: '/api/public/auth/logout',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiPublicAuthBetaLoginRoute = ApiPublicAuthBetaLoginRouteImport.update({
-  id: '/api/public/auth/beta-login',
-  path: '/api/public/auth/beta-login',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiPublicAdminImportRoute = ApiPublicAdminImportRouteImport.update({
-  id: '/api/public/admin/import',
-  path: '/api/public/admin/import',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AuthenticatedOpsSlugEditRoute =
-  AuthenticatedOpsSlugEditRouteImport.update({
-    id: '/ops/$slug/edit',
-    path: '/ops/$slug/edit',
-    getParentRoute: () => AuthenticatedRoute,
-  } as any)
-const AuthenticatedMarketplaceIdEditRoute =
-  AuthenticatedMarketplaceIdEditRouteImport.update({
-    id: '/edit',
-    path: '/edit',
-    getParentRoute: () => AuthenticatedMarketplaceIdRoute,
-  } as any)
-const AuthenticatedHandelCommoditySlugRoute =
-  AuthenticatedHandelCommoditySlugRouteImport.update({
-    id: '/handel/commodity/$slug',
-    path: '/handel/commodity/$slug',
-    getParentRoute: () => AuthenticatedRoute,
-  } as any)
-const AuthenticatedFarmListsJoinTokenRoute =
-  AuthenticatedFarmListsJoinTokenRouteImport.update({
-    id: '/farm-lists/join/$token',
-    path: '/farm-lists/join/$token',
-    getParentRoute: () => AuthenticatedRoute,
-  } as any)
-const ApiPublicStorageBucketSplatRoute =
-  ApiPublicStorageBucketSplatRouteImport.update({
-    id: '/api/public/storage/$bucket/$',
-    path: '/api/public/storage/$bucket/$',
+const ApiPublicHooksSyncStockLoadoutsWikiRoute =
+  ApiPublicHooksSyncStockLoadoutsWikiRouteImport.update({
+    id: '/api/public/hooks/sync-stock-loadouts-wiki',
+    path: '/api/public/hooks/sync-stock-loadouts-wiki',
     getParentRoute: () => rootRouteImport,
   } as any)
-const ApiPublicOrgLogoOrgIdFilenameRoute =
-  ApiPublicOrgLogoOrgIdFilenameRouteImport.update({
-    id: '/api/public/org-logo/$orgId/$filename',
-    path: '/api/public/org-logo/$orgId/$filename',
+const ApiPublicHooksSyncUserFleetyardsRoute =
+  ApiPublicHooksSyncUserFleetyardsRouteImport.update({
+    id: '/api/public/hooks/sync-user-fleetyards',
+    path: '/api/public/hooks/sync-user-fleetyards',
     getParentRoute: () => rootRouteImport,
   } as any)
-const ApiPublicAvatarUserIdFilenameRoute =
-  ApiPublicAvatarUserIdFilenameRouteImport.update({
-    id: '/api/public/avatar/$userId/$filename',
-    path: '/api/public/avatar/$userId/$filename',
+const ApiPublicHooksSyncWikiBlueprintsRoute =
+  ApiPublicHooksSyncWikiBlueprintsRouteImport.update({
+    id: '/api/public/hooks/sync-wiki-blueprints',
+    path: '/api/public/hooks/sync-wiki-blueprints',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicHooksSyncWikiItemsRoute =
+  ApiPublicHooksSyncWikiItemsRouteImport.update({
+    id: '/api/public/hooks/sync-wiki-items',
+    path: '/api/public/hooks/sync-wiki-items',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicHooksTreasuryMonthlyRoute =
+  ApiPublicHooksTreasuryMonthlyRouteImport.update({
+    id: '/api/public/hooks/treasury-monthly',
+    path: '/api/public/hooks/treasury-monthly',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicAuthDiscordCallbackRoute =
+  ApiPublicAuthDiscordCallbackRouteImport.update({
+    id: '/api/public/auth/discord/callback',
+    path: '/api/public/auth/discord/callback',
     getParentRoute: () => rootRouteImport,
   } as any)
 const ApiPublicAuthDiscordStartRoute =
@@ -879,10 +867,22 @@ const ApiPublicAuthDiscordStartRoute =
     path: '/api/public/auth/discord/start',
     getParentRoute: () => rootRouteImport,
   } as any)
-const ApiPublicAuthDiscordCallbackRoute =
-  ApiPublicAuthDiscordCallbackRouteImport.update({
-    id: '/api/public/auth/discord/callback',
-    path: '/api/public/auth/discord/callback',
+const ApiPublicAvatarUserIdFilenameRoute =
+  ApiPublicAvatarUserIdFilenameRouteImport.update({
+    id: '/api/public/avatar/$userId/$filename',
+    path: '/api/public/avatar/$userId/$filename',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicOrgLogoOrgIdFilenameRoute =
+  ApiPublicOrgLogoOrgIdFilenameRouteImport.update({
+    id: '/api/public/org-logo/$orgId/$filename',
+    path: '/api/public/org-logo/$orgId/$filename',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicStorageBucketSplatRoute =
+  ApiPublicStorageBucketSplatRouteImport.update({
+    id: '/api/public/storage/$bucket/$',
+    path: '/api/public/storage/$bucket/$',
     getParentRoute: () => rootRouteImport,
   } as any)
 
@@ -1758,53 +1758,11 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/shop': {
-      id: '/shop'
-      path: '/shop'
-      fullPath: '/shop'
-      preLoaderRoute: typeof ShopRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/schiffskatalog': {
-      id: '/schiffskatalog'
-      path: '/schiffskatalog'
-      fullPath: '/schiffskatalog'
-      preLoaderRoute: typeof SchiffskatalogRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/login': {
-      id: '/login'
-      path: '/login'
-      fullPath: '/login'
-      preLoaderRoute: typeof LoginRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/kalender': {
-      id: '/kalender'
-      path: '/kalender'
-      fullPath: '/kalender'
-      preLoaderRoute: typeof KalenderRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/home2': {
-      id: '/home2'
-      path: '/home2'
-      fullPath: '/home2'
-      preLoaderRoute: typeof Home2RouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/handbuch': {
-      id: '/handbuch'
-      path: '/handbuch'
-      fullPath: '/handbuch'
-      preLoaderRoute: typeof HandbuchRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/bewerbung': {
-      id: '/bewerbung'
-      path: '/bewerbung'
-      fullPath: '/bewerbung'
-      preLoaderRoute: typeof BewerbungRouteImport
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated': {
@@ -1814,200 +1772,60 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
+    '/bewerbung': {
+      id: '/bewerbung'
+      path: '/bewerbung'
+      fullPath: '/bewerbung'
+      preLoaderRoute: typeof BewerbungRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/home2/': {
-      id: '/home2/'
-      path: '/'
-      fullPath: '/home2/'
-      preLoaderRoute: typeof Home2IndexRouteImport
-      parentRoute: typeof Home2Route
-    }
-    '/flotte/': {
-      id: '/flotte/'
-      path: '/flotte'
-      fullPath: '/flotte/'
-      preLoaderRoute: typeof FlotteIndexRouteImport
+    '/handbuch': {
+      id: '/handbuch'
+      path: '/handbuch'
+      fullPath: '/handbuch'
+      preLoaderRoute: typeof HandbuchRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/ops/$slug': {
-      id: '/ops/$slug'
-      path: '/ops/$slug'
-      fullPath: '/ops/$slug'
-      preLoaderRoute: typeof OpsSlugRouteImport
+    '/home2': {
+      id: '/home2'
+      path: '/home2'
+      fullPath: '/home2'
+      preLoaderRoute: typeof Home2RouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/o/$slug': {
-      id: '/o/$slug'
-      path: '/o/$slug'
-      fullPath: '/o/$slug'
-      preLoaderRoute: typeof OSlugRouteImport
+    '/kalender': {
+      id: '/kalender'
+      path: '/kalender'
+      fullPath: '/kalender'
+      preLoaderRoute: typeof KalenderRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/loadout/$token': {
-      id: '/loadout/$token'
-      path: '/loadout/$token'
-      fullPath: '/loadout/$token'
-      preLoaderRoute: typeof LoadoutTokenRouteImport
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/l/$data': {
-      id: '/l/$data'
-      path: '/l/$data'
-      fullPath: '/l/$data'
-      preLoaderRoute: typeof LDataRouteImport
+    '/schiffskatalog': {
+      id: '/schiffskatalog'
+      path: '/schiffskatalog'
+      fullPath: '/schiffskatalog'
+      preLoaderRoute: typeof SchiffskatalogRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/home2/struktur': {
-      id: '/home2/struktur'
-      path: '/struktur'
-      fullPath: '/home2/struktur'
-      preLoaderRoute: typeof Home2StrukturRouteImport
-      parentRoute: typeof Home2Route
-    }
-    '/home2/orgas': {
-      id: '/home2/orgas'
-      path: '/orgas'
-      fullPath: '/home2/orgas'
-      preLoaderRoute: typeof Home2OrgasRouteImport
-      parentRoute: typeof Home2Route
-    }
-    '/home2/operationen': {
-      id: '/home2/operationen'
-      path: '/operationen'
-      fullPath: '/home2/operationen'
-      preLoaderRoute: typeof Home2OperationenRouteImport
-      parentRoute: typeof Home2Route
-    }
-    '/home2/mitgliedschaft': {
-      id: '/home2/mitgliedschaft'
-      path: '/mitgliedschaft'
-      fullPath: '/home2/mitgliedschaft'
-      preLoaderRoute: typeof Home2MitgliedschaftRouteImport
-      parentRoute: typeof Home2Route
-    }
-    '/home2/einsatzbereiche': {
-      id: '/home2/einsatzbereiche'
-      path: '/einsatzbereiche'
-      fullPath: '/home2/einsatzbereiche'
-      preLoaderRoute: typeof Home2EinsatzbereicheRouteImport
-      parentRoute: typeof Home2Route
-    }
-    '/home2/community': {
-      id: '/home2/community'
-      path: '/community'
-      fullPath: '/home2/community'
-      preLoaderRoute: typeof Home2CommunityRouteImport
-      parentRoute: typeof Home2Route
-    }
-    '/home2/allianz': {
-      id: '/home2/allianz'
-      path: '/allianz'
-      fullPath: '/home2/allianz'
-      preLoaderRoute: typeof Home2AllianzRouteImport
-      parentRoute: typeof Home2Route
-    }
-    '/flotte/$slug': {
-      id: '/flotte/$slug'
-      path: '/flotte/$slug'
-      fullPath: '/flotte/$slug'
-      preLoaderRoute: typeof FlotteSlugRouteImport
+    '/shop': {
+      id: '/shop'
+      path: '/shop'
+      fullPath: '/shop'
+      preLoaderRoute: typeof ShopRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/board/$code': {
-      id: '/board/$code'
-      path: '/board/$code'
-      fullPath: '/board/$code'
-      preLoaderRoute: typeof BoardCodeRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/auth/discord': {
-      id: '/auth/discord'
-      path: '/auth/discord'
-      fullPath: '/auth/discord'
-      preLoaderRoute: typeof AuthDiscordRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/_authenticated/schiffe': {
-      id: '/_authenticated/schiffe'
-      path: '/schiffe'
-      fullPath: '/schiffe'
-      preLoaderRoute: typeof AuthenticatedSchiffeRouteImport
-      parentRoute: typeof AuthenticatedRoute
-    }
-    '/_authenticated/profil': {
-      id: '/_authenticated/profil'
-      path: '/profil'
-      fullPath: '/profil'
-      preLoaderRoute: typeof AuthenticatedProfilRouteImport
-      parentRoute: typeof AuthenticatedRoute
-    }
-    '/_authenticated/planer': {
-      id: '/_authenticated/planer'
-      path: '/planer'
-      fullPath: '/planer'
-      preLoaderRoute: typeof AuthenticatedPlanerRouteImport
-      parentRoute: typeof AuthenticatedRoute
-    }
-    '/_authenticated/orga': {
-      id: '/_authenticated/orga'
-      path: '/orga'
-      fullPath: '/orga'
-      preLoaderRoute: typeof AuthenticatedOrgaRouteImport
-      parentRoute: typeof AuthenticatedRoute
-    }
-    '/_authenticated/onboarding': {
-      id: '/_authenticated/onboarding'
-      path: '/onboarding'
-      fullPath: '/onboarding'
-      preLoaderRoute: typeof AuthenticatedOnboardingRouteImport
-      parentRoute: typeof AuthenticatedRoute
-    }
-    '/_authenticated/meine-flotte': {
-      id: '/_authenticated/meine-flotte'
-      path: '/meine-flotte'
-      fullPath: '/meine-flotte'
-      preLoaderRoute: typeof AuthenticatedMeineFlotteRouteImport
-      parentRoute: typeof AuthenticatedRoute
-    }
-    '/_authenticated/loadouts': {
-      id: '/_authenticated/loadouts'
-      path: '/loadouts'
-      fullPath: '/loadouts'
-      preLoaderRoute: typeof AuthenticatedLoadoutsRouteImport
-      parentRoute: typeof AuthenticatedRoute
-    }
-    '/_authenticated/inventar': {
-      id: '/_authenticated/inventar'
-      path: '/inventar'
-      fullPath: '/inventar'
-      preLoaderRoute: typeof AuthenticatedInventarRouteImport
-      parentRoute: typeof AuthenticatedRoute
-    }
-    '/_authenticated/gewinnspiele': {
-      id: '/_authenticated/gewinnspiele'
-      path: '/gewinnspiele'
-      fullPath: '/gewinnspiele'
-      preLoaderRoute: typeof AuthenticatedGewinnspieleRouteImport
-      parentRoute: typeof AuthenticatedRoute
-    }
-    '/_authenticated/einkauf': {
-      id: '/_authenticated/einkauf'
-      path: '/einkauf'
-      fullPath: '/einkauf'
-      preLoaderRoute: typeof AuthenticatedEinkaufRouteImport
-      parentRoute: typeof AuthenticatedRoute
-    }
-    '/_authenticated/dashboard': {
-      id: '/_authenticated/dashboard'
-      path: '/dashboard'
-      fullPath: '/dashboard'
-      preLoaderRoute: typeof AuthenticatedDashboardRouteImport
+    '/_authenticated/admin': {
+      id: '/_authenticated/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AuthenticatedAdminRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
     '/_authenticated/companion': {
@@ -2017,480 +1835,200 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedCompanionRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
-    '/_authenticated/admin': {
-      id: '/_authenticated/admin'
-      path: '/admin'
-      fullPath: '/admin'
-      preLoaderRoute: typeof AuthenticatedAdminRouteImport
+    '/_authenticated/dashboard': {
+      id: '/_authenticated/dashboard'
+      path: '/dashboard'
+      fullPath: '/dashboard'
+      preLoaderRoute: typeof AuthenticatedDashboardRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
-    '/o/$slug/': {
-      id: '/o/$slug/'
+    '/_authenticated/einkauf': {
+      id: '/_authenticated/einkauf'
+      path: '/einkauf'
+      fullPath: '/einkauf'
+      preLoaderRoute: typeof AuthenticatedEinkaufRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/gewinnspiele': {
+      id: '/_authenticated/gewinnspiele'
+      path: '/gewinnspiele'
+      fullPath: '/gewinnspiele'
+      preLoaderRoute: typeof AuthenticatedGewinnspieleRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/inventar': {
+      id: '/_authenticated/inventar'
+      path: '/inventar'
+      fullPath: '/inventar'
+      preLoaderRoute: typeof AuthenticatedInventarRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/loadouts': {
+      id: '/_authenticated/loadouts'
+      path: '/loadouts'
+      fullPath: '/loadouts'
+      preLoaderRoute: typeof AuthenticatedLoadoutsRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/meine-flotte': {
+      id: '/_authenticated/meine-flotte'
+      path: '/meine-flotte'
+      fullPath: '/meine-flotte'
+      preLoaderRoute: typeof AuthenticatedMeineFlotteRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/onboarding': {
+      id: '/_authenticated/onboarding'
+      path: '/onboarding'
+      fullPath: '/onboarding'
+      preLoaderRoute: typeof AuthenticatedOnboardingRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/orga': {
+      id: '/_authenticated/orga'
+      path: '/orga'
+      fullPath: '/orga'
+      preLoaderRoute: typeof AuthenticatedOrgaRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/planer': {
+      id: '/_authenticated/planer'
+      path: '/planer'
+      fullPath: '/planer'
+      preLoaderRoute: typeof AuthenticatedPlanerRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/profil': {
+      id: '/_authenticated/profil'
+      path: '/profil'
+      fullPath: '/profil'
+      preLoaderRoute: typeof AuthenticatedProfilRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/schiffe': {
+      id: '/_authenticated/schiffe'
+      path: '/schiffe'
+      fullPath: '/schiffe'
+      preLoaderRoute: typeof AuthenticatedSchiffeRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/auth/discord': {
+      id: '/auth/discord'
+      path: '/auth/discord'
+      fullPath: '/auth/discord'
+      preLoaderRoute: typeof AuthDiscordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/board/$code': {
+      id: '/board/$code'
+      path: '/board/$code'
+      fullPath: '/board/$code'
+      preLoaderRoute: typeof BoardCodeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/flotte/': {
+      id: '/flotte/'
+      path: '/flotte'
+      fullPath: '/flotte/'
+      preLoaderRoute: typeof FlotteIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/flotte/$slug': {
+      id: '/flotte/$slug'
+      path: '/flotte/$slug'
+      fullPath: '/flotte/$slug'
+      preLoaderRoute: typeof FlotteSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/home2/': {
+      id: '/home2/'
       path: '/'
-      fullPath: '/o/$slug/'
-      preLoaderRoute: typeof OSlugIndexRouteImport
-      parentRoute: typeof OSlugRoute
+      fullPath: '/home2/'
+      preLoaderRoute: typeof Home2IndexRouteImport
+      parentRoute: typeof Home2Route
     }
-    '/_authenticated/schiffskomponenten/': {
-      id: '/_authenticated/schiffskomponenten/'
-      path: '/schiffskomponenten'
-      fullPath: '/schiffskomponenten/'
-      preLoaderRoute: typeof AuthenticatedSchiffskomponentenIndexRouteImport
-      parentRoute: typeof AuthenticatedRoute
+    '/home2/allianz': {
+      id: '/home2/allianz'
+      path: '/allianz'
+      fullPath: '/home2/allianz'
+      preLoaderRoute: typeof Home2AllianzRouteImport
+      parentRoute: typeof Home2Route
     }
-    '/_authenticated/orga/': {
-      id: '/_authenticated/orga/'
-      path: '/'
-      fullPath: '/orga/'
-      preLoaderRoute: typeof AuthenticatedOrgaIndexRouteImport
-      parentRoute: typeof AuthenticatedOrgaRoute
+    '/home2/community': {
+      id: '/home2/community'
+      path: '/community'
+      fullPath: '/home2/community'
+      preLoaderRoute: typeof Home2CommunityRouteImport
+      parentRoute: typeof Home2Route
     }
-    '/_authenticated/ops/': {
-      id: '/_authenticated/ops/'
-      path: '/ops'
-      fullPath: '/ops/'
-      preLoaderRoute: typeof AuthenticatedOpsIndexRouteImport
-      parentRoute: typeof AuthenticatedRoute
+    '/home2/einsatzbereiche': {
+      id: '/home2/einsatzbereiche'
+      path: '/einsatzbereiche'
+      fullPath: '/home2/einsatzbereiche'
+      preLoaderRoute: typeof Home2EinsatzbereicheRouteImport
+      parentRoute: typeof Home2Route
     }
-    '/_authenticated/missions/': {
-      id: '/_authenticated/missions/'
-      path: '/missions'
-      fullPath: '/missions/'
-      preLoaderRoute: typeof AuthenticatedMissionsIndexRouteImport
-      parentRoute: typeof AuthenticatedRoute
+    '/home2/mitgliedschaft': {
+      id: '/home2/mitgliedschaft'
+      path: '/mitgliedschaft'
+      fullPath: '/home2/mitgliedschaft'
+      preLoaderRoute: typeof Home2MitgliedschaftRouteImport
+      parentRoute: typeof Home2Route
     }
-    '/_authenticated/materialien/': {
-      id: '/_authenticated/materialien/'
-      path: '/materialien'
-      fullPath: '/materialien/'
-      preLoaderRoute: typeof AuthenticatedMaterialienIndexRouteImport
-      parentRoute: typeof AuthenticatedRoute
+    '/home2/operationen': {
+      id: '/home2/operationen'
+      path: '/operationen'
+      fullPath: '/home2/operationen'
+      preLoaderRoute: typeof Home2OperationenRouteImport
+      parentRoute: typeof Home2Route
     }
-    '/_authenticated/marketplace/': {
-      id: '/_authenticated/marketplace/'
-      path: '/marketplace'
-      fullPath: '/marketplace/'
-      preLoaderRoute: typeof AuthenticatedMarketplaceIndexRouteImport
-      parentRoute: typeof AuthenticatedRoute
+    '/home2/orgas': {
+      id: '/home2/orgas'
+      path: '/orgas'
+      fullPath: '/home2/orgas'
+      preLoaderRoute: typeof Home2OrgasRouteImport
+      parentRoute: typeof Home2Route
     }
-    '/_authenticated/loadout-editor/': {
-      id: '/_authenticated/loadout-editor/'
-      path: '/loadout-editor'
-      fullPath: '/loadout-editor/'
-      preLoaderRoute: typeof AuthenticatedLoadoutEditorIndexRouteImport
-      parentRoute: typeof AuthenticatedRoute
+    '/home2/struktur': {
+      id: '/home2/struktur'
+      path: '/struktur'
+      fullPath: '/home2/struktur'
+      preLoaderRoute: typeof Home2StrukturRouteImport
+      parentRoute: typeof Home2Route
     }
-    '/_authenticated/items/': {
-      id: '/_authenticated/items/'
-      path: '/items'
-      fullPath: '/items/'
-      preLoaderRoute: typeof AuthenticatedItemsIndexRouteImport
-      parentRoute: typeof AuthenticatedRoute
+    '/l/$data': {
+      id: '/l/$data'
+      path: '/l/$data'
+      fullPath: '/l/$data'
+      preLoaderRoute: typeof LDataRouteImport
+      parentRoute: typeof rootRouteImport
     }
-    '/_authenticated/handel/': {
-      id: '/_authenticated/handel/'
-      path: '/handel'
-      fullPath: '/handel/'
-      preLoaderRoute: typeof AuthenticatedHandelIndexRouteImport
-      parentRoute: typeof AuthenticatedRoute
+    '/loadout/$token': {
+      id: '/loadout/$token'
+      path: '/loadout/$token'
+      fullPath: '/loadout/$token'
+      preLoaderRoute: typeof LoadoutTokenRouteImport
+      parentRoute: typeof rootRouteImport
     }
-    '/_authenticated/farm-lists/': {
-      id: '/_authenticated/farm-lists/'
-      path: '/farm-lists'
-      fullPath: '/farm-lists/'
-      preLoaderRoute: typeof AuthenticatedFarmListsIndexRouteImport
-      parentRoute: typeof AuthenticatedRoute
+    '/o/$slug': {
+      id: '/o/$slug'
+      path: '/o/$slug'
+      fullPath: '/o/$slug'
+      preLoaderRoute: typeof OSlugRouteImport
+      parentRoute: typeof rootRouteImport
     }
-    '/_authenticated/crafting/': {
-      id: '/_authenticated/crafting/'
-      path: '/crafting'
-      fullPath: '/crafting/'
-      preLoaderRoute: typeof AuthenticatedCraftingIndexRouteImport
-      parentRoute: typeof AuthenticatedRoute
-    }
-    '/_authenticated/board/': {
-      id: '/_authenticated/board/'
-      path: '/board'
-      fullPath: '/board/'
-      preLoaderRoute: typeof AuthenticatedBoardIndexRouteImport
-      parentRoute: typeof AuthenticatedRoute
-    }
-    '/_authenticated/blueprints/': {
-      id: '/_authenticated/blueprints/'
-      path: '/blueprints'
-      fullPath: '/blueprints/'
-      preLoaderRoute: typeof AuthenticatedBlueprintsIndexRouteImport
-      parentRoute: typeof AuthenticatedRoute
+    '/ops/$slug': {
+      id: '/ops/$slug'
+      path: '/ops/$slug'
+      fullPath: '/ops/$slug'
+      preLoaderRoute: typeof OpsSlugRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/_authenticated/admin/': {
       id: '/_authenticated/admin/'
       path: '/'
       fullPath: '/admin/'
       preLoaderRoute: typeof AuthenticatedAdminIndexRouteImport
-      parentRoute: typeof AuthenticatedAdminRoute
-    }
-    '/o/$slug/shop': {
-      id: '/o/$slug/shop'
-      path: '/shop'
-      fullPath: '/o/$slug/shop'
-      preLoaderRoute: typeof OSlugShopRouteImport
-      parentRoute: typeof OSlugRoute
-    }
-    '/o/$slug/kalender': {
-      id: '/o/$slug/kalender'
-      path: '/kalender'
-      fullPath: '/o/$slug/kalender'
-      preLoaderRoute: typeof OSlugKalenderRouteImport
-      parentRoute: typeof OSlugRoute
-    }
-    '/o/$slug/flotte': {
-      id: '/o/$slug/flotte'
-      path: '/flotte'
-      fullPath: '/o/$slug/flotte'
-      preLoaderRoute: typeof OSlugFlotteRouteImport
-      parentRoute: typeof OSlugRoute
-    }
-    '/companion/pair/$code': {
-      id: '/companion/pair/$code'
-      path: '/companion/pair/$code'
-      fullPath: '/companion/pair/$code'
-      preLoaderRoute: typeof CompanionPairCodeRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/public/treasury-chart': {
-      id: '/api/public/treasury-chart'
-      path: '/api/public/treasury-chart'
-      fullPath: '/api/public/treasury-chart'
-      preLoaderRoute: typeof ApiPublicTreasuryChartRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/public/storage-upload': {
-      id: '/api/public/storage-upload'
-      path: '/api/public/storage-upload'
-      fullPath: '/api/public/storage-upload'
-      preLoaderRoute: typeof ApiPublicStorageUploadRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/public/rsi-diag': {
-      id: '/api/public/rsi-diag'
-      path: '/api/public/rsi-diag'
-      fullPath: '/api/public/rsi-diag'
-      preLoaderRoute: typeof ApiPublicRsiDiagRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/public/rest': {
-      id: '/api/public/rest'
-      path: '/api/public/rest'
-      fullPath: '/api/public/rest'
-      preLoaderRoute: typeof ApiPublicRestRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/public/realtime': {
-      id: '/api/public/realtime'
-      path: '/api/public/realtime'
-      fullPath: '/api/public/realtime'
-      preLoaderRoute: typeof ApiPublicRealtimeRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/public/img': {
-      id: '/api/public/img'
-      path: '/api/public/img'
-      fullPath: '/api/public/img'
-      preLoaderRoute: typeof ApiPublicImgRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/_authenticated/schiffskomponenten/$ref': {
-      id: '/_authenticated/schiffskomponenten/$ref'
-      path: '/schiffskomponenten/$ref'
-      fullPath: '/schiffskomponenten/$ref'
-      preLoaderRoute: typeof AuthenticatedSchiffskomponentenRefRouteImport
-      parentRoute: typeof AuthenticatedRoute
-    }
-    '/_authenticated/schiff/$slug': {
-      id: '/_authenticated/schiff/$slug'
-      path: '/schiff/$slug'
-      fullPath: '/schiff/$slug'
-      preLoaderRoute: typeof AuthenticatedSchiffSlugRouteImport
-      parentRoute: typeof AuthenticatedRoute
-    }
-    '/_authenticated/orga/shop': {
-      id: '/_authenticated/orga/shop'
-      path: '/shop'
-      fullPath: '/orga/shop'
-      preLoaderRoute: typeof AuthenticatedOrgaShopRouteImport
-      parentRoute: typeof AuthenticatedOrgaRoute
-    }
-    '/_authenticated/orga/seite': {
-      id: '/_authenticated/orga/seite'
-      path: '/seite'
-      fullPath: '/orga/seite'
-      preLoaderRoute: typeof AuthenticatedOrgaSeiteRouteImport
-      parentRoute: typeof AuthenticatedOrgaRoute
-    }
-    '/_authenticated/orga/rollen': {
-      id: '/_authenticated/orga/rollen'
-      path: '/rollen'
-      fullPath: '/orga/rollen'
-      preLoaderRoute: typeof AuthenticatedOrgaRollenRouteImport
-      parentRoute: typeof AuthenticatedOrgaRoute
-    }
-    '/_authenticated/orga/mitglieder': {
-      id: '/_authenticated/orga/mitglieder'
-      path: '/mitglieder'
-      fullPath: '/orga/mitglieder'
-      preLoaderRoute: typeof AuthenticatedOrgaMitgliederRouteImport
-      parentRoute: typeof AuthenticatedOrgaRoute
-    }
-    '/_authenticated/orga/lager': {
-      id: '/_authenticated/orga/lager'
-      path: '/lager'
-      fullPath: '/orga/lager'
-      preLoaderRoute: typeof AuthenticatedOrgaLagerRouteImport
-      parentRoute: typeof AuthenticatedOrgaRoute
-    }
-    '/_authenticated/orga/kasse': {
-      id: '/_authenticated/orga/kasse'
-      path: '/kasse'
-      fullPath: '/orga/kasse'
-      preLoaderRoute: typeof AuthenticatedOrgaKasseRouteImport
-      parentRoute: typeof AuthenticatedOrgaRoute
-    }
-    '/_authenticated/orga/flotte': {
-      id: '/_authenticated/orga/flotte'
-      path: '/flotte'
-      fullPath: '/orga/flotte'
-      preLoaderRoute: typeof AuthenticatedOrgaFlotteRouteImport
-      parentRoute: typeof AuthenticatedOrgaRoute
-    }
-    '/_authenticated/orga/einstellungen': {
-      id: '/_authenticated/orga/einstellungen'
-      path: '/einstellungen'
-      fullPath: '/orga/einstellungen'
-      preLoaderRoute: typeof AuthenticatedOrgaEinstellungenRouteImport
-      parentRoute: typeof AuthenticatedOrgaRoute
-    }
-    '/_authenticated/orga/discord-rollen': {
-      id: '/_authenticated/orga/discord-rollen'
-      path: '/discord-rollen'
-      fullPath: '/orga/discord-rollen'
-      preLoaderRoute: typeof AuthenticatedOrgaDiscordRollenRouteImport
-      parentRoute: typeof AuthenticatedOrgaRoute
-    }
-    '/_authenticated/orga/discord': {
-      id: '/_authenticated/orga/discord'
-      path: '/discord'
-      fullPath: '/orga/discord'
-      preLoaderRoute: typeof AuthenticatedOrgaDiscordRouteImport
-      parentRoute: typeof AuthenticatedOrgaRoute
-    }
-    '/_authenticated/orga/bestellungen': {
-      id: '/_authenticated/orga/bestellungen'
-      path: '/bestellungen'
-      fullPath: '/orga/bestellungen'
-      preLoaderRoute: typeof AuthenticatedOrgaBestellungenRouteImport
-      parentRoute: typeof AuthenticatedOrgaRoute
-    }
-    '/_authenticated/orga/bestellen': {
-      id: '/_authenticated/orga/bestellen'
-      path: '/bestellen'
-      fullPath: '/orga/bestellen'
-      preLoaderRoute: typeof AuthenticatedOrgaBestellenRouteImport
-      parentRoute: typeof AuthenticatedOrgaRoute
-    }
-    '/_authenticated/ops/new': {
-      id: '/_authenticated/ops/new'
-      path: '/ops/new'
-      fullPath: '/ops/new'
-      preLoaderRoute: typeof AuthenticatedOpsNewRouteImport
-      parentRoute: typeof AuthenticatedRoute
-    }
-    '/_authenticated/ops/mine': {
-      id: '/_authenticated/ops/mine'
-      path: '/ops/mine'
-      fullPath: '/ops/mine'
-      preLoaderRoute: typeof AuthenticatedOpsMineRouteImport
-      parentRoute: typeof AuthenticatedRoute
-    }
-    '/_authenticated/ops/liste': {
-      id: '/_authenticated/ops/liste'
-      path: '/ops/liste'
-      fullPath: '/ops/liste'
-      preLoaderRoute: typeof AuthenticatedOpsListeRouteImport
-      parentRoute: typeof AuthenticatedRoute
-    }
-    '/_authenticated/ops/kalender': {
-      id: '/_authenticated/ops/kalender'
-      path: '/ops/kalender'
-      fullPath: '/ops/kalender'
-      preLoaderRoute: typeof AuthenticatedOpsKalenderRouteImport
-      parentRoute: typeof AuthenticatedRoute
-    }
-    '/_authenticated/missions/$uuid': {
-      id: '/_authenticated/missions/$uuid'
-      path: '/missions/$uuid'
-      fullPath: '/missions/$uuid'
-      preLoaderRoute: typeof AuthenticatedMissionsUuidRouteImport
-      parentRoute: typeof AuthenticatedRoute
-    }
-    '/_authenticated/materialien/$ref': {
-      id: '/_authenticated/materialien/$ref'
-      path: '/materialien/$ref'
-      fullPath: '/materialien/$ref'
-      preLoaderRoute: typeof AuthenticatedMaterialienRefRouteImport
-      parentRoute: typeof AuthenticatedRoute
-    }
-    '/_authenticated/marketplace/new': {
-      id: '/_authenticated/marketplace/new'
-      path: '/marketplace/new'
-      fullPath: '/marketplace/new'
-      preLoaderRoute: typeof AuthenticatedMarketplaceNewRouteImport
-      parentRoute: typeof AuthenticatedRoute
-    }
-    '/_authenticated/marketplace/mine': {
-      id: '/_authenticated/marketplace/mine'
-      path: '/marketplace/mine'
-      fullPath: '/marketplace/mine'
-      preLoaderRoute: typeof AuthenticatedMarketplaceMineRouteImport
-      parentRoute: typeof AuthenticatedRoute
-    }
-    '/_authenticated/marketplace/$id': {
-      id: '/_authenticated/marketplace/$id'
-      path: '/marketplace/$id'
-      fullPath: '/marketplace/$id'
-      preLoaderRoute: typeof AuthenticatedMarketplaceIdRouteImport
-      parentRoute: typeof AuthenticatedRoute
-    }
-    '/_authenticated/loadout-editor/compare': {
-      id: '/_authenticated/loadout-editor/compare'
-      path: '/loadout-editor/compare'
-      fullPath: '/loadout-editor/compare'
-      preLoaderRoute: typeof AuthenticatedLoadoutEditorCompareRouteImport
-      parentRoute: typeof AuthenticatedRoute
-    }
-    '/_authenticated/loadout-editor/$slug': {
-      id: '/_authenticated/loadout-editor/$slug'
-      path: '/loadout-editor/$slug'
-      fullPath: '/loadout-editor/$slug'
-      preLoaderRoute: typeof AuthenticatedLoadoutEditorSlugRouteImport
-      parentRoute: typeof AuthenticatedRoute
-    }
-    '/_authenticated/items/$ref': {
-      id: '/_authenticated/items/$ref'
-      path: '/items/$ref'
-      fullPath: '/items/$ref'
-      preLoaderRoute: typeof AuthenticatedItemsRefRouteImport
-      parentRoute: typeof AuthenticatedRoute
-    }
-    '/_authenticated/handel/verkauf': {
-      id: '/_authenticated/handel/verkauf'
-      path: '/handel/verkauf'
-      fullPath: '/handel/verkauf'
-      preLoaderRoute: typeof AuthenticatedHandelVerkaufRouteImport
-      parentRoute: typeof AuthenticatedRoute
-    }
-    '/_authenticated/handel/routenplaner': {
-      id: '/_authenticated/handel/routenplaner'
-      path: '/handel/routenplaner'
-      fullPath: '/handel/routenplaner'
-      preLoaderRoute: typeof AuthenticatedHandelRoutenplanerRouteImport
-      parentRoute: typeof AuthenticatedRoute
-    }
-    '/_authenticated/farm-lists/new': {
-      id: '/_authenticated/farm-lists/new'
-      path: '/farm-lists/new'
-      fullPath: '/farm-lists/new'
-      preLoaderRoute: typeof AuthenticatedFarmListsNewRouteImport
-      parentRoute: typeof AuthenticatedRoute
-    }
-    '/_authenticated/farm-lists/$id': {
-      id: '/_authenticated/farm-lists/$id'
-      path: '/farm-lists/$id'
-      fullPath: '/farm-lists/$id'
-      preLoaderRoute: typeof AuthenticatedFarmListsIdRouteImport
-      parentRoute: typeof AuthenticatedRoute
-    }
-    '/_authenticated/crafting/historie': {
-      id: '/_authenticated/crafting/historie'
-      path: '/crafting/historie'
-      fullPath: '/crafting/historie'
-      preLoaderRoute: typeof AuthenticatedCraftingHistorieRouteImport
-      parentRoute: typeof AuthenticatedRoute
-    }
-    '/_authenticated/board/new': {
-      id: '/_authenticated/board/new'
-      path: '/board/new'
-      fullPath: '/board/new'
-      preLoaderRoute: typeof AuthenticatedBoardNewRouteImport
-      parentRoute: typeof AuthenticatedRoute
-    }
-    '/_authenticated/blueprints/$id': {
-      id: '/_authenticated/blueprints/$id'
-      path: '/blueprints/$id'
-      fullPath: '/blueprints/$id'
-      preLoaderRoute: typeof AuthenticatedBlueprintsIdRouteImport
-      parentRoute: typeof AuthenticatedRoute
-    }
-    '/_authenticated/admin/users': {
-      id: '/_authenticated/admin/users'
-      path: '/users'
-      fullPath: '/admin/users'
-      preLoaderRoute: typeof AuthenticatedAdminUsersRouteImport
-      parentRoute: typeof AuthenticatedAdminRoute
-    }
-    '/_authenticated/admin/sync': {
-      id: '/_authenticated/admin/sync'
-      path: '/sync'
-      fullPath: '/admin/sync'
-      preLoaderRoute: typeof AuthenticatedAdminSyncRouteImport
-      parentRoute: typeof AuthenticatedAdminRoute
-    }
-    '/_authenticated/admin/ship-catalog': {
-      id: '/_authenticated/admin/ship-catalog'
-      path: '/ship-catalog'
-      fullPath: '/admin/ship-catalog'
-      preLoaderRoute: typeof AuthenticatedAdminShipCatalogRouteImport
-      parentRoute: typeof AuthenticatedAdminRoute
-    }
-    '/_authenticated/admin/orgs': {
-      id: '/_authenticated/admin/orgs'
-      path: '/orgs'
-      fullPath: '/admin/orgs'
-      preLoaderRoute: typeof AuthenticatedAdminOrgsRouteImport
-      parentRoute: typeof AuthenticatedAdminRoute
-    }
-    '/_authenticated/admin/missions': {
-      id: '/_authenticated/admin/missions'
-      path: '/missions'
-      fullPath: '/admin/missions'
-      preLoaderRoute: typeof AuthenticatedAdminMissionsRouteImport
-      parentRoute: typeof AuthenticatedAdminRoute
-    }
-    '/_authenticated/admin/global-loadouts': {
-      id: '/_authenticated/admin/global-loadouts'
-      path: '/global-loadouts'
-      fullPath: '/admin/global-loadouts'
-      preLoaderRoute: typeof AuthenticatedAdminGlobalLoadoutsRouteImport
-      parentRoute: typeof AuthenticatedAdminRoute
-    }
-    '/_authenticated/admin/gewinnspiele': {
-      id: '/_authenticated/admin/gewinnspiele'
-      path: '/gewinnspiele'
-      fullPath: '/admin/gewinnspiele'
-      preLoaderRoute: typeof AuthenticatedAdminGewinnspieleRouteImport
-      parentRoute: typeof AuthenticatedAdminRoute
-    }
-    '/_authenticated/admin/discord-aktivitaet': {
-      id: '/_authenticated/admin/discord-aktivitaet'
-      path: '/discord-aktivitaet'
-      fullPath: '/admin/discord-aktivitaet'
-      preLoaderRoute: typeof AuthenticatedAdminDiscordAktivitaetRouteImport
-      parentRoute: typeof AuthenticatedAdminRoute
-    }
-    '/_authenticated/admin/discord': {
-      id: '/_authenticated/admin/discord'
-      path: '/discord'
-      fullPath: '/admin/discord'
-      preLoaderRoute: typeof AuthenticatedAdminDiscordRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
     '/_authenticated/admin/audit': {
@@ -2500,6 +2038,482 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminAuditRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
+    '/_authenticated/admin/discord': {
+      id: '/_authenticated/admin/discord'
+      path: '/discord'
+      fullPath: '/admin/discord'
+      preLoaderRoute: typeof AuthenticatedAdminDiscordRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
+    '/_authenticated/admin/discord-aktivitaet': {
+      id: '/_authenticated/admin/discord-aktivitaet'
+      path: '/discord-aktivitaet'
+      fullPath: '/admin/discord-aktivitaet'
+      preLoaderRoute: typeof AuthenticatedAdminDiscordAktivitaetRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
+    '/_authenticated/admin/gewinnspiele': {
+      id: '/_authenticated/admin/gewinnspiele'
+      path: '/gewinnspiele'
+      fullPath: '/admin/gewinnspiele'
+      preLoaderRoute: typeof AuthenticatedAdminGewinnspieleRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
+    '/_authenticated/admin/global-loadouts': {
+      id: '/_authenticated/admin/global-loadouts'
+      path: '/global-loadouts'
+      fullPath: '/admin/global-loadouts'
+      preLoaderRoute: typeof AuthenticatedAdminGlobalLoadoutsRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
+    '/_authenticated/admin/missions': {
+      id: '/_authenticated/admin/missions'
+      path: '/missions'
+      fullPath: '/admin/missions'
+      preLoaderRoute: typeof AuthenticatedAdminMissionsRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
+    '/_authenticated/admin/orgs': {
+      id: '/_authenticated/admin/orgs'
+      path: '/orgs'
+      fullPath: '/admin/orgs'
+      preLoaderRoute: typeof AuthenticatedAdminOrgsRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
+    '/_authenticated/admin/ship-catalog': {
+      id: '/_authenticated/admin/ship-catalog'
+      path: '/ship-catalog'
+      fullPath: '/admin/ship-catalog'
+      preLoaderRoute: typeof AuthenticatedAdminShipCatalogRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
+    '/_authenticated/admin/sync': {
+      id: '/_authenticated/admin/sync'
+      path: '/sync'
+      fullPath: '/admin/sync'
+      preLoaderRoute: typeof AuthenticatedAdminSyncRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
+    '/_authenticated/admin/users': {
+      id: '/_authenticated/admin/users'
+      path: '/users'
+      fullPath: '/admin/users'
+      preLoaderRoute: typeof AuthenticatedAdminUsersRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
+    '/_authenticated/blueprints/': {
+      id: '/_authenticated/blueprints/'
+      path: '/blueprints'
+      fullPath: '/blueprints/'
+      preLoaderRoute: typeof AuthenticatedBlueprintsIndexRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/blueprints/$id': {
+      id: '/_authenticated/blueprints/$id'
+      path: '/blueprints/$id'
+      fullPath: '/blueprints/$id'
+      preLoaderRoute: typeof AuthenticatedBlueprintsIdRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/board/': {
+      id: '/_authenticated/board/'
+      path: '/board'
+      fullPath: '/board/'
+      preLoaderRoute: typeof AuthenticatedBoardIndexRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/board/new': {
+      id: '/_authenticated/board/new'
+      path: '/board/new'
+      fullPath: '/board/new'
+      preLoaderRoute: typeof AuthenticatedBoardNewRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/crafting/': {
+      id: '/_authenticated/crafting/'
+      path: '/crafting'
+      fullPath: '/crafting/'
+      preLoaderRoute: typeof AuthenticatedCraftingIndexRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/crafting/historie': {
+      id: '/_authenticated/crafting/historie'
+      path: '/crafting/historie'
+      fullPath: '/crafting/historie'
+      preLoaderRoute: typeof AuthenticatedCraftingHistorieRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/farm-lists/': {
+      id: '/_authenticated/farm-lists/'
+      path: '/farm-lists'
+      fullPath: '/farm-lists/'
+      preLoaderRoute: typeof AuthenticatedFarmListsIndexRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/farm-lists/$id': {
+      id: '/_authenticated/farm-lists/$id'
+      path: '/farm-lists/$id'
+      fullPath: '/farm-lists/$id'
+      preLoaderRoute: typeof AuthenticatedFarmListsIdRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/farm-lists/new': {
+      id: '/_authenticated/farm-lists/new'
+      path: '/farm-lists/new'
+      fullPath: '/farm-lists/new'
+      preLoaderRoute: typeof AuthenticatedFarmListsNewRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/handel/': {
+      id: '/_authenticated/handel/'
+      path: '/handel'
+      fullPath: '/handel/'
+      preLoaderRoute: typeof AuthenticatedHandelIndexRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/handel/routenplaner': {
+      id: '/_authenticated/handel/routenplaner'
+      path: '/handel/routenplaner'
+      fullPath: '/handel/routenplaner'
+      preLoaderRoute: typeof AuthenticatedHandelRoutenplanerRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/handel/verkauf': {
+      id: '/_authenticated/handel/verkauf'
+      path: '/handel/verkauf'
+      fullPath: '/handel/verkauf'
+      preLoaderRoute: typeof AuthenticatedHandelVerkaufRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/items/': {
+      id: '/_authenticated/items/'
+      path: '/items'
+      fullPath: '/items/'
+      preLoaderRoute: typeof AuthenticatedItemsIndexRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/items/$ref': {
+      id: '/_authenticated/items/$ref'
+      path: '/items/$ref'
+      fullPath: '/items/$ref'
+      preLoaderRoute: typeof AuthenticatedItemsRefRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/loadout-editor/': {
+      id: '/_authenticated/loadout-editor/'
+      path: '/loadout-editor'
+      fullPath: '/loadout-editor/'
+      preLoaderRoute: typeof AuthenticatedLoadoutEditorIndexRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/loadout-editor/$slug': {
+      id: '/_authenticated/loadout-editor/$slug'
+      path: '/loadout-editor/$slug'
+      fullPath: '/loadout-editor/$slug'
+      preLoaderRoute: typeof AuthenticatedLoadoutEditorSlugRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/loadout-editor/compare': {
+      id: '/_authenticated/loadout-editor/compare'
+      path: '/loadout-editor/compare'
+      fullPath: '/loadout-editor/compare'
+      preLoaderRoute: typeof AuthenticatedLoadoutEditorCompareRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/marketplace/': {
+      id: '/_authenticated/marketplace/'
+      path: '/marketplace'
+      fullPath: '/marketplace/'
+      preLoaderRoute: typeof AuthenticatedMarketplaceIndexRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/marketplace/$id': {
+      id: '/_authenticated/marketplace/$id'
+      path: '/marketplace/$id'
+      fullPath: '/marketplace/$id'
+      preLoaderRoute: typeof AuthenticatedMarketplaceIdRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/marketplace/mine': {
+      id: '/_authenticated/marketplace/mine'
+      path: '/marketplace/mine'
+      fullPath: '/marketplace/mine'
+      preLoaderRoute: typeof AuthenticatedMarketplaceMineRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/marketplace/new': {
+      id: '/_authenticated/marketplace/new'
+      path: '/marketplace/new'
+      fullPath: '/marketplace/new'
+      preLoaderRoute: typeof AuthenticatedMarketplaceNewRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/materialien/': {
+      id: '/_authenticated/materialien/'
+      path: '/materialien'
+      fullPath: '/materialien/'
+      preLoaderRoute: typeof AuthenticatedMaterialienIndexRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/materialien/$ref': {
+      id: '/_authenticated/materialien/$ref'
+      path: '/materialien/$ref'
+      fullPath: '/materialien/$ref'
+      preLoaderRoute: typeof AuthenticatedMaterialienRefRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/missions/': {
+      id: '/_authenticated/missions/'
+      path: '/missions'
+      fullPath: '/missions/'
+      preLoaderRoute: typeof AuthenticatedMissionsIndexRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/missions/$uuid': {
+      id: '/_authenticated/missions/$uuid'
+      path: '/missions/$uuid'
+      fullPath: '/missions/$uuid'
+      preLoaderRoute: typeof AuthenticatedMissionsUuidRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/ops/': {
+      id: '/_authenticated/ops/'
+      path: '/ops'
+      fullPath: '/ops/'
+      preLoaderRoute: typeof AuthenticatedOpsIndexRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/ops/kalender': {
+      id: '/_authenticated/ops/kalender'
+      path: '/ops/kalender'
+      fullPath: '/ops/kalender'
+      preLoaderRoute: typeof AuthenticatedOpsKalenderRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/ops/liste': {
+      id: '/_authenticated/ops/liste'
+      path: '/ops/liste'
+      fullPath: '/ops/liste'
+      preLoaderRoute: typeof AuthenticatedOpsListeRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/ops/mine': {
+      id: '/_authenticated/ops/mine'
+      path: '/ops/mine'
+      fullPath: '/ops/mine'
+      preLoaderRoute: typeof AuthenticatedOpsMineRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/ops/new': {
+      id: '/_authenticated/ops/new'
+      path: '/ops/new'
+      fullPath: '/ops/new'
+      preLoaderRoute: typeof AuthenticatedOpsNewRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/orga/': {
+      id: '/_authenticated/orga/'
+      path: '/'
+      fullPath: '/orga/'
+      preLoaderRoute: typeof AuthenticatedOrgaIndexRouteImport
+      parentRoute: typeof AuthenticatedOrgaRoute
+    }
+    '/_authenticated/orga/bestellen': {
+      id: '/_authenticated/orga/bestellen'
+      path: '/bestellen'
+      fullPath: '/orga/bestellen'
+      preLoaderRoute: typeof AuthenticatedOrgaBestellenRouteImport
+      parentRoute: typeof AuthenticatedOrgaRoute
+    }
+    '/_authenticated/orga/bestellungen': {
+      id: '/_authenticated/orga/bestellungen'
+      path: '/bestellungen'
+      fullPath: '/orga/bestellungen'
+      preLoaderRoute: typeof AuthenticatedOrgaBestellungenRouteImport
+      parentRoute: typeof AuthenticatedOrgaRoute
+    }
+    '/_authenticated/orga/discord': {
+      id: '/_authenticated/orga/discord'
+      path: '/discord'
+      fullPath: '/orga/discord'
+      preLoaderRoute: typeof AuthenticatedOrgaDiscordRouteImport
+      parentRoute: typeof AuthenticatedOrgaRoute
+    }
+    '/_authenticated/orga/discord-rollen': {
+      id: '/_authenticated/orga/discord-rollen'
+      path: '/discord-rollen'
+      fullPath: '/orga/discord-rollen'
+      preLoaderRoute: typeof AuthenticatedOrgaDiscordRollenRouteImport
+      parentRoute: typeof AuthenticatedOrgaRoute
+    }
+    '/_authenticated/orga/einstellungen': {
+      id: '/_authenticated/orga/einstellungen'
+      path: '/einstellungen'
+      fullPath: '/orga/einstellungen'
+      preLoaderRoute: typeof AuthenticatedOrgaEinstellungenRouteImport
+      parentRoute: typeof AuthenticatedOrgaRoute
+    }
+    '/_authenticated/orga/flotte': {
+      id: '/_authenticated/orga/flotte'
+      path: '/flotte'
+      fullPath: '/orga/flotte'
+      preLoaderRoute: typeof AuthenticatedOrgaFlotteRouteImport
+      parentRoute: typeof AuthenticatedOrgaRoute
+    }
+    '/_authenticated/orga/kasse': {
+      id: '/_authenticated/orga/kasse'
+      path: '/kasse'
+      fullPath: '/orga/kasse'
+      preLoaderRoute: typeof AuthenticatedOrgaKasseRouteImport
+      parentRoute: typeof AuthenticatedOrgaRoute
+    }
+    '/_authenticated/orga/lager': {
+      id: '/_authenticated/orga/lager'
+      path: '/lager'
+      fullPath: '/orga/lager'
+      preLoaderRoute: typeof AuthenticatedOrgaLagerRouteImport
+      parentRoute: typeof AuthenticatedOrgaRoute
+    }
+    '/_authenticated/orga/mitglieder': {
+      id: '/_authenticated/orga/mitglieder'
+      path: '/mitglieder'
+      fullPath: '/orga/mitglieder'
+      preLoaderRoute: typeof AuthenticatedOrgaMitgliederRouteImport
+      parentRoute: typeof AuthenticatedOrgaRoute
+    }
+    '/_authenticated/orga/rollen': {
+      id: '/_authenticated/orga/rollen'
+      path: '/rollen'
+      fullPath: '/orga/rollen'
+      preLoaderRoute: typeof AuthenticatedOrgaRollenRouteImport
+      parentRoute: typeof AuthenticatedOrgaRoute
+    }
+    '/_authenticated/orga/seite': {
+      id: '/_authenticated/orga/seite'
+      path: '/seite'
+      fullPath: '/orga/seite'
+      preLoaderRoute: typeof AuthenticatedOrgaSeiteRouteImport
+      parentRoute: typeof AuthenticatedOrgaRoute
+    }
+    '/_authenticated/orga/shop': {
+      id: '/_authenticated/orga/shop'
+      path: '/shop'
+      fullPath: '/orga/shop'
+      preLoaderRoute: typeof AuthenticatedOrgaShopRouteImport
+      parentRoute: typeof AuthenticatedOrgaRoute
+    }
+    '/_authenticated/schiff/$slug': {
+      id: '/_authenticated/schiff/$slug'
+      path: '/schiff/$slug'
+      fullPath: '/schiff/$slug'
+      preLoaderRoute: typeof AuthenticatedSchiffSlugRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/schiffskomponenten/': {
+      id: '/_authenticated/schiffskomponenten/'
+      path: '/schiffskomponenten'
+      fullPath: '/schiffskomponenten/'
+      preLoaderRoute: typeof AuthenticatedSchiffskomponentenIndexRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/schiffskomponenten/$ref': {
+      id: '/_authenticated/schiffskomponenten/$ref'
+      path: '/schiffskomponenten/$ref'
+      fullPath: '/schiffskomponenten/$ref'
+      preLoaderRoute: typeof AuthenticatedSchiffskomponentenRefRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/api/public/img': {
+      id: '/api/public/img'
+      path: '/api/public/img'
+      fullPath: '/api/public/img'
+      preLoaderRoute: typeof ApiPublicImgRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/realtime': {
+      id: '/api/public/realtime'
+      path: '/api/public/realtime'
+      fullPath: '/api/public/realtime'
+      preLoaderRoute: typeof ApiPublicRealtimeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/rest': {
+      id: '/api/public/rest'
+      path: '/api/public/rest'
+      fullPath: '/api/public/rest'
+      preLoaderRoute: typeof ApiPublicRestRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/rsi-diag': {
+      id: '/api/public/rsi-diag'
+      path: '/api/public/rsi-diag'
+      fullPath: '/api/public/rsi-diag'
+      preLoaderRoute: typeof ApiPublicRsiDiagRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/storage-upload': {
+      id: '/api/public/storage-upload'
+      path: '/api/public/storage-upload'
+      fullPath: '/api/public/storage-upload'
+      preLoaderRoute: typeof ApiPublicStorageUploadRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/treasury-chart': {
+      id: '/api/public/treasury-chart'
+      path: '/api/public/treasury-chart'
+      fullPath: '/api/public/treasury-chart'
+      preLoaderRoute: typeof ApiPublicTreasuryChartRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/companion/pair/$code': {
+      id: '/companion/pair/$code'
+      path: '/companion/pair/$code'
+      fullPath: '/companion/pair/$code'
+      preLoaderRoute: typeof CompanionPairCodeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/o/$slug/': {
+      id: '/o/$slug/'
+      path: '/'
+      fullPath: '/o/$slug/'
+      preLoaderRoute: typeof OSlugIndexRouteImport
+      parentRoute: typeof OSlugRoute
+    }
+    '/o/$slug/flotte': {
+      id: '/o/$slug/flotte'
+      path: '/flotte'
+      fullPath: '/o/$slug/flotte'
+      preLoaderRoute: typeof OSlugFlotteRouteImport
+      parentRoute: typeof OSlugRoute
+    }
+    '/o/$slug/kalender': {
+      id: '/o/$slug/kalender'
+      path: '/kalender'
+      fullPath: '/o/$slug/kalender'
+      preLoaderRoute: typeof OSlugKalenderRouteImport
+      parentRoute: typeof OSlugRoute
+    }
+    '/o/$slug/shop': {
+      id: '/o/$slug/shop'
+      path: '/shop'
+      fullPath: '/o/$slug/shop'
+      preLoaderRoute: typeof OSlugShopRouteImport
+      parentRoute: typeof OSlugRoute
+    }
+    '/_authenticated/farm-lists/join/$token': {
+      id: '/_authenticated/farm-lists/join/$token'
+      path: '/farm-lists/join/$token'
+      fullPath: '/farm-lists/join/$token'
+      preLoaderRoute: typeof AuthenticatedFarmListsJoinTokenRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/handel/commodity/$slug': {
+      id: '/_authenticated/handel/commodity/$slug'
+      path: '/handel/commodity/$slug'
+      fullPath: '/handel/commodity/$slug'
+      preLoaderRoute: typeof AuthenticatedHandelCommoditySlugRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
     '/_authenticated/marketplace/$id/': {
       id: '/_authenticated/marketplace/$id/'
       path: '/'
@@ -2507,130 +2521,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedMarketplaceIdIndexRouteImport
       parentRoute: typeof AuthenticatedMarketplaceIdRoute
     }
-    '/api/public/hooks/treasury-monthly': {
-      id: '/api/public/hooks/treasury-monthly'
-      path: '/api/public/hooks/treasury-monthly'
-      fullPath: '/api/public/hooks/treasury-monthly'
-      preLoaderRoute: typeof ApiPublicHooksTreasuryMonthlyRouteImport
-      parentRoute: typeof rootRouteImport
+    '/_authenticated/marketplace/$id/edit': {
+      id: '/_authenticated/marketplace/$id/edit'
+      path: '/edit'
+      fullPath: '/marketplace/$id/edit'
+      preLoaderRoute: typeof AuthenticatedMarketplaceIdEditRouteImport
+      parentRoute: typeof AuthenticatedMarketplaceIdRoute
     }
-    '/api/public/hooks/sync-wiki-items': {
-      id: '/api/public/hooks/sync-wiki-items'
-      path: '/api/public/hooks/sync-wiki-items'
-      fullPath: '/api/public/hooks/sync-wiki-items'
-      preLoaderRoute: typeof ApiPublicHooksSyncWikiItemsRouteImport
-      parentRoute: typeof rootRouteImport
+    '/_authenticated/ops/$slug/edit': {
+      id: '/_authenticated/ops/$slug/edit'
+      path: '/ops/$slug/edit'
+      fullPath: '/ops/$slug/edit'
+      preLoaderRoute: typeof AuthenticatedOpsSlugEditRouteImport
+      parentRoute: typeof AuthenticatedRoute
     }
-    '/api/public/hooks/sync-wiki-blueprints': {
-      id: '/api/public/hooks/sync-wiki-blueprints'
-      path: '/api/public/hooks/sync-wiki-blueprints'
-      fullPath: '/api/public/hooks/sync-wiki-blueprints'
-      preLoaderRoute: typeof ApiPublicHooksSyncWikiBlueprintsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/public/hooks/sync-user-fleetyards': {
-      id: '/api/public/hooks/sync-user-fleetyards'
-      path: '/api/public/hooks/sync-user-fleetyards'
-      fullPath: '/api/public/hooks/sync-user-fleetyards'
-      preLoaderRoute: typeof ApiPublicHooksSyncUserFleetyardsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/public/hooks/sync-stock-loadouts-wiki': {
-      id: '/api/public/hooks/sync-stock-loadouts-wiki'
-      path: '/api/public/hooks/sync-stock-loadouts-wiki'
-      fullPath: '/api/public/hooks/sync-stock-loadouts-wiki'
-      preLoaderRoute: typeof ApiPublicHooksSyncStockLoadoutsWikiRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/public/hooks/sync-ship-prices': {
-      id: '/api/public/hooks/sync-ship-prices'
-      path: '/api/public/hooks/sync-ship-prices'
-      fullPath: '/api/public/hooks/sync-ship-prices'
-      preLoaderRoute: typeof ApiPublicHooksSyncShipPricesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/public/hooks/sync-ship-components': {
-      id: '/api/public/hooks/sync-ship-components'
-      path: '/api/public/hooks/sync-ship-components'
-      fullPath: '/api/public/hooks/sync-ship-components'
-      preLoaderRoute: typeof ApiPublicHooksSyncShipComponentsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/public/hooks/sync-ship-catalog': {
-      id: '/api/public/hooks/sync-ship-catalog'
-      path: '/api/public/hooks/sync-ship-catalog'
-      fullPath: '/api/public/hooks/sync-ship-catalog'
-      preLoaderRoute: typeof ApiPublicHooksSyncShipCatalogRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/public/hooks/sync-sccrafter': {
-      id: '/api/public/hooks/sync-sccrafter'
-      path: '/api/public/hooks/sync-sccrafter'
-      fullPath: '/api/public/hooks/sync-sccrafter'
-      preLoaderRoute: typeof ApiPublicHooksSyncSccrafterRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/public/hooks/sync-material-sources': {
-      id: '/api/public/hooks/sync-material-sources'
-      path: '/api/public/hooks/sync-material-sources'
-      fullPath: '/api/public/hooks/sync-material-sources'
-      preLoaderRoute: typeof ApiPublicHooksSyncMaterialSourcesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/public/hooks/sync-fleet': {
-      id: '/api/public/hooks/sync-fleet'
-      path: '/api/public/hooks/sync-fleet'
-      fullPath: '/api/public/hooks/sync-fleet'
-      preLoaderRoute: typeof ApiPublicHooksSyncFleetRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/public/hooks/giveaways-tick': {
-      id: '/api/public/hooks/giveaways-tick'
-      path: '/api/public/hooks/giveaways-tick'
-      fullPath: '/api/public/hooks/giveaways-tick'
-      preLoaderRoute: typeof ApiPublicHooksGiveawaysTickRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/public/hooks/discord-bot': {
-      id: '/api/public/hooks/discord-bot'
-      path: '/api/public/hooks/discord-bot'
-      fullPath: '/api/public/hooks/discord-bot'
-      preLoaderRoute: typeof ApiPublicHooksDiscordBotRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/public/companion/$': {
-      id: '/api/public/companion/$'
-      path: '/api/public/companion/$'
-      fullPath: '/api/public/companion/$'
-      preLoaderRoute: typeof ApiPublicCompanionSplatRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/public/auth/verify': {
-      id: '/api/public/auth/verify'
-      path: '/api/public/auth/verify'
-      fullPath: '/api/public/auth/verify'
-      preLoaderRoute: typeof ApiPublicAuthVerifyRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/public/auth/user': {
-      id: '/api/public/auth/user'
-      path: '/api/public/auth/user'
-      fullPath: '/api/public/auth/user'
-      preLoaderRoute: typeof ApiPublicAuthUserRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/public/auth/refresh': {
-      id: '/api/public/auth/refresh'
-      path: '/api/public/auth/refresh'
-      fullPath: '/api/public/auth/refresh'
-      preLoaderRoute: typeof ApiPublicAuthRefreshRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/public/auth/logout': {
-      id: '/api/public/auth/logout'
-      path: '/api/public/auth/logout'
-      fullPath: '/api/public/auth/logout'
-      preLoaderRoute: typeof ApiPublicAuthLogoutRouteImport
+    '/api/public/admin/import': {
+      id: '/api/public/admin/import'
+      path: '/api/public/admin/import'
+      fullPath: '/api/public/admin/import'
+      preLoaderRoute: typeof ApiPublicAdminImportRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/auth/beta-login': {
@@ -2640,60 +2549,137 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicAuthBetaLoginRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/public/admin/import': {
-      id: '/api/public/admin/import'
-      path: '/api/public/admin/import'
-      fullPath: '/api/public/admin/import'
-      preLoaderRoute: typeof ApiPublicAdminImportRouteImport
+    '/api/public/auth/logout': {
+      id: '/api/public/auth/logout'
+      path: '/api/public/auth/logout'
+      fullPath: '/api/public/auth/logout'
+      preLoaderRoute: typeof ApiPublicAuthLogoutRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/_authenticated/ops/$slug/edit': {
-      id: '/_authenticated/ops/$slug/edit'
-      path: '/ops/$slug/edit'
-      fullPath: '/ops/$slug/edit'
-      preLoaderRoute: typeof AuthenticatedOpsSlugEditRouteImport
-      parentRoute: typeof AuthenticatedRoute
-    }
-    '/_authenticated/marketplace/$id/edit': {
-      id: '/_authenticated/marketplace/$id/edit'
-      path: '/edit'
-      fullPath: '/marketplace/$id/edit'
-      preLoaderRoute: typeof AuthenticatedMarketplaceIdEditRouteImport
-      parentRoute: typeof AuthenticatedMarketplaceIdRoute
-    }
-    '/_authenticated/handel/commodity/$slug': {
-      id: '/_authenticated/handel/commodity/$slug'
-      path: '/handel/commodity/$slug'
-      fullPath: '/handel/commodity/$slug'
-      preLoaderRoute: typeof AuthenticatedHandelCommoditySlugRouteImport
-      parentRoute: typeof AuthenticatedRoute
-    }
-    '/_authenticated/farm-lists/join/$token': {
-      id: '/_authenticated/farm-lists/join/$token'
-      path: '/farm-lists/join/$token'
-      fullPath: '/farm-lists/join/$token'
-      preLoaderRoute: typeof AuthenticatedFarmListsJoinTokenRouteImport
-      parentRoute: typeof AuthenticatedRoute
-    }
-    '/api/public/storage/$bucket/$': {
-      id: '/api/public/storage/$bucket/$'
-      path: '/api/public/storage/$bucket/$'
-      fullPath: '/api/public/storage/$bucket/$'
-      preLoaderRoute: typeof ApiPublicStorageBucketSplatRouteImport
+    '/api/public/auth/refresh': {
+      id: '/api/public/auth/refresh'
+      path: '/api/public/auth/refresh'
+      fullPath: '/api/public/auth/refresh'
+      preLoaderRoute: typeof ApiPublicAuthRefreshRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/public/org-logo/$orgId/$filename': {
-      id: '/api/public/org-logo/$orgId/$filename'
-      path: '/api/public/org-logo/$orgId/$filename'
-      fullPath: '/api/public/org-logo/$orgId/$filename'
-      preLoaderRoute: typeof ApiPublicOrgLogoOrgIdFilenameRouteImport
+    '/api/public/auth/user': {
+      id: '/api/public/auth/user'
+      path: '/api/public/auth/user'
+      fullPath: '/api/public/auth/user'
+      preLoaderRoute: typeof ApiPublicAuthUserRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/public/avatar/$userId/$filename': {
-      id: '/api/public/avatar/$userId/$filename'
-      path: '/api/public/avatar/$userId/$filename'
-      fullPath: '/api/public/avatar/$userId/$filename'
-      preLoaderRoute: typeof ApiPublicAvatarUserIdFilenameRouteImport
+    '/api/public/auth/verify': {
+      id: '/api/public/auth/verify'
+      path: '/api/public/auth/verify'
+      fullPath: '/api/public/auth/verify'
+      preLoaderRoute: typeof ApiPublicAuthVerifyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/companion/$': {
+      id: '/api/public/companion/$'
+      path: '/api/public/companion/$'
+      fullPath: '/api/public/companion/$'
+      preLoaderRoute: typeof ApiPublicCompanionSplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/hooks/discord-bot': {
+      id: '/api/public/hooks/discord-bot'
+      path: '/api/public/hooks/discord-bot'
+      fullPath: '/api/public/hooks/discord-bot'
+      preLoaderRoute: typeof ApiPublicHooksDiscordBotRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/hooks/giveaways-tick': {
+      id: '/api/public/hooks/giveaways-tick'
+      path: '/api/public/hooks/giveaways-tick'
+      fullPath: '/api/public/hooks/giveaways-tick'
+      preLoaderRoute: typeof ApiPublicHooksGiveawaysTickRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/hooks/sync-fleet': {
+      id: '/api/public/hooks/sync-fleet'
+      path: '/api/public/hooks/sync-fleet'
+      fullPath: '/api/public/hooks/sync-fleet'
+      preLoaderRoute: typeof ApiPublicHooksSyncFleetRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/hooks/sync-material-sources': {
+      id: '/api/public/hooks/sync-material-sources'
+      path: '/api/public/hooks/sync-material-sources'
+      fullPath: '/api/public/hooks/sync-material-sources'
+      preLoaderRoute: typeof ApiPublicHooksSyncMaterialSourcesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/hooks/sync-sccrafter': {
+      id: '/api/public/hooks/sync-sccrafter'
+      path: '/api/public/hooks/sync-sccrafter'
+      fullPath: '/api/public/hooks/sync-sccrafter'
+      preLoaderRoute: typeof ApiPublicHooksSyncSccrafterRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/hooks/sync-ship-catalog': {
+      id: '/api/public/hooks/sync-ship-catalog'
+      path: '/api/public/hooks/sync-ship-catalog'
+      fullPath: '/api/public/hooks/sync-ship-catalog'
+      preLoaderRoute: typeof ApiPublicHooksSyncShipCatalogRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/hooks/sync-ship-components': {
+      id: '/api/public/hooks/sync-ship-components'
+      path: '/api/public/hooks/sync-ship-components'
+      fullPath: '/api/public/hooks/sync-ship-components'
+      preLoaderRoute: typeof ApiPublicHooksSyncShipComponentsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/hooks/sync-ship-prices': {
+      id: '/api/public/hooks/sync-ship-prices'
+      path: '/api/public/hooks/sync-ship-prices'
+      fullPath: '/api/public/hooks/sync-ship-prices'
+      preLoaderRoute: typeof ApiPublicHooksSyncShipPricesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/hooks/sync-stock-loadouts-wiki': {
+      id: '/api/public/hooks/sync-stock-loadouts-wiki'
+      path: '/api/public/hooks/sync-stock-loadouts-wiki'
+      fullPath: '/api/public/hooks/sync-stock-loadouts-wiki'
+      preLoaderRoute: typeof ApiPublicHooksSyncStockLoadoutsWikiRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/hooks/sync-user-fleetyards': {
+      id: '/api/public/hooks/sync-user-fleetyards'
+      path: '/api/public/hooks/sync-user-fleetyards'
+      fullPath: '/api/public/hooks/sync-user-fleetyards'
+      preLoaderRoute: typeof ApiPublicHooksSyncUserFleetyardsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/hooks/sync-wiki-blueprints': {
+      id: '/api/public/hooks/sync-wiki-blueprints'
+      path: '/api/public/hooks/sync-wiki-blueprints'
+      fullPath: '/api/public/hooks/sync-wiki-blueprints'
+      preLoaderRoute: typeof ApiPublicHooksSyncWikiBlueprintsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/hooks/sync-wiki-items': {
+      id: '/api/public/hooks/sync-wiki-items'
+      path: '/api/public/hooks/sync-wiki-items'
+      fullPath: '/api/public/hooks/sync-wiki-items'
+      preLoaderRoute: typeof ApiPublicHooksSyncWikiItemsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/hooks/treasury-monthly': {
+      id: '/api/public/hooks/treasury-monthly'
+      path: '/api/public/hooks/treasury-monthly'
+      fullPath: '/api/public/hooks/treasury-monthly'
+      preLoaderRoute: typeof ApiPublicHooksTreasuryMonthlyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/auth/discord/callback': {
+      id: '/api/public/auth/discord/callback'
+      path: '/api/public/auth/discord/callback'
+      fullPath: '/api/public/auth/discord/callback'
+      preLoaderRoute: typeof ApiPublicAuthDiscordCallbackRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/auth/discord/start': {
@@ -2703,11 +2689,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicAuthDiscordStartRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/public/auth/discord/callback': {
-      id: '/api/public/auth/discord/callback'
-      path: '/api/public/auth/discord/callback'
-      fullPath: '/api/public/auth/discord/callback'
-      preLoaderRoute: typeof ApiPublicAuthDiscordCallbackRouteImport
+    '/api/public/avatar/$userId/$filename': {
+      id: '/api/public/avatar/$userId/$filename'
+      path: '/api/public/avatar/$userId/$filename'
+      fullPath: '/api/public/avatar/$userId/$filename'
+      preLoaderRoute: typeof ApiPublicAvatarUserIdFilenameRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/org-logo/$orgId/$filename': {
+      id: '/api/public/org-logo/$orgId/$filename'
+      path: '/api/public/org-logo/$orgId/$filename'
+      fullPath: '/api/public/org-logo/$orgId/$filename'
+      preLoaderRoute: typeof ApiPublicOrgLogoOrgIdFilenameRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/storage/$bucket/$': {
+      id: '/api/public/storage/$bucket/$'
+      path: '/api/public/storage/$bucket/$'
+      fullPath: '/api/public/storage/$bucket/$'
+      preLoaderRoute: typeof ApiPublicStorageBucketSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
